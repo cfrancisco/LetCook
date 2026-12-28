@@ -43,7 +43,6 @@ namespace Undercooked.UI
 
         private CanvasGroup _pauseMenuCanvasGroup;
 
-        [SerializeField] private GameObject PanasPanel;
 
         [Header("Buttons")]
         [SerializeField] private GameObject firstSelectedPauseMenu;
@@ -190,6 +189,13 @@ namespace Undercooked.UI
 
             // Save data in CSV
             DatabaseToCsv.GetInstance().writeCSV();
+
+            // After the last level's questionnaire, the session ends here.
+            if (LevelManager.IsSessionOver(LevelManager.currentLevelIndex))
+            {
+                LevelManager.GetInstance().goToEndGame();
+                return;
+            }
             var  m_Scene = SceneManager.GetActiveScene();
             Debug.Log("[sceneName] Current scene: "+m_Scene.name);
             // Skip StarPainel if in Menu scene 
@@ -242,7 +248,6 @@ namespace Undercooked.UI
         public static void HandleGoToMenu()
         {
             Debug.Log("[Clicked] Go to Menu Button 2 was clicked.");
-            Instance.PanasPanel?.SetActive(false);
             SceneManager.LoadScene(LevelManager.MenuSceneName, LoadSceneMode.Single);
         }
 
