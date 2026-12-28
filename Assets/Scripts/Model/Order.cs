@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using Undercooked.Data;
 using Undercooked.Protocol;
@@ -22,7 +21,8 @@ namespace Undercooked.Model
         public List<IngredientData> Ingredients => _orderData.ingredients;
         public float TimeRemainingWhenDelivered { get; private set; }
 
-        private Coroutine _countdownCoroutine;
+        private bool _isCounting;
+        private bool _hasAlerted;
         
         public delegate void Expired(Order order);
         public event Expired OnExpired;
@@ -38,54 +38,46 @@ namespace Undercooked.Model
 
         public void Setup(OrderData orderData, OrderExpiration expiration)
         {
-            // The object comes from a pool: the countdown of the previous order can't go on.
-            StopCountdown();
             IsDelivered = false;
             _orderData = orderData;
             InitialRemainingTime = expiration.Seconds;
             ResetTime();
-            if (expiration.Enabled)
-            {
-                _countdownCoroutine = StartCoroutine(CountdownCoroutine());
-            }
+            _isCounting = expiration.Enabled;
         }
 
         private void ResetTime()
         {
             ArrivalTime = Time.time;
             RemainingTime = InitialRemainingTime;
+            _hasAlerted = false;
         }
 
         public void StopCountdown()
         {
-            if (_countdownCoroutine != null)
-            {
-                StopCoroutine(_countdownCoroutine);
-                _countdownCoroutine = null;
-            }
+            _isCounting = false;
         }
 
-        // An order that expires stays on the panel and starts again.
-        private IEnumerator CountdownCoroutine()
+        private void Update()
         {
-            while (true)
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>Counts down. An order that expires stays on the panel and starts again.</summary>
+        public void Tick(float seconds)
+        {
+            if (!_isCounting) return;
+
+            RemainingTime -= seconds;
+            OnUpdatedCountdown?.Invoke(RemainingTime);
+
+            if (!_hasAlerted && RemainingTime <= AlertLimitTime)
             {
-                while (RemainingTime > AlertLimitTime)
-                {
-                    RemainingTime -= Time.deltaTime;
-                    OnUpdatedCountdown?.Invoke(RemainingTime);
-                    yield return null;
-                }
-
+                _hasAlerted = true;
                 OnAlertTime?.Invoke(this);
+            }
 
-                while (RemainingTime > 0)
-                {
-                    RemainingTime -= Time.deltaTime;
-                    OnUpdatedCountdown?.Invoke(RemainingTime);
-                    yield return null;
-                }
-
+            if (RemainingTime <= 0)
+            {
                 OnExpired?.Invoke(this);
                 ResetTime();
             }

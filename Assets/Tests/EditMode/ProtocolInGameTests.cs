@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Undercooked.Data;
@@ -165,8 +166,7 @@ namespace Undercooked.Tests
         [Test]
         public void OrderTimeIsTheSameEveryTime()
         {
-            var order = new GameObject("Order").AddComponent<Order>();
-            _created.Add(order.gameObject);
+            var order = CreateOrder();
             var expiration = new OrderExpiration(false, 40f, 10);
 
             for (int i = 0; i < 3; i++)
@@ -174,6 +174,110 @@ namespace Undercooked.Tests
                 order.Setup(null, expiration);
                 Assert.AreEqual(40f, order.InitialRemainingTime);
                 Assert.AreEqual(40f, order.RemainingTime);
+            }
+        }
+
+        [Test]
+        public void OrderAlertsOnceExpiresAndStartsAgain()
+        {
+            var order = CreateOrder();
+            int alerts = 0, expired = 0;
+            order.OnAlertTime += _ => alerts++;
+            order.OnExpired += _ => expired++;
+            order.Setup(null, new OrderExpiration(true, 40f, 10));
+
+            order.Tick(29f);
+            Assert.AreEqual(0, alerts, "11 s left");
+            order.Tick(1f);
+            order.Tick(1f);
+            Assert.AreEqual(1, alerts);
+            Assert.AreEqual(0, expired);
+            order.Tick(9f);
+            Assert.AreEqual(1, expired);
+            Assert.AreEqual(40f, order.RemainingTime);
+            order.Tick(30f);
+            Assert.AreEqual(2, alerts, "The alert comes back in the next countdown");
+        }
+
+        [Test]
+        public void OrderWithoutExpirationNeverCountsDown()
+        {
+            var order = CreateOrder();
+            order.OnExpired += _ => Assert.Fail("It can't expire");
+            order.Setup(null, new OrderExpiration(false, 40f, 10));
+
+            order.Tick(1000f);
+
+            Assert.AreEqual(40f, order.RemainingTime);
+        }
+
+        [Test]
+        public void DeliveredOrderStopsCounting()
+        {
+            var order = CreateOrder();
+            order.OnExpired += _ => Assert.Fail("A delivered order can't expire");
+            order.Setup(null, new OrderExpiration(true, 40f, 10));
+            order.Tick(5f);
+
+            order.SetOrderDelivered();
+            order.Tick(1000f);
+
+            Assert.AreEqual(35f, order.TimeRemainingWhenDelivered);
+            Assert.AreEqual(35f, order.RemainingTime);
+        }
+
+        // Orders used to go on expiring, and taking points, while the participant answered the
+        // questionnaire. The score is only written to the CSV after it.
+        [Test]
+        public void OrdersDoNotExpireAfterThePhaseEnds()
+        {
+            _json["phases"][0]["expiration"]["enabled"] = true;
+            UseConfig();
+            var manager = new GameObject("OrderManager").AddComponent<OrderManager>();
+            _created.Add(manager.gameObject);
+            SetField(manager, "orderPrefab", CreateOrder());
+            SetField(manager, "currentLevel", Resources.Load<LevelData>("Levels/Level1"));
+            SetField(manager, "_phase", ProtocolSession.Config.PhaseAt(1));
+            manager.TrySpawnFirstOrder();
+            var order = manager.GetComponentInChildren<Order>();
+            int expired = 0;
+            OrderManager.OrderExpired count = _ => expired++;
+            OrderManager.OnOrderExpired += count;
+            try
+            {
+                order.Tick(120f);
+                Assert.AreEqual(1, expired, "During the phase it does expire");
+
+                manager.StopAndClear();
+                order.Tick(120f);
+                Assert.AreEqual(1, expired);
+            }
+            finally
+            {
+                OrderManager.OnOrderExpired -= count;
+            }
+        }
+
+        [Test]
+        public void PointsAndPenaltyComeFromThePhase()
+        {
+            _json["phases"][0]["pointsPerPlate"] = 15;
+            _json["phases"][0]["expiration"]["penalty"] = 4;
+            UseConfig();
+            var game = new GameObject("GameManager").AddComponent<GameManager>();
+            _created.Add(game.gameObject);
+            SetField(game, "_phase", ProtocolSession.Config.PhaseAt(1));
+            int before = GameManager.Score;
+            try
+            {
+                Call(game, "HandleOrderDelivered", null, 2);
+                Assert.AreEqual(before + 17, GameManager.Score, "15 points and 2 of bonus");
+                Call(game, "HandleOrderExpired", new object[] { null });
+                Assert.AreEqual(before + 13, GameManager.Score);
+            }
+            finally
+            {
+                typeof(GameManager).GetField("_score", Private).SetValue(null, before);
             }
         }
 
@@ -216,8 +320,31 @@ namespace Undercooked.Tests
                 Assert.AreEqual(30 + i, level.durationTime);
                 Assert.AreEqual(2, level.orders.Count);
             }
+            Assert.IsFalse(LevelManager.IsSessionOver(count));
+            Assert.IsTrue(LevelManager.IsSessionOver(count + 1));
             LevelManager.currentLevelIndex = count + 1;
             Assert.IsNotNull(manager.getCurrentLevel(), "The game still asks for the level after the last phase");
+        }
+
+        [Test]
+        public void GamesOfEachAssistantComeFromTheConfiguration()
+        {
+            _json["gamesPerAssistant"]["Ana"] = 4;
+            _json["gamesPerAssistant"]["Danilo"] = 0;
+            UseConfig();
+            var instance = typeof(MainDatabase.LifeManager).GetField("_instance", Private);
+            var previous = instance.GetValue(null);
+            instance.SetValue(null, null);
+            try
+            {
+                var games = MainDatabase.LifeManager.GetInstance();
+                _created.Add(games);
+                CollectionAssert.AreEqual(new[] { 4, 2, 2, 0, 2 }, games.dataFromAassistants);
+            }
+            finally
+            {
+                instance.SetValue(null, previous);
+            }
         }
 
         [Test]
@@ -302,6 +429,30 @@ namespace Undercooked.Tests
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
+
+        private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+
+        private Order CreateOrder()
+        {
+            var order = new GameObject("Order").AddComponent<Order>();
+            _created.Add(order.gameObject);
+            return order;
+        }
+
+        /// <summary>Fields that the scene fills in, or that only change while playing.</summary>
+        private static void SetField(object target, string name, object value)
+        {
+            var field = target.GetType().GetField(name, Private);
+            Assert.IsNotNull(field, name);
+            field.SetValue(target, value);
+        }
+
+        private static void Call(object target, string name, params object[] arguments)
+        {
+            var method = target.GetType().GetMethod(name, Private);
+            Assert.IsNotNull(method, name);
+            method.Invoke(target, arguments);
+        }
 
         private void UseConfig()
         {
