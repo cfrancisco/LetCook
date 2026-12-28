@@ -31,7 +31,7 @@ namespace Undercooked
         {
             Vector2 screenPoint = Input.mousePosition;
             bool overGrid = DesignSpaceInput.TryScreenToDesign(this, screenPoint, out Vector2 designPoint)
-                            && bounds.Contains(designPoint);
+                            && EmojiGridMath.IsOnGrid(bounds, designPoint);
 
             PointerCursor.SetHover(this, overGrid);
 
@@ -48,20 +48,12 @@ namespace Undercooked
         }
 
         /// <summary>
-        /// Emojigrid answer from -50 to 50 on each axis, relative to the grid's own area:
-        /// 0 is the center, -50 the left/bottom edge, 50 the right/top edge.
-        /// It does not depend on the screen resolution.
+        /// Emojigrid answer from -50 to 50 on each axis, relative to the grid's own area.
+        /// The math lives in EmojiGridMath so it can be unit tested.
         /// </summary>
         public Vector2Int ToGridValue(Vector2 designPoint)
         {
-            return new Vector2Int(ToAxisValue(designPoint.x, bounds.xMin, bounds.width),
-                                  ToAxisValue(designPoint.y, bounds.yMin, bounds.height));
-        }
-
-        private static int ToAxisValue(float value, float min, float size)
-        {
-            float percent = Mathf.Clamp01((value - min) / size) * 100f;
-            return System.Convert.ToInt32(percent) - 50;
+            return EmojiGridMath.ToGridValue(bounds, designPoint);
         }
     }
 }
