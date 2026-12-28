@@ -6,6 +6,7 @@ using Undercooked.Requests;
 using Undercooked;
 using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Questionnaire;
 
 public class DatabaseToCsv : ScriptableObject
 {
@@ -16,8 +17,9 @@ public class DatabaseToCsv : ScriptableObject
     [SerializeField] public int totalScore = 0;
     [SerializeField] public int numberOfDelivery = 0;
 
-    [SerializeField] public int lastArousal = -1;
-    [SerializeField] public int lastValence = -1;
+    // Answers of the questionnaire after the emojigrid (EAPB + round questions).
+    // Null until the participant sends it; written once, then cleared (NA if missing).
+    private RoundAnswers _roundAnswers;
 
     [SerializeField] private List<RequestMade> _requestsMade = new List<RequestMade>(MaxNumberOfRequests);
     [SerializeField] public float _posx = 0;
@@ -27,7 +29,12 @@ public class DatabaseToCsv : ScriptableObject
 
     [SerializeField] public string _basepath = "";
 
-    [SerializeField] public Vector3 lastPosition;
+    // Last emojigrid answer (-50..50 per axis) and whether the participant clicked the grid
+    // since the last record. Without a click the CSV gets EmojiGridNoAnswer instead of numbers.
+    [SerializeField] public Vector2Int lastEmojiGrid;
+    [SerializeField] public bool hasEmojiGridAnswer = false;
+    [SerializeField] public bool _hasEmotionFeedback = false;
+    public const string EmojiGridNoAnswer = EmojiGridMath.NoAnswer;
 
     [SerializeField] public FileManager fileRecord;
     [SerializeField] public FileManager filePanas;
@@ -114,9 +121,9 @@ public class DatabaseToCsv : ScriptableObject
         return "Question 0; Answer 0; Question 1; Answer 1; Question 2; Answer 2; Question 3; Answer 3; Question 4; Answer 4;";
     }
 
-    public string getHeaderSam()
+    public string getHeaderRoundQuestions()
     {
-        return "Arousal; Valence;";
+        return RoundAnswers.Header();
     }
 
     public string getHeaderEmotion()
@@ -130,12 +137,12 @@ public class DatabaseToCsv : ScriptableObject
     */
     public string getEmotion()
     {
-        return this._posx.ToString("0") + ";" + this._posy.ToString("0") + ";";
+        return EmojiGridMath.ToCsvCells(this._hasEmotionFeedback, this._posx, this._posy);
     }
 
-    public string getSam()
+    public string getRoundQuestions()
     {
-        return this.lastArousal.ToString() + ";" + this.lastValence.ToString() + ";";
+        return this._roundAnswers != null ? this._roundAnswers.Values() : RoundAnswers.EmptyValues();
     }
 
     public string getDelivery()
@@ -206,7 +213,7 @@ public class DatabaseToCsv : ScriptableObject
         this.totalScore = GameManager.Score;
         Debug.Log("[DatabaseToCsv] ---- Final Score: " + GameManager.Score);
 
-        string prefix = this.getLevel() + this.getAssistantModel() + this.getDelivery() + this.getEmotion() + this.getSam();
+        string prefix = this.getLevel() + this.getAssistantModel() + this.getDelivery() + this.getEmotion() + this.getRoundQuestions();
 
 
         // There wasn't any request delivered.
@@ -243,7 +250,7 @@ public class DatabaseToCsv : ScriptableObject
     public void writeHeader()
     {
         string header = this.getHeaderLevel() + this.getHeaderAssistantModel() +
-        this.getHeaderDelivery() + this.getHeaderEmotion() + this.getHeaderSam() + this.getHeaderRequests();
+        this.getHeaderDelivery() + this.getHeaderEmotion() + this.getHeaderRoundQuestions() + this.getHeaderRequests();
         this.fileRecord.writeLine(header);
     }
 
@@ -251,7 +258,9 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.writeHeader();
         this.writeLines();
-        this.Persist();
+        // The next round starts without answers, so a round without the questionnaire is
+        // recorded as NA instead of repeating the previous round's answers.
+        this._roundAnswers = null;
     }
 
     // Handlers
@@ -274,9 +283,14 @@ public class DatabaseToCsv : ScriptableObject
 
     public void setEmotionFeedback()
     {
-        this._posx = this.calculateX_EmojiGrid(this.lastPosition.x) - 50;
-        this._posy = this.calculateY_EmojiGrid(this.lastPosition.y) - 50;
-        Debug.Log("[DatabaseToCsv] Storing Emotion Feedback: X(" + this._posx + "), Y(" + this._posy + ")");
+        this._hasEmotionFeedback = this.hasEmojiGridAnswer;
+        this._posx = this.lastEmojiGrid.x;
+        this._posy = this.lastEmojiGrid.y;
+        // The next round starts without an answer, so a round without a click is recorded
+        // as EmojiGridNoAnswer instead of repeating the previous round's value.
+        this.hasEmojiGridAnswer = false;
+        Debug.Log("[DatabaseToCsv] Storing Emotion Feedback: " +
+            (this._hasEmotionFeedback ? "X(" + this._posx + "), Y(" + this._posy + ")" : "no click"));
 
     }
 
@@ -300,42 +314,18 @@ public class DatabaseToCsv : ScriptableObject
 
 
 
-    public int calculateX_EmojiGrid(float valX)
+    // Called by EmojiGridHandler while the grid is clicked; the value is already -50..50.
+    public void setLastEmojiGrid(Vector2Int gridValue)
     {
-        float minX = 500;
-        float maxX = 1050;
-
-        float correctX = ((valX - minX) / (maxX - minX)) * 100;
-        Debug.Log("[calculateXemojiGrid] Calculating Fix_X(" + correctX + ") Original_X(" + valX + ")");
-        return Convert.ToInt32(correctX);
-    }
-
-    public int calculateY_EmojiGrid(float valY)
-    {
-        float minY = 180;
-        float maxY = 720;
-
-        float correctY = ((valY - minY) / (maxY - minY)) * 100;
-        Debug.Log("[calculateYemojiGrid] Calculating Fix_Y(" + correctY + ") Original_Y(" + valY + ")");
-
-        return Convert.ToInt32(correctY);
+        this.lastEmojiGrid = gridValue;
+        this.hasEmojiGridAnswer = true;
     }
 
 
-    public void setLastEmojiGrid(Vector3 lastEmojiGridPos)
+    public void setRoundAnswers(RoundAnswers answers)
     {
-        //Debug.Log("[MenuPanel] Last Emotion Feedback: X("+lastEmojiGridPos.x+"), Y("+lastEmojiGridPos.y+")");
-
-
-        this.lastPosition = lastEmojiGridPos;
-    }
-
-
-    public void setSam(int arousal, int valence)
-    {
-        Debug.Log("[DatabaseToCsv] Last SAM: arousal(" + arousal + "), valence(" + valence + ")");
-        this.lastArousal = arousal;
-        this.lastValence = valence;
+        Debug.Log("[DatabaseToCsv] Round questionnaire: " + (answers != null ? answers.Values() : "none"));
+        this._roundAnswers = answers;
     }
 
 }

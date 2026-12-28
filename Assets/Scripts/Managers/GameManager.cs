@@ -239,7 +239,10 @@ namespace Undercooked.Managers
 
             // pause time?
             //Time.timeScale = 0;
-            MenuPanelUI.GoFeedbackDifficultMenu();
+            // The distractor question ("Quão difícil foi essa fase?") was removed: go straight to
+            // the emojigrid. HandleGoToFeedbackMenu also moves on to the next level, as the
+            // distractor's button did.
+            MenuPanelUI.HandleGoToFeedbackMenu();
 
             // Stop OrderManager
             orderManager.StopAndClear();

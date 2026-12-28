@@ -3,6 +3,7 @@ using Lean.Transition;
 using TMPro;
 using Undercooked.Data;
 using Undercooked.Managers;
+using Undercooked.Questionnaire;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Assertions;
@@ -252,6 +253,9 @@ namespace Undercooked.UI
             SceneManager.LoadScene(LevelManager.MenuSceneName, LoadSceneMode.Single);
         }
 
+        // No longer called: the distractor question "Quão difícil foi essa fase?" was removed
+        // from the protocol (Dec 2026). GameManager.TimeOver now goes straight to
+        // HandleGoToFeedbackMenu. Its panel stays in the prefab, hidden.
         public static void GoFeedbackDifficultMenu()
         {
             Debug.Log("[Clicked] Go Feedback Difficult Menu.");
@@ -277,20 +281,29 @@ namespace Undercooked.UI
             Instance.bemMalLayer.SetActive(false);
         }
 
-        public static void HandleGoToSam()
+        // Called by the emojigrid's send button (SendEmojiGridButton in MenuPanelUI.prefab).
+        // Opens the questionnaire that replaced the SAM (EAPB + round questions), then saves
+        // everything and moves on exactly as the SAM's send button used to.
+        public static void HandleGoToRoundQuestions()
         {
-            Debug.Log("[Clicked] Open Sam Button was clicked.");
-            Instance.emojiLayer.SetActive(false);
-            Instance.samLayer.SetActive(true);
-            Instance.bemMalLayer.SetActive(false);
-        }
+            Debug.Log("[Clicked] Open round questionnaire.");
+            if (RoundQuestionnaireUI.IsOpen)
+            {
+                return;
+            }
 
-        public static void HandleGoToBemMal()
-        {
-            Debug.Log("[Clicked] Open BemMalButton was clicked.");
             Instance.emojiLayer.SetActive(false);
             Instance.samLayer.SetActive(false);
-            Instance.bemMalLayer.SetActive(true);
+
+            // Before the tutorial (Menu scene) no round has been played yet.
+            bool beforeTutorial = SceneManager.GetActiveScene().name == LevelManager.MenuSceneName;
+            bool includeRoundQuestions = !beforeTutorial || RoundQuestionsConfig.AskRoundQuestionsBeforeTutorial;
+
+            RoundQuestionnaireUI.Open(includeRoundQuestions, answers =>
+            {
+                DatabaseToCsv.GetInstance().setRoundAnswers(answers);
+                MenuPanelUI.SendEmojigridToDatabase();
+            });
         }
 
 

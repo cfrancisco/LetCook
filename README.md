@@ -116,6 +116,47 @@ Behavioral parameters:
 
 ---
 
+## Display and Self-Report Data
+
+**Screen proportion.** The WebGL build always runs at **16:9**. The page template
+(`Assets/WebGLTemplates/LetsCook16x9`) sizes the canvas to the largest 16:9 box that fits the
+window or the screen, with black bars on the sides, including in fullscreen.
+
+**EmojiGrid values** (`EmojiGrid After Round(X)` / `EmojiGrid After Round(Y)` in `*_levels.csv`):
+
+* Range **-50 to 50** on each axis, relative to the grid's own clickable area:
+  `0` is the center, `-50` the left/bottom edge, `50` the right/top edge.
+* The value does not depend on the screen resolution: the mouse is converted to the
+  1920x1080 design space in which the grid area was measured (`DesignSpaceInput.cs`).
+* `NA` means the participant did not click the grid in that round.
+* Results recorded before this change used `-141` (X) and `-83` (Y) for "no click", and could
+  repeat the previous round's answer when the grid was not clicked.
+
+The SAM scales (`Arousal`, `Valence`) use the same design-space conversion; their 1-9 values
+are unchanged, and `-1` still means "no click".
+
+## CI/CD
+
+* **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
+  (GameCI), and the results show up as a check on the PR.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
+  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+  The old `/BuildWeb/` address redirects to the new build.
+* Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
+  activated with the Unity account on each run).
+* Unity 2022.3.5f1 ships a licensing client (1.12.1) that cannot activate a Personal license, so
+  both workflows run the 2022.3.5f1 editor with the licensing client from 2022.3.62f1
+  (`.github/scripts/imagem-unity-licenca.sh`). The project's editor version is unchanged.
+* **AI review** (`.github/workflows/revisao-ia.yml`): Claude reviews every pull request opened
+  from a branch of this repository and comments on it. Needs the Claude GitHub App installed and
+  the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).
+* **Dependabot** (`.github/dependabot.yml`): opens one pull request a week when the actions used
+  by the workflows have new versions. Unity packages are not covered (Dependabot doesn't support
+  the Unity Package Manager). For CI to run on its pull requests, `UNITY_EMAIL` and
+  `UNITY_PASSWORD` must also be saved as Dependabot secrets.
+
+---
+
 # 🔥 Undercooked
 
 **Technical Predecessor Project**

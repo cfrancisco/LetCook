@@ -8,6 +8,10 @@ namespace Undercooked
     {
         [Header("Mood")]
         [SerializeField] private GameObject _joystickMood;
+
+        // Clickable area of the emojigrid in design space (1920x1080, origin bottom-left).
+        // These values were measured on a 1920x1080 screen. The mouse is converted to the same
+        // space by DesignSpaceInput, so the area follows the drawn grid at any resolution.
         [SerializeField] private Rect bounds;
 
         void Awake()
@@ -20,21 +24,36 @@ namespace Undercooked
         {
             Debug.Log("[EmojiGridHandler] Open EmojiGrid Box.");
             Time.timeScale = 1;
-            //  Rect bounds = new Rect(0, 0, Screen.width/2, Screen.height);
-
         }
 
         // Update is called once per frame
         private void Update()
         {
-            if (Input.GetMouseButton(0) && bounds.Contains(Input.mousePosition))
+            Vector2 screenPoint = Input.mousePosition;
+            bool overGrid = DesignSpaceInput.TryScreenToDesign(this, screenPoint, out Vector2 designPoint)
+                            && EmojiGridMath.IsOnGrid(bounds, designPoint);
+
+            PointerCursor.SetHover(this, overGrid);
+
+            if (overGrid && Input.GetMouseButton(0))
             {
-                Vector3 mousePos = Input.mousePosition;
-                this._joystickMood.transform.SetPositionAndRotation(mousePos, Quaternion.identity);
-                //TODO: pass the normalize methods to here
-                DatabaseToCsv.GetInstance().setLastEmojiGrid(mousePos);
-                // Debug.Log("1 The left mouse button is being held down.");
+                DesignSpaceInput.MoveToScreenPoint(this._joystickMood.transform, screenPoint);
+                DatabaseToCsv.GetInstance().setLastEmojiGrid(ToGridValue(designPoint));
             }
+        }
+
+        private void OnDisable()
+        {
+            PointerCursor.SetHover(this, false);
+        }
+
+        /// <summary>
+        /// Emojigrid answer from -50 to 50 on each axis, relative to the grid's own area.
+        /// The math lives in EmojiGridMath so it can be unit tested.
+        /// </summary>
+        public Vector2Int ToGridValue(Vector2 designPoint)
+        {
+            return EmojiGridMath.ToGridValue(bounds, designPoint);
         }
     }
 }

@@ -8680,7 +8680,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 6990405457030738071}
         m_TargetAssemblyTypeName: Undercooked.UI.MenuPanelUI, Undercooked
-        m_MethodName: HandleGoToSam
+        m_MethodName: HandleGoToRoundQuestions
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
