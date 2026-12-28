@@ -40,7 +40,7 @@ namespace Undercooked.Model
         {
             IsDelivered = false;
             _orderData = orderData;
-            InitialRemainingTime = expiration.Seconds;
+            InitialRemainingTime += expiration.Seconds;
             ResetTime();
             _isCounting = expiration.Enabled;
         }
@@ -87,7 +87,6 @@ namespace Undercooked.Model
         {
             TimeRemainingWhenDelivered = RemainingTime;
             IsDelivered = true;
-            StopCountdown();
             OnDelivered?.Invoke(this);
         }
         

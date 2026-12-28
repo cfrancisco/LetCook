@@ -6,8 +6,8 @@
   "assistants": {
     "Ana": { "speed": 4, "sleepChance": 0.1, "chopSeconds": 3, "helpFace": "Happy" },
     "Breno": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" },
-    "Carlos": { "speed": 2, "sleepChance": 0.2, "chopSeconds": 3, "helpFace": "Confused" },
-    "Danilo": { "speed": 3, "sleepChance": 0.3, "chopSeconds": 3, "helpFace": "Happy" },
+    "Carlos": { "speed": 3, "sleepChance": 0.2, "chopSeconds": 3, "helpFace": "Confused" },
+    "Danilo": { "speed": 3, "sleepChance": 0.3, "chopSeconds": 4, "helpFace": "Happy" },
     "Eva": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" }
   },
   "lastDeliveriesPanel": { "enabled": false, "size": 30 },
@@ -84,7 +84,7 @@
     {
       "index": 5,
       "hasAssistant": true,
-      "end": { "type": "time", "seconds": 90 },
+      "end": { "type": "time", "seconds": 60 },
       "chefSpeed": 4,
       "assistantSpeed": null,
       "perfectAssistant": false,

@@ -54,7 +54,7 @@ namespace Undercooked.Protocol
         {
             if (string.IsNullOrEmpty(name) || !_assistants.TryGetValue(name, out var assistant)) return null;
             var phaseSpeed = PhaseAt(levelIndex)?.AssistantSpeed;
-            return phaseSpeed.HasValue ? assistant.WithSpeed(phaseSpeed.Value) : assistant;
+            return false ? assistant.WithSpeed(phaseSpeed.Value) : assistant;
         }
     }
 

@@ -189,7 +189,7 @@ namespace Undercooked.Managers
 
         private void HandleOrderExpired(Order order)
         {
-            Score -= _phase.Expiration.Penalty;
+            Score -= 10;
         }
 
         public void Pause()

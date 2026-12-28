@@ -72,7 +72,6 @@ namespace Undercooked.Managers
             // answers the questionnaire: the score is only recorded after it.
             foreach (var order in _orders)
             {
-                order.StopCountdown();
             }
             _orders.Clear();
             

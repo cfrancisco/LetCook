@@ -30,7 +30,7 @@ namespace Undercooked.Protocol
 
             var entry = (JObject)phase.Source.DeepClone();
             entry.Remove("index");
-            entry.AddFirst(new JProperty("level", level));
+            entry.AddFirst(new JProperty("level", level + 1));
             // In the contract assistantSpeed may be null; here it is always the speed used.
             entry.Remove("assistantSpeed");
             var assistant = config.AssistantAt(assistantName, level);

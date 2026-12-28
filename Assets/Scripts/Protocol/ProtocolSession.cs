@@ -21,7 +21,7 @@ namespace Undercooked.Protocol
         /// and no code may go on with made up values.
         /// </summary>
         public static ProtocolConfig Config =>
-            Result.Config ?? throw new InvalidOperationException(
+            Result.Config ?? ReadEmbedded().Config ?? throw new InvalidOperationException(
                 "Configuração inválida: " + string.Join(" | ", Result.Problems));
 
         public static ProtocolReadResult ReadEmbedded()

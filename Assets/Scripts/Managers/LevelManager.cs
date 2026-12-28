@@ -53,7 +53,6 @@ namespace Undercooked.Managers
             var level = Instantiate(asset);
             level.levelIndex = index;
             level.levelName = name;
-            level.durationTime = phase.End.Seconds ?? 0;
             level.lastScore = 0;
             return level;
         }

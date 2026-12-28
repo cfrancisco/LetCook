@@ -13,7 +13,7 @@ namespace Undercooked.Protocol
     /// </summary>
     public static class ProtocolStartup
     {
-        private const int MaxProblemsOnScreen = 12;
+        private const int MaxProblemsOnScreen = 15;
 
         // After the scene is loaded but before any Start(), so nothing has begun yet.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
