@@ -147,6 +147,13 @@ are unchanged, and `-1` still means "no click".
 * Unity 2022.3.5f1 ships a licensing client (1.12.1) that cannot activate a Personal license, so
   both workflows run the 2022.3.5f1 editor with the licensing client from 2022.3.62f1
   (`.github/scripts/imagem-unity-licenca.sh`). The project's editor version is unchanged.
+* **AI review** (`.github/workflows/revisao-ia.yml`): Claude reviews every pull request opened
+  from a branch of this repository and comments on it. Needs the Claude GitHub App installed and
+  the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).
+* **Dependabot** (`.github/dependabot.yml`): opens one pull request a week when the actions used
+  by the workflows have new versions. Unity packages are not covered (Dependabot doesn't support
+  the Unity Package Manager). For CI to run on its pull requests, `UNITY_EMAIL` and
+  `UNITY_PASSWORD` must also be saved as Dependabot secrets.
 
 ---
 

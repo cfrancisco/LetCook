@@ -1,0 +1,29 @@
+# Dependabot: abre PRs quando as actions usadas nos workflows ficam desatualizadas.
+#
+# Só o ecossistema github-actions se aplica a este projeto. O Dependabot não
+# entende os pacotes do Unity (Packages/manifest.json, Unity Package Manager),
+# e a imagem do Unity fixada em .github/scripts/imagem-unity-licenca.sh fica
+# num script shell, que ele também não lê.
+#
+# Os PRs do Dependabot não recebem os segredos normais do Actions. Para o CI
+# rodar neles, cadastre UNITY_EMAIL e UNITY_PASSWORD também em
+# Settings > Secrets and variables > Dependabot.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    # Junta todas as atualizações da semana num PR só.
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+    open-pull-requests-limit: 5
