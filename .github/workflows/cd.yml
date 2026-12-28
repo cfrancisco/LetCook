@@ -66,7 +66,9 @@ jobs:
             Library-webgl-
 
       - name: Build WebGL
-        uses: game-ci/unity-builder@v4
+        # v6 usa o game-ci CLI, que ativa a licença Personal só com e-mail e senha.
+        # A v4 exige UNITY_LICENSE ou UNITY_SERIAL antes mesmo de abrir o Unity.
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
