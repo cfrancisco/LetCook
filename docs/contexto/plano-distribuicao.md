@@ -95,7 +95,7 @@ Limitações conhecidas:
 
 Nota sobre `ProjectSettings.asset`: o diff inclui muitas mudanças de versão da Unity 6 (`serializedVersion` 26 → 30), feitas pelo próprio editor ao salvar. Só as duas linhas de nome foram alteradas por mim.
 
-Ajuste local (não versionar):
+Ajuste local (não versionar). Atualização de 28/12/2026: o `com.unity.pipeline` saiu do projeto, porque o caminho local quebrava o CI no GitHub e nada em `Assets` usa o pacote. As notas abaixo ficam como histórico.
 
 - `Packages/manifest.json` aponta `com.unity.pipeline` para `file:C:/Users/CabeloFr/UnityLocalPackages/com.unity.pipeline-0.8.0-exp.1.tgz`. Motivo: na rede da HP, o Unity não valida o certificado de `packages.unity.com` ("unable to get local issuer certificate"). O arquivo `.tgz` fica fora do repositório.
 - Antes de commitar, restaurar a linha para `"com.unity.pipeline": "0.8.0-exp.1"`, ou deixá-la fora do commit. Caminho absoluto não funciona em outras máquinas.
