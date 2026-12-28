@@ -51,6 +51,12 @@ jobs:
         with:
           lfs: false
 
+      - name: Montar a imagem do Unity com o cliente de licença novo
+        # Veja o motivo em .github/scripts/imagem-unity-licenca.sh.
+        run: |
+          versao=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
+          .github/scripts/imagem-unity-licenca.sh "unityci/editor:ubuntu-${versao}-webgl-3" letscook/unity-webgl:local
+
       - name: Cache da pasta Library
         uses: actions/cache@v4
         with:
@@ -62,10 +68,10 @@ jobs:
       - name: Build WebGL
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          customImage: letscook/unity-webgl:local
           targetPlatform: WebGL
           buildName: LetsCook
           # Mantém a versão que está em Player Settings (hoje 0.4.1).
@@ -77,7 +83,7 @@ jobs:
           saida="build/WebGL/LetsCook"
           if [ ! -f "$saida/index.html" ]; then
             echo "::error::O build não gerou $saida/index.html"
-            ls -R build | head -50 || true
+            find build -maxdepth 4 | head -50 || true
             exit 1
           fi
           mkdir -p _site

@@ -23,14 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Conferir os segredos da licença Unity
+      - name: Conferir os segredos da conta Unity
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           faltando=""
-          [ -n "$UNITY_LICENSE" ] || faltando="$faltando UNITY_LICENSE"
           [ -n "$UNITY_EMAIL" ] || faltando="$faltando UNITY_EMAIL"
           [ -n "$UNITY_PASSWORD" ] || faltando="$faltando UNITY_PASSWORD"
           if [ -n "$faltando" ]; then
@@ -38,9 +36,26 @@ jobs:
             exit 1
           fi
 
+      - name: Liberar espaço em disco
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: true
+
       - uses: actions/checkout@v4
         with:
           lfs: false
+
+      - name: Montar a imagem do Unity com o cliente de licença novo
+        # Veja o motivo em .github/scripts/imagem-unity-licenca.sh.
+        run: |
+          versao=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
+          .github/scripts/imagem-unity-licenca.sh "unityci/editor:ubuntu-${versao}-linux-il2cpp-3" letscook/unity-testes:local
 
       - name: Cache da pasta Library
         uses: actions/cache@v4
@@ -54,11 +69,12 @@ jobs:
         id: testes
         uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          # Licença Personal pela conta Unity. O UNITY_LICENSE (.ulf) não é usado:
+          # o arquivo fica preso ao computador onde foi gerado.
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          # A versão do editor vem de ProjectSettings/ProjectVersion.txt.
+          customImage: letscook/unity-testes:local
           # Quando houver testes Play Mode (Assets/Tests/PlayMode), troque para All.
           testMode: EditMode
           artifactsPath: artifacts
