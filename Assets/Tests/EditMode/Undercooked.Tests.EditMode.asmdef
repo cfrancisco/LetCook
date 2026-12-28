@@ -3,6 +3,7 @@
     "rootNamespace": "Undercooked.Tests",
     "references": [
         "Undercooked",
+        "DaltonLima.Core.Runtime",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
