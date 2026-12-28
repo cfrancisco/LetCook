@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,24 +31,19 @@ namespace Undercooked.Tests
         // a single line that stops before them.
         private const int RequestColumns = 5;
 
-        private string _folder;
+        private TemporaryResults _results;
         private DatabaseToCsv _database;
-        private DatabaseToCsv _previousDatabase;
         private AssistentModel _assistant;
         private int _previousScore;
 
         [SetUp]
         public void SetUp()
         {
-            _folder = Path.Combine(Path.GetTempPath(), "letscook-tests-" + Guid.NewGuid().ToString("N")) + "/";
-            DataExport.FolderOverride = _folder;
-
-            _previousDatabase = DatabaseToCsv._instance;
             _previousScore = GameManager.Score;
             SetScore(0);
 
-            _database = ScriptableObject.CreateInstance<DatabaseToCsv>();
-            DatabaseToCsv._instance = _database;
+            _results = new TemporaryResults();
+            _database = _results.Database;
 
             _assistant = ScriptableObject.CreateInstance<AssistentModel>();
             _assistant.Nickname = "Ajudante";
@@ -62,12 +56,9 @@ namespace Undercooked.Tests
         [TearDown]
         public void TearDown()
         {
-            DataExport.FolderOverride = null;
-            DatabaseToCsv._instance = _previousDatabase;
             SetScore(_previousScore);
-            if (_database != null) UnityEngine.Object.DestroyImmediate(_database);
-            if (_assistant != null) UnityEngine.Object.DestroyImmediate(_assistant);
-            if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+            if (_assistant != null) Object.DestroyImmediate(_assistant);
+            _results.Dispose();
         }
 
         // ------------------------------------------------------------------
@@ -80,7 +71,7 @@ namespace Undercooked.Tests
             StartLevel(1);
             _database.writeCSV();
 
-            Assert.AreEqual(ExpectedHeader, FileLines()[0]);
+            Assert.AreEqual(ExpectedHeader, _results.Lines()[0]);
         }
 
         [Test]
@@ -110,10 +101,10 @@ namespace Undercooked.Tests
             Assert.AreEqual("3", row["EAPB_disposto"]);
             Assert.AreEqual("4", row["EAPB_bravo"]);
             Assert.AreEqual("5", row["EAPB_triste"]);
-            Assert.AreEqual("1", row["EAPB_ansioso"]);
-            Assert.AreEqual("2", row["EAPB_aterrorizado"]);
-            Assert.AreEqual("3", row["EAPB_humilhado"]);
-            Assert.AreEqual("4", row["EAPB_sozinho"]);
+            Assert.AreEqual("6", row["EAPB_ansioso"]);
+            Assert.AreEqual("7", row["EAPB_aterrorizado"]);
+            Assert.AreEqual("8", row["EAPB_humilhado"]);
+            Assert.AreEqual("9", row["EAPB_sozinho"]);
             Assert.AreEqual("triste,feliz", row["EAPB_Ordem"]);
             Assert.AreEqual("11", row["Sentiu_Bem"]);
             Assert.AreEqual("22", row["Sentiu_Mal"]);
@@ -306,7 +297,7 @@ namespace Undercooked.Tests
 
             var expectedLevels = Enumerable.Range(-1, 12).Select(i => i.ToString()).ToArray();
             CollectionAssert.AreEqual(expectedLevels, Rows().Select(r => r["level"]).ToArray());
-            Assert.AreEqual(1, Directory.GetFiles(_folder, "*_levels.csv").Length);
+            Assert.AreEqual(1, Directory.GetFiles(_results.Folder, "*_levels.csv").Length);
         }
 
         [Test]
@@ -350,12 +341,25 @@ namespace Undercooked.Tests
         // Helpers
         // ------------------------------------------------------------------
 
-        /// <summary>What LevelManager.LoadGameScene does with the data, without loading the scene.</summary>
+        /// <summary>
+        /// Chooses the helper and starts the level through the real LevelManager.LoadGameScene.
+        /// It prepares the data and then loads the scene, which Unity refuses outside Play Mode.
+        /// </summary>
         private void StartLevel(int level)
         {
             _database.setAssistant(_assistant);
-            _database.CleanLevel();
-            _database.setCurrentLevel(level);
+            int previousIndex = LevelManager.currentLevelIndex;
+            var manager = ScriptableObject.CreateInstance<LevelManager>();
+            try
+            {
+                LevelManager.currentLevelIndex = level;
+                Assert.Throws<System.InvalidOperationException>(() => manager.LoadGameScene());
+            }
+            finally
+            {
+                LevelManager.currentLevelIndex = previousIndex;
+                Object.DestroyImmediate(manager);
+            }
         }
 
         /// <summary>What MenuPanelUI does when the participant presses "Enviar" on the questionnaire.
@@ -374,7 +378,7 @@ namespace Undercooked.Tests
             _database.writeCSV();
         }
 
-        /// <summary>Every question answered, with values that are easy to tell apart.</summary>
+        /// <summary>Every question answered, each with a different value (even outside the scale), so any swap shows.</summary>
         private static RoundAnswers AllAnswers()
         {
             var answers = new RoundAnswers { EapbOrder = "triste,feliz" };
@@ -383,21 +387,16 @@ namespace Undercooked.Tests
             answers.Set("EAPB_disposto", 3);
             answers.Set("EAPB_bravo", 4);
             answers.Set("EAPB_triste", 5);
-            answers.Set("EAPB_ansioso", 1);
-            answers.Set("EAPB_aterrorizado", 2);
-            answers.Set("EAPB_humilhado", 3);
-            answers.Set("EAPB_sozinho", 4);
+            answers.Set("EAPB_ansioso", 6);
+            answers.Set("EAPB_aterrorizado", 7);
+            answers.Set("EAPB_humilhado", 8);
+            answers.Set("EAPB_sozinho", 9);
             answers.Set("Sentiu_Bem", 11);
             answers.Set("Sentiu_Mal", 22);
             answers.Set("Vontade_JogarNovamente", 33);
             answers.Set("Vontade_PararAgora", 44);
             answers.Set("Vontade_TrocarAjudante", 55);
             return answers;
-        }
-
-        private string[] FileLines()
-        {
-            return File.ReadAllLines(_database.fileRecord.FilePath);
         }
 
         /// <summary>
@@ -408,7 +407,7 @@ namespace Undercooked.Tests
         {
             string[] columns = ExpectedHeader.TrimEnd(';').Split(';');
             var rows = new List<Dictionary<string, string>>();
-            foreach (var line in FileLines().Where(l => l != ExpectedHeader))
+            foreach (var line in _results.Lines().Where(l => l != ExpectedHeader))
             {
                 Assert.IsTrue(line.EndsWith(";"), line);
                 string[] cells = line.Substring(0, line.Length - 1).Split(';');

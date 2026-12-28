@@ -1,4 +1,3 @@
-using System.IO;
 using NUnit.Framework;
 using Undercooked.Credits;
 using Undercooked.Managers;
@@ -30,18 +29,14 @@ namespace Undercooked.Tests
         [Test]
         public void EndOfTheSessionDownloadsTheResultsAndOpensTheCredits()
         {
-            string folder = Path.Combine(Path.GetTempPath(), "letscook-tests-" + System.Guid.NewGuid().ToString("N")) + "/";
-            var previousDatabase = DatabaseToCsv._instance;
             var hadEventSystem = Object.FindObjectOfType<EventSystem>() != null;
-            DataExport.FolderOverride = folder;
-            var database = ScriptableObject.CreateInstance<DatabaseToCsv>();
-            DatabaseToCsv._instance = database;
             var manager = ScriptableObject.CreateInstance<LevelManager>();
+            var results = new TemporaryResults();
             try
             {
-                database.writeCSV();
+                results.Database.writeCSV();
                 // Outside the browser DataExport only logs the file it would download.
-                LogAssert.Expect(LogType.Log, "[DataExport] Download skipped outside WebGL: " + database.fileRecord.FilePath);
+                LogAssert.Expect(LogType.Log, "[DataExport] Download skipped outside WebGL: " + results.Database.fileRecord.FilePath);
 
                 manager.goToEndGame();
 
@@ -53,10 +48,7 @@ namespace Undercooked.Tests
                 var eventSystem = Object.FindObjectOfType<EventSystem>();
                 if (!hadEventSystem && eventSystem != null) Object.DestroyImmediate(eventSystem.gameObject);
                 Object.DestroyImmediate(manager);
-                Object.DestroyImmediate(database);
-                DatabaseToCsv._instance = previousDatabase;
-                DataExport.FolderOverride = null;
-                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+                results.Dispose();
             }
         }
     }

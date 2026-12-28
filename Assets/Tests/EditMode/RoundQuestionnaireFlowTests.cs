@@ -1,14 +1,12 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TMPro;
 using Undercooked.Questionnaire;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.TestTools;
 using UnityEngine.UI;
+using static Undercooked.Tests.QuestionnaireScreen;
 
 namespace Undercooked.Tests
 {
@@ -19,9 +17,6 @@ namespace Undercooked.Tests
     /// </summary>
     public class RoundQuestionnaireFlowTests
     {
-        private const string EapbPage = "EapbPage";
-        private const string RoundPage = "RoundPage";
-
         private readonly List<RoundAnswers> _received = new List<RoundAnswers>();
         private Random.State _previousRandom;
         private EventSystem[] _previousEventSystems;
@@ -60,7 +55,7 @@ namespace Undercooked.Tests
                 {
                     int item = System.Array.FindIndex(RoundQuestionsConfig.EapbItems, i => i.Text == row.Question);
                     Assert.GreaterOrEqual(item, 0, row.Question);
-                    Answer(row.Slider, EapbValue(item));
+                    Answer(row.Slider, EapbValue(item, seed));
                 }
                 Press(EapbPage);
 
@@ -75,7 +70,7 @@ namespace Undercooked.Tests
                 var answers = _received.Single();
                 for (int i = 0; i < RoundQuestionsConfig.EapbItems.Length; i++)
                 {
-                    AssertAnswer(answers, RoundQuestionsConfig.EapbItems[i].Column, EapbValue(i));
+                    AssertAnswer(answers, RoundQuestionsConfig.EapbItems[i].Column, EapbValue(i, seed));
                 }
                 for (int i = 0; i < RoundQuestionsConfig.RoundQuestions.Length; i++)
                 {
@@ -215,16 +210,13 @@ namespace Undercooked.Tests
         [Test]
         public void AnswersGivenOnTheScreenAreTheOnesInTheResultsFile()
         {
-            string folder = Path.Combine(Path.GetTempPath(), "letscook-tests-" + System.Guid.NewGuid().ToString("N")) + "/";
-            DataExport.FolderOverride = folder;
-            var database = ScriptableObject.CreateInstance<DatabaseToCsv>();
-            try
+            using (var results = new TemporaryResults())
             {
                 RoundQuestionnaireUI.Open(true, answers =>
                 {
-                    database.setRoundAnswers(answers);
-                    database.setEmotionFeedback();
-                    database.writeCSV();
+                    results.Database.setRoundAnswers(answers);
+                    results.Database.setEmotionFeedback();
+                    results.Database.writeCSV();
                 });
                 AnswerAll(EapbPage);
                 Press(EapbPage);
@@ -234,7 +226,7 @@ namespace Undercooked.Tests
                 }
                 PressAndFinish(RoundPage);
 
-                string[] lines = File.ReadAllLines(database.fileRecord.FilePath);
+                string[] lines = results.Lines();
                 Assert.AreEqual(2, lines.Length);
                 string[] columns = lines[0].Split(';');
                 string[] cells = lines[1].Split(';');
@@ -242,19 +234,17 @@ namespace Undercooked.Tests
                 Assert.AreEqual("12", cells[System.Array.IndexOf(columns, "Vontade_PararAgora")]);
                 Assert.AreEqual("3", cells[System.Array.IndexOf(columns, "EAPB_sozinho")]);
             }
-            finally
-            {
-                DataExport.FolderOverride = null;
-                Object.DestroyImmediate(database);
-                if (Directory.Exists(folder)) Directory.Delete(folder, true);
-            }
         }
 
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
 
-        private static int EapbValue(int item) => 1 + item % 5;
+        /// <summary>
+        /// Nine items share five values, so two of them always answer the same. The two ways of
+        /// giving the values never repeat the same pair, so any swap shows in one of them.
+        /// </summary>
+        private static int EapbValue(int item, int seed) => 1 + (seed % 2 == 0 ? item % 5 : item / 2);
 
         private static int RoundValue(int question) => 7 + question * 19;
 
@@ -262,76 +252,6 @@ namespace Undercooked.Tests
         {
             Assert.IsTrue(answers.TryGet(column, out int value), column);
             Assert.AreEqual(expected, value, column);
-        }
-
-        private static RoundQuestionnaireUI Screen()
-        {
-            return Object.FindObjectOfType<RoundQuestionnaireUI>();
-        }
-
-        private static void CloseScreen()
-        {
-            foreach (var screen in Object.FindObjectsOfType<RoundQuestionnaireUI>())
-            {
-                Object.DestroyImmediate(screen.gameObject);
-            }
-        }
-
-        private static Transform Page(string name)
-        {
-            return Screen().transform.Find("Background/" + name);
-        }
-
-        private static Button ButtonOf(string page)
-        {
-            return Page(page).Find("Button").GetComponent<Button>();
-        }
-
-        /// <summary>Each question's text with its slider, from top to bottom.</summary>
-        private static List<(string Question, AnswerSlider Slider)> Rows(string page)
-        {
-            var children = Page(page).Cast<Transform>().ToList();
-            var questions = children.Where(c => c.name == "Question").ToList();
-            var sliders = children.Where(c => c.name == "Slider").ToList();
-            Assert.AreEqual(questions.Count, sliders.Count, page);
-
-            var rows = new List<(string, AnswerSlider)>();
-            foreach (var question in questions)
-            {
-                // The slider of a question is the one drawn at the same height.
-                float y = ((RectTransform)question).anchoredPosition.y;
-                var slider = sliders.OrderBy(s => Mathf.Abs(((RectTransform)s).anchoredPosition.y - y)).First();
-                rows.Add((question.GetComponent<TextMeshProUGUI>().text, slider.GetComponent<AnswerSlider>()));
-            }
-            Assert.AreEqual(rows.Count, rows.Select(r => r.Item2).Distinct().Count(), "Two questions share a slider");
-            return rows;
-        }
-
-        /// <summary>A left click on the slider, then the value where the participant let go.</summary>
-        private static void Answer(AnswerSlider slider, int value)
-        {
-            slider.OnPointerDown(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left });
-            slider.value = value;
-        }
-
-        private static void AnswerAll(string page)
-        {
-            foreach (var row in Rows(page)) Answer(row.Slider, 3);
-        }
-
-        private static void Press(string page)
-        {
-            ButtonOf(page).onClick.Invoke();
-        }
-
-        /// <summary>
-        /// The last button closes the screen with Destroy, which outside Play Mode only logs an
-        /// error; the test expects that message and removes the screen itself.
-        /// </summary>
-        private static void PressAndFinish(string page)
-        {
-            LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
-            Press(page);
         }
     }
 }
