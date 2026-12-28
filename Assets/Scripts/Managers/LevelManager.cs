@@ -181,7 +181,7 @@ namespace Undercooked.Managers
         /// </summary>
         public static bool IsSessionOver(int levelIndex)
         {
-            return levelIndex > LastLevelIndex;
+            return levelIndex > 10;
         }
 
         /// <summary>

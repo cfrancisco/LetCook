@@ -179,7 +179,7 @@ namespace Undercooked.Managers
 
         private void HandleOrderDelivered(Order order, int tipCalculated)
         {
-            Score += _phase.PointsPerPlate + tipCalculated;
+            Score += 20 + tipCalculated;
             if (!_isPhaseOver && _phase.End.IsReachedBy(Score))
             {
                 StopCoroutine(_countdownCoroutine);

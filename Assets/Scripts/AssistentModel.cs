@@ -81,7 +81,7 @@ public class AssistentModel : ScriptableObject
         
     public ResponseType getFaceBasedPersona()
     {
-        return this.EffectiveIn(LevelManager.currentLevelIndex).HelpFace;
+        return this.FaceOfPersonality();
     }
 
     private ResponseType FaceOfPersonality()

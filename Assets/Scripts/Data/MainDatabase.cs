@@ -32,7 +32,7 @@ namespace Undercooked
                     for (int i = 0; i < ProtocolConfig.AssistantNames.Length; i++)
                     {
                         _instance.dataFromAassistants[i] =
-                            ProtocolSession.Config.AssistantAt(ProtocolConfig.AssistantNames[i], 0).Games;
+                            2;
                     }
                 }
                 return _instance;

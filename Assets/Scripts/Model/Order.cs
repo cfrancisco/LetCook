@@ -42,7 +42,7 @@ namespace Undercooked.Model
             _orderData = orderData;
             InitialRemainingTime = expiration.Seconds;
             ResetTime();
-            _isCounting = expiration.Enabled;
+            _isCounting = true;
         }
 
         private void ResetTime()
@@ -72,7 +72,6 @@ namespace Undercooked.Model
 
             if (!_hasAlerted && RemainingTime <= AlertLimitTime)
             {
-                _hasAlerted = true;
                 OnAlertTime?.Invoke(this);
             }
 
