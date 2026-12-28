@@ -190,6 +190,13 @@ namespace Undercooked.UI
 
             // Save data in CSV
             DatabaseToCsv.GetInstance().writeCSV();
+
+            // After the last level's questionnaire, the session ends here.
+            if (LevelManager.IsSessionOver(LevelManager.currentLevelIndex))
+            {
+                LevelManager.GetInstance().goToEndGame();
+                return;
+            }
             var  m_Scene = SceneManager.GetActiveScene();
             Debug.Log("[sceneName] Current scene: "+m_Scene.name);
             // Skip StarPainel if in Menu scene 
