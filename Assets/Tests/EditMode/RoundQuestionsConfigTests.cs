@@ -76,7 +76,7 @@ namespace Undercooked.Tests
         }
 
         [Test]
-        public void RoundQuestionsAreTheFourOfTheList()
+        public void RoundQuestionsAreTheFiveOfTheList()
         {
             CollectionAssert.AreEqual(
                 new[]
@@ -85,6 +85,7 @@ namespace Undercooked.Tests
                     "O quão mal você se sentiu?",
                     "Quanto de vontade você tem de jogar essa rodada novamente?",
                     "Quanto de vontade você tem de parar de jogar agora, nessa rodada?",
+                    "Quanto de vontade você tem de trocar de ajudante?",
                 },
                 RoundQuestionsConfig.RoundQuestions.Select(q => q.Text).ToArray());
         }

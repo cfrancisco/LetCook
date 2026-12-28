@@ -89,6 +89,7 @@ namespace Undercooked.Questionnaire
             // Motivation
             new RoundQuestion("Vontade_JogarNovamente", "Quanto de vontade você tem de jogar essa rodada novamente?"),
             new RoundQuestion("Vontade_PararAgora",     "Quanto de vontade você tem de parar de jogar agora, nessa rodada?"),
+            new RoundQuestion("Vontade_TrocarAjudante", "Quanto de vontade você tem de trocar de ajudante?"),
         };
 
         /// <summary>Range of the round question sliders (0 to 100, decided Dec 28, 2026).</summary>

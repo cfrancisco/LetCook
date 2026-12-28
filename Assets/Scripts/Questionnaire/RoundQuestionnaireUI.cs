@@ -152,9 +152,15 @@ namespace Undercooked.Questionnaire
             CreateText("Title", page.Root.transform, RoundQuestionsConfig.RoundPageTitle, 44,
                 FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0f, 400f), new Vector2(1700f, 80f));
 
-            const float rowHeight = 170f;
-            float top = 230f;
+            // Rows share the space between the title and the button, up to 170 units apart,
+            // so adding or removing a question in the config keeps the page readable.
+            const float firstRowY = 290f;
+            const float lastRowMinY = -310f;
             var questions = RoundQuestionsConfig.RoundQuestions;
+            float rowHeight = questions.Length > 1
+                ? Mathf.Min(170f, (firstRowY - lastRowMinY) / (questions.Length - 1))
+                : 0f;
+            float top = firstRowY;
             for (int i = 0; i < questions.Length; i++)
             {
                 var slider = CreateRow(page.Root.transform, questions[i].Text, top - i * rowHeight, 32,
@@ -162,7 +168,7 @@ namespace Undercooked.Questionnaire
                 page.Sliders.Add((questions[i].Column, slider));
             }
 
-            AddFooter(page, -430f);
+            AddFooter(page, -450f);
             return page;
         }
 
