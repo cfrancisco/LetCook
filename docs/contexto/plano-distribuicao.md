@@ -84,11 +84,11 @@ Implementação (ainda não testada num navegador):
 - `Scripts/DataExport.cs`: caminho da pasta de resultados (`Assets/results` no editor, `persistentDataPath` no WebGL) e download de arquivos.
 - `Plugins/WebGL/FileDownload.jslib`: cria um `Blob` e dispara o download no navegador.
 - `FileManager.FlushToStorage()`: chama `JS_FileSystem_Sync` depois de cada escrita dos CSVs, para gravar no IndexedDB. Não é usado no log, para não sincronizar a cada linha.
-- `DatabaseToCsv.DownloadResults()`: baixa `_levels.csv` e `_panas.csv` da sessão. Chamado no último botão do PANAS, em `PanasUI.NextPage`.
+- `DatabaseToCsv.DownloadResults()`: baixa o `_levels.csv` da sessão. Hoje nada chama este método: ele era chamado no último botão do PANAS, que foi removido (o painel do PANAS não aparecia desde a versão 2.0).
 
 Limitações conhecidas:
 
-- Se o participante fechar a aba antes do PANAS, o CSV fica no IndexedDB do navegador, mas não há download automático. Pode ser necessário um botão de download no menu.
+- O CSV fica no IndexedDB do navegador depois de cada rodada, mas não há download automático, porque a sessão não tem um fim definido. Pode ser necessário um botão de download no menu.
 - Cada recarga da página cria novos arquivos com outro timestamp. Um participante que recarregar no meio da sessão terá os dados divididos em arquivos diferentes.
 - Vários downloads simultâneos podem fazer o navegador pedir permissão. Testar.
 - `_logFile.txt` não é baixado. Fica só no navegador.
@@ -107,7 +107,7 @@ Verificado em 2026-10-15 (depois do ajuste local acima):
 - `unity status --until-ready` respondeu `ready` (Editor 6000.6.6f1, Pipeline carregado).
 - Console da Unity, lido pelo CLI: nenhum erro de compilação do código do projeto. Os erros `CS1061 Persist` de antes não aparecem mais.
 - Único erro restante: busca do Package Manager com `unable to get local issuer certificate`. Afeta só a busca no registro, não os pacotes já carregados.
-- Avisos existentes (não bloqueiam): `CS0618` (`FindObjectOfType` obsoleto em `DatabaseToCsv.cs`) e `UAC1010` (campos sem `[Serializable]` em `DatabaseToCsv`, `PanasUI`).
+- Avisos existentes (não bloqueiam): `CS0618` (`FindObjectOfType` obsoleto em `DatabaseToCsv.cs`) e `UAC1010` (campos sem `[Serializable]` em `DatabaseToCsv`).
 
 Compressão do build web (decisão 2026-10-15):
 
@@ -119,7 +119,7 @@ Compressão do build web (decisão 2026-10-15):
 
 Pendente:
 
-- Testar o WebGL no navegador: gerar CSVs, download no fim do PANAS, recarga da página.
+- Testar o WebGL no navegador: gerar CSVs, download no fim da sessão, recarga da página.
 - Decidir sobre `FindObjectOfType` e `[Serializable]` (não urgente, não mexer sem testar).
 - Testar no navegador: o build deve gerar os CSVs, o download deve funcionar, e a recarga da página deve manter os dados.
 - Gerar novo build WebGL com o nome `LetsCookProject` e publicar no GitHub Pages.

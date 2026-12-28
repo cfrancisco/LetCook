@@ -37,7 +37,6 @@ public class DatabaseToCsv : ScriptableObject
     public const string EmojiGridNoAnswer = EmojiGridMath.NoAnswer;
 
     [SerializeField] public FileManager fileRecord;
-    [SerializeField] public FileManager filePanas;
 
     public static DatabaseToCsv _instance;
 
@@ -46,7 +45,6 @@ public class DatabaseToCsv : ScriptableObject
         this._timestamp = this.GetTimestamp(DateTime.Now);
         this._basepath = DataExport.ResultsFolder() + this._timestamp;
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
-        this.filePanas = new FileManager(this._basepath + "_panas.csv");
 
         this._assistant = CreateInstance<AssistentModel>();
     }
@@ -116,11 +114,6 @@ public class DatabaseToCsv : ScriptableObject
         return "timestamp Start;timestamp End;action Requested;faceShown;Was Realized;";
     }
 
-    public string getHeaderPanas()
-    {
-        return "Question 0; Answer 0; Question 1; Answer 1; Question 2; Answer 2; Question 3; Answer 3; Question 4; Answer 4;";
-    }
-
     public string getHeaderRoundQuestions()
     {
         return RoundAnswers.Header();
@@ -166,44 +159,16 @@ public class DatabaseToCsv : ScriptableObject
         return ";;;;;";
     }
 
-    public void writeHeaderPanas(int baseIndex)
-    {
-        var textHeader = this.getHeaderPanas();
-        this.filePanas.writeLine(textHeader);
-    }
-
-    public void writePanas(CurrentAnswer[] currentAnswers, int baseIndex)
-    {
-        Debug.Log("[DatabaseToCsv] Write 5 PANAS answers. ");
-        var textQuestion = "";
-
-
-        for (int i = 0; i < currentAnswers.Length; i++)
-        {
-            textQuestion += currentAnswers[i].question + ";" + currentAnswers[i].answerIndex + ";";
-        }
-        this.filePanas.writeLine(textQuestion);
-        this.Persist();
-    }
-
-    public void writeFooterPanas()
-    {
-        this.filePanas.writeLine(";;;;;;;;;;");
-        this.Persist();
-    }
-
     // Keeps the CSVs in browser storage (WebGL) right after each write.
     private void Persist()
     {
         this.fileRecord.FlushToStorage();
-        this.filePanas.FlushToStorage();
     }
 
     // Offers this session's CSVs for download. Called at the end of the session.
     public void DownloadResults()
     {
         DataExport.DownloadFile(this.fileRecord.FilePath);
-        DataExport.DownloadFile(this.filePanas.FilePath);
     }
 
     // Writers
@@ -258,6 +223,8 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.writeHeader();
         this.writeLines();
+        // Each round is kept in browser storage (WebGL) right away.
+        this.Persist();
         // The next round starts without answers, so a round without the questionnaire is
         // recorded as NA instead of repeating the previous round's answers.
         this._roundAnswers = null;
