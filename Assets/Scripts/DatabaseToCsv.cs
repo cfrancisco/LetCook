@@ -27,7 +27,12 @@ public class DatabaseToCsv : ScriptableObject
 
     [SerializeField] public string _basepath = "";
 
-    [SerializeField] public Vector3 lastPosition;
+    // Last emojigrid answer (-50..50 per axis) and whether the participant clicked the grid
+    // since the last record. Without a click the CSV gets EmojiGridNoAnswer instead of numbers.
+    [SerializeField] public Vector2Int lastEmojiGrid;
+    [SerializeField] public bool hasEmojiGridAnswer = false;
+    [SerializeField] public bool _hasEmotionFeedback = false;
+    public const string EmojiGridNoAnswer = "NA";
 
     [SerializeField] public FileManager fileRecord;
     [SerializeField] public FileManager filePanas;
@@ -133,6 +138,10 @@ public class DatabaseToCsv : ScriptableObject
     */
     public string getEmotion()
     {
+        if (!this._hasEmotionFeedback)
+        {
+            return EmojiGridNoAnswer + ";" + EmojiGridNoAnswer + ";";
+        }
         return this._posx.ToString("0") + ";" + this._posy.ToString("0") + ";";
     }
 
@@ -260,9 +269,14 @@ public class DatabaseToCsv : ScriptableObject
 
     public void setEmotionFeedback()
     {
-        this._posx = this.calculateX_EmojiGrid(this.lastPosition.x) - 50;
-        this._posy = this.calculateY_EmojiGrid(this.lastPosition.y) - 50;
-        Debug.Log("[DatabaseToCsv] Storing Emotion Feedback: X(" + this._posx + "), Y(" + this._posy + ")");
+        this._hasEmotionFeedback = this.hasEmojiGridAnswer;
+        this._posx = this.lastEmojiGrid.x;
+        this._posy = this.lastEmojiGrid.y;
+        // The next round starts without an answer, so a round without a click is recorded
+        // as EmojiGridNoAnswer instead of repeating the previous round's value.
+        this.hasEmojiGridAnswer = false;
+        Debug.Log("[DatabaseToCsv] Storing Emotion Feedback: " +
+            (this._hasEmotionFeedback ? "X(" + this._posx + "), Y(" + this._posy + ")" : "no click"));
 
     }
 
@@ -286,34 +300,11 @@ public class DatabaseToCsv : ScriptableObject
 
 
 
-    public int calculateX_EmojiGrid(float valX)
+    // Called by EmojiGridHandler while the grid is clicked; the value is already -50..50.
+    public void setLastEmojiGrid(Vector2Int gridValue)
     {
-        float minX = 500;
-        float maxX = 1050;
-
-        float correctX = ((valX - minX) / (maxX - minX)) * 100;
-        Debug.Log("[calculateXemojiGrid] Calculating Fix_X(" + correctX + ") Original_X(" + valX + ")");
-        return Convert.ToInt32(correctX);
-    }
-
-    public int calculateY_EmojiGrid(float valY)
-    {
-        float minY = 180;
-        float maxY = 720;
-
-        float correctY = ((valY - minY) / (maxY - minY)) * 100;
-        Debug.Log("[calculateYemojiGrid] Calculating Fix_Y(" + correctY + ") Original_Y(" + valY + ")");
-
-        return Convert.ToInt32(correctY);
-    }
-
-
-    public void setLastEmojiGrid(Vector3 lastEmojiGridPos)
-    {
-        //Debug.Log("[MenuPanel] Last Emotion Feedback: X("+lastEmojiGridPos.x+"), Y("+lastEmojiGridPos.y+")");
-
-
-        this.lastPosition = lastEmojiGridPos;
+        this.lastEmojiGrid = gridValue;
+        this.hasEmojiGridAnswer = true;
     }
 
 

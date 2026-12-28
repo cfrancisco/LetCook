@@ -29,7 +29,6 @@ namespace Undercooked
         {
             Debug.Log("[SamHandler] Open SAM Painel.");
             Time.timeScale = 1;
-            //  Rect bounds = new Rect(0, 0, Screen.width/2, Screen.height);
 
         }
 
@@ -55,27 +54,36 @@ namespace Undercooked
         // Update is called once per frame
         private void Update()
         {
-            if (Input.GetMouseButton(0) && boundsArousal.Contains(Input.mousePosition))
-            {
-                Vector3 mousePos = Input.mousePosition;
-                this._joystickArousalMood.transform.SetPositionAndRotation(mousePos, Quaternion.identity);
+            // boundsArousal / boundsValence and calculateX_Sam are in design space
+            // (1920x1080, origin bottom-left). See DesignSpaceInput.
+            Vector2 screenPoint = Input.mousePosition;
+            bool inCanvas = DesignSpaceInput.TryScreenToDesign(this, screenPoint, out Vector2 designPoint);
+            bool overArousal = inCanvas && boundsArousal.Contains(designPoint);
+            bool overValence = inCanvas && boundsValence.Contains(designPoint);
 
-                this.arousalValue = calculateX_Sam(mousePos.x);
-                Debug.Log("[DatabaseToCsv] Arousal ->>>> (" + mousePos.x + "): " + this.arousalValue);
-                // Debug.Log("1 The left mouse button is being held down.");
+            PointerCursor.SetHover(this, overArousal || overValence);
+
+            if (Input.GetMouseButton(0) && overArousal)
+            {
+                DesignSpaceInput.MoveToScreenPoint(this._joystickArousalMood.transform, screenPoint);
+
+                this.arousalValue = calculateX_Sam(designPoint.x);
+                Debug.Log("[DatabaseToCsv] Arousal ->>>> (" + designPoint.x + "): " + this.arousalValue);
             }
 
-
-
-            if (Input.GetMouseButton(0) && boundsValence.Contains(Input.mousePosition))
+            if (Input.GetMouseButton(0) && overValence)
             {
-                Vector3 mousePos = Input.mousePosition;
-                this._joystickValenceMood.transform.SetPositionAndRotation(mousePos, Quaternion.identity);
-                Debug.Log("[DatabaseToCsv] Valence ->>>> (" + mousePos.x + ")");
+                DesignSpaceInput.MoveToScreenPoint(this._joystickValenceMood.transform, screenPoint);
+                Debug.Log("[DatabaseToCsv] Valence ->>>> (" + designPoint.x + ")");
 
-                this.valenceValue = calculateX_Sam(mousePos.x);
+                this.valenceValue = calculateX_Sam(designPoint.x);
             }
 
+        }
+
+        private void OnDisable()
+        {
+            PointerCursor.SetHover(this, false);
         }
     }
 }

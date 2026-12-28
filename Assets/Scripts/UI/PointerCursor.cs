@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using UnityEngine;
+
+namespace Undercooked
+{
+    /// <summary>
+    /// Shows the browser's hand cursor (CSS cursor: pointer) while the mouse is over a
+    /// clickable area (emojigrid and SAM). Only has an effect in the WebGL build; in the
+    /// Editor and in desktop builds it does nothing.
+    /// </summary>
+    public static class PointerCursor
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")]
+        private static extern void LetsCook_SetPointerCursor(int pointer);
+#endif
+
+        // Who is asking for the hand cursor right now (more than one area can be active).
+        private static readonly HashSet<int> Owners = new HashSet<int>();
+        private static bool _pointerShown;
+
+        public static void SetHover(Object owner, bool hovering)
+        {
+            int id = owner.GetInstanceID();
+            bool changed = hovering ? Owners.Add(id) : Owners.Remove(id);
+            if (changed)
+            {
+                Apply(Owners.Count > 0);
+            }
+        }
+
+        private static void Apply(bool pointer)
+        {
+            if (pointer == _pointerShown)
+            {
+                return;
+            }
+
+            _pointerShown = pointer;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            LetsCook_SetPointerCursor(pointer ? 1 : 0);
+#endif
+        }
+    }
+}

@@ -116,6 +116,27 @@ Behavioral parameters:
 
 ---
 
+## Display and Self-Report Data
+
+**Screen proportion.** The WebGL build always runs at **16:9**. The page template
+(`Assets/WebGLTemplates/LetsCook16x9`) sizes the canvas to the largest 16:9 box that fits the
+window or the screen, with black bars on the sides, including in fullscreen.
+
+**EmojiGrid values** (`EmojiGrid After Round(X)` / `EmojiGrid After Round(Y)` in `*_levels.csv`):
+
+* Range **-50 to 50** on each axis, relative to the grid's own clickable area:
+  `0` is the center, `-50` the left/bottom edge, `50` the right/top edge.
+* The value does not depend on the screen resolution: the mouse is converted to the
+  1920x1080 design space in which the grid area was measured (`DesignSpaceInput.cs`).
+* `NA` means the participant did not click the grid in that round.
+* Results recorded before this change used `-141` (X) and `-83` (Y) for "no click", and could
+  repeat the previous round's answer when the grid was not clicked.
+
+The SAM scales (`Arousal`, `Valence`) use the same design-space conversion; their 1-9 values
+are unchanged, and `-1` still means "no click".
+
+---
+
 # 🔥 Undercooked
 
 **Technical Predecessor Project**
