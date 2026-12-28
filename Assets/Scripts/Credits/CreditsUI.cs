@@ -163,7 +163,7 @@ namespace Undercooked.Credits
             tmp.fontStyle = style;
             tmp.alignment = alignment;
             tmp.color = TextColor;
-            tmp.enableWordWrapping = true;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.raycastTarget = false;
             return tmp;
         }
