@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <!--
+      Let's Cook WebGL template.
+      The game is always shown at 16:9: the canvas is the largest 16:9 box that fits the
+      window (or the screen, in fullscreen), with black bars on the sides that are left over.
+      The canvas can no longer be resized to any other proportion.
+    -->
+    <div id="unity-container">
+      <div id="unity-stage">
+        <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
+        <div id="unity-loading-bar">
+          <div id="unity-progress-bar-empty">
+            <div id="unity-progress-bar-full"></div>
+          </div>
+        </div>
+        <div id="unity-warning"> </div>
+      </div>
+      <div id="unity-footer">
+        <button id="unity-fullscreen-button" type="button" title="Fullscreen">&#x26F6;</button>
+      </div>
+    </div>
+    <script>
+      var ASPECT_RATIO = 16 / 9;
+
+      var container = document.querySelector("#unity-container");
+      var stage = document.querySelector("#unity-stage");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      // Sizes the canvas to the largest 16:9 box that fits the stage.
+      // Unity keeps the render size in sync with the canvas size (matchWebGLToCanvasSize),
+      // so the game always renders at 16:9, whatever the window or screen size.
+      function fitCanvasTo16x9() {
+        var availableWidth = stage.clientWidth;
+        var availableHeight = stage.clientHeight;
+        var width = availableWidth;
+        var height = Math.round(width / ASPECT_RATIO);
+        if (height > availableHeight) {
+          height = availableHeight;
+          width = Math.round(height * ASPECT_RATIO);
+        }
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+      }
+
+      function isFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      // Fullscreen on the page container instead of unityInstance.SetFullscreen(1):
+      // Unity's own fullscreen stretches the canvas to the screen's proportion (16:10, 4:3...),
+      // while the container keeps the 16:9 canvas with black bars.
+      function enterFullscreen() {
+        if (container.requestFullscreen) {
+          container.requestFullscreen();
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        }
+      }
+
+      function onLayoutChange() {
+        container.classList.toggle("is-fullscreen", isFullscreen());
+        fitCanvasTo16x9();
+      }
+
+      window.addEventListener("resize", onLayoutChange);
+      document.addEventListener("fullscreenchange", onLayoutChange);
+      document.addEventListener("webkitfullscreenchange", onLayoutChange);
+      fullscreenButton.onclick = enterFullscreen;
+      onLayoutChange();
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      loadingBar.style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          loadingBar.style.display = "none";
+          fitCanvasTo16x9();
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
