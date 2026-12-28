@@ -3,6 +3,8 @@
     "rootNamespace": "Undercooked.Tests",
     "references": [
         "Undercooked",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
