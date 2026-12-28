@@ -48,16 +48,6 @@ namespace Undercooked.Managers
                 OnScoreUpdate?.Invoke(_score, _score - previous);
             }
         }
-        /*
-                public int TimeRemaining
-                {
-                    get => TimeRemaining;
-                    private set
-                    {
-                        TimeRemaining = value;
-                        OnCountdownTick?.Invoke(TimeRemaining);
-                    }
-                }*/
 
         public static LevelData LevelData => Instance.level1;
 
@@ -101,7 +91,9 @@ namespace Undercooked.Managers
             cameraManager.SwitchDollyCamera();
 
             // MenuPanelUI.InitialMenuSetActive(true);
-            await Task.Delay(3000);
+            Debug.Log($"[CamDebug] GameLoop antes do Task.Delay(3000) t={Time.realtimeSinceStartup:F1}s");
+            await Awaitable.WaitForSecondsAsync(3f);
+            Debug.Log($"[CamDebug] GameLoop depois do Task.Delay(3000) t={Time.realtimeSinceStartup:F1}s");
             //await StartMainMenuAsync();  // maybe move this out to Start()
             LevelData currentLevel = LevelManager.GetInstance().getCurrentLevel();
             Debug.Log("----------------------------");
@@ -110,32 +102,6 @@ namespace Undercooked.Managers
             await StartLevelAsync(currentLevel);
         }
 
-        //    private bool _userPressedStart;
-        /*    
-        private async Task StartMainMenuAsync()
-        {
-            await Task.Delay(1000);
-            cameraManager.SwitchDollyCamera();
-            
-            // activate MenuControls
-            inputController.EnableMenuControls();
-        //    inputController.OnStartPressedAtMenu += HandleStartAtMenu;
-            
-           /* while (_userPressedStart == false)
-            {
-                await Task.Delay(1000);
-            }
-
-           // MenuPanelUI.InitialMenuSetActive(false);
-            //inputController.OnStartPressedAtMenu -= HandleStartAtMenu;
-        }
-        */
-        /*
-            private void HandleStartAtMenu()
-            {
-                _userPressedStart = true;
-            }
-        */
 
         private async Task StartLevelAsync(LevelData levelData)
         {
@@ -145,6 +111,7 @@ namespace Undercooked.Managers
             textPhaseName.text = levelData.levelName;
 
             cameraManager.FocusFirstPlayer();
+            Debug.Log($"[CamDebug] StartLevelAsync depois de FocusFirstPlayer t={Time.realtimeSinceStartup:F1}s");
 
             Score = 0;
             TimeRemaining = levelData.durationTime;
@@ -231,14 +198,6 @@ namespace Undercooked.Managers
 
         private void HandlePlateDropped(Plate plate)
         {
-            /*
-                    if (plate.IsEmpty() || plate.IsClean == false)
-                    {
-                        Debug.Log("[HandlePlateDropped] 1 ");
-                        plate.RemoveAllIngredients();
-                        StartCoroutine(ReturnPlateDirty(plate));
-                        return;
-                    }    */
             orderManager.CheckIngredientsMatchOrder(plate.Ingredients);
             plate.RemoveAllIngredients();
             StartCoroutine(ReturnPlateDirty(plate));

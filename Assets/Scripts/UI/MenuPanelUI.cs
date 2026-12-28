@@ -34,6 +34,8 @@ namespace Undercooked.UI
         [Header("PauseMenu")]
         [SerializeField] private GameObject pauseMenu;
         [SerializeField] private GameObject feedbackMenu;
+        
+        [SerializeField] private GameObject bemMalLayer;
         [SerializeField] private GameObject feedbackDificultMenu;
         [SerializeField] private GameObject gameOverMenu;
         [SerializeField] private GameObject samLayer;
@@ -166,9 +168,18 @@ namespace Undercooked.UI
         }
 
 
+        public static void SendBemMalToDatabase(float sliderBom, float sliderMal)
+        {
+            Instance.samLayer.SetActive(false); 
+            Instance.bemMalLayer.SetActive(false);
+            Instance.feedbackMenu.SetActive(false);
+
+        }
+
         public static void SendEmojigridToDatabase()
         {
             Instance.samLayer.SetActive(false); 
+            Instance.bemMalLayer.SetActive(false);
             Instance.feedbackMenu.SetActive(false);
             var currentLevelIndex = LevelManager.currentLevelIndex;
             Debug.Log("[MenuPanel] Going to level: " + currentLevelIndex);
@@ -263,10 +274,11 @@ namespace Undercooked.UI
 
         public static void HandleGoToEmojiGrid()
         {
+            Debug.Log("[Clicked] Open EmojiGrid Button was clicked.");
             Instance.feedbackMenu.SetActive(true);
             Instance.emojiLayer.SetActive(true);
             Instance.samLayer.SetActive(false);
-
+            Instance.bemMalLayer.SetActive(false);
         }
 
         // Called by the emojigrid's send button (SendEmojiGridButton in MenuPanelUI.prefab).
