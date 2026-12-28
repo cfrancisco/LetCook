@@ -38,3 +38,12 @@ Assets/Results/*
 
 # Web/desktop build output (regenerated, not versioned)
 /dist/
+
+# Cache local da ferramenta de análise de código (Understand Anything)
+/.ua/
+
+# Saída gerada pelo Burst em builds WebGL
+/Data/
+
+# Arquivo de solução gerado pela IDE
+*.slnx
