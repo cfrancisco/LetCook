@@ -32,7 +32,7 @@ public class DatabaseToCsv : ScriptableObject
     [SerializeField] public Vector2Int lastEmojiGrid;
     [SerializeField] public bool hasEmojiGridAnswer = false;
     [SerializeField] public bool _hasEmotionFeedback = false;
-    public const string EmojiGridNoAnswer = "NA";
+    public const string EmojiGridNoAnswer = EmojiGridMath.NoAnswer;
 
     [SerializeField] public FileManager fileRecord;
     [SerializeField] public FileManager filePanas;
@@ -138,11 +138,7 @@ public class DatabaseToCsv : ScriptableObject
     */
     public string getEmotion()
     {
-        if (!this._hasEmotionFeedback)
-        {
-            return EmojiGridNoAnswer + ";" + EmojiGridNoAnswer + ";";
-        }
-        return this._posx.ToString("0") + ";" + this._posy.ToString("0") + ";";
+        return EmojiGridMath.ToCsvCells(this._hasEmotionFeedback, this._posx, this._posy);
     }
 
     public string getSam()
