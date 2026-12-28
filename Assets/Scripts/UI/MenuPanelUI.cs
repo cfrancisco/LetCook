@@ -185,7 +185,7 @@ namespace Undercooked.UI
             DatabaseToCsv.GetInstance().setEmotionFeedback();
 
             // Save data in CSV
-            DatabaseToCsv.GetInstance().writeCSV();
+            
 
             // After the last level's questionnaire, the session ends here.
             if (LevelManager.IsSessionOver(LevelManager.currentLevelIndex))

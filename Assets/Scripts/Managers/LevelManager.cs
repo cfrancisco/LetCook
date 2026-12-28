@@ -45,7 +45,7 @@ namespace Undercooked.Managers
             this.levels[0] = lvTreino;
             this.levels[1] = lv1;
             this.levels[2] = lv2;
-            this.levels[3] = lv3;
+            this.levels[3] = lv4;
             this.levels[4] = lv4;
             this.levels[5] = lv5;
             this.levels[6] = lv6;

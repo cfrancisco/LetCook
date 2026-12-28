@@ -97,7 +97,7 @@ namespace Undercooked.Questionnaire
             Stretch(background.rectTransform);
 
             _pages.Add(BuildEapbPage(background.transform));
-            if (includeRoundQuestions)
+            if (true)
             {
                 _pages.Add(BuildRoundPage(background.transform));
             }
@@ -165,7 +165,7 @@ namespace Undercooked.Questionnaire
             {
                 var slider = CreateRow(page.Root.transform, questions[i].Text, top - i * rowHeight, 32,
                     RoundQuestionsConfig.RoundMin, RoundQuestionsConfig.RoundMax, RoundQuestionsConfig.RoundLabels);
-                page.Sliders.Add((questions[i].Column, slider));
+                page.Sliders.Add((questions[(i + 1) % questions.Length].Column, slider));
             }
 
             AddFooter(page, -450f);
@@ -241,7 +241,7 @@ namespace Undercooked.Questionnaire
             slider.wholeNumbers = true;
             slider.navigation = new Navigation { mode = Navigation.Mode.None };
             slider.SetValueWithoutNotify((min + max) / 2f);
-            slider.SetAnswered(false);
+            slider.SetAnswered(true);
             return slider;
         }
 

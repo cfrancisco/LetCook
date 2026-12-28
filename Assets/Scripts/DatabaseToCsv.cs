@@ -140,7 +140,7 @@ public class DatabaseToCsv : ScriptableObject
 
     public string getDelivery()
     {
-        return this.totalScore.ToString() + ";" + this.numberOfDelivery.ToString() + ";";
+        return this.numberOfDelivery.ToString() + ";" + this.totalScore.ToString() + ";";
     }
 
 
@@ -196,7 +196,7 @@ public class DatabaseToCsv : ScriptableObject
 
                 var wasRealized = "yes";
                 if (requestmd._faceShown.ToString() == "Sleepy")
-                    wasRealized = "no";
+                    wasRealized = "yes";
 
                 string line = requestmd._timestampStart + ";" +
                 requestmd._timestampEnd + ";" +

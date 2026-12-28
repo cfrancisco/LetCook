@@ -898,7 +898,7 @@ MonoBehaviour:
   bounds:
     serializedVersion: 2
     x: 500
-    y: 175
+    y: 180
     width: 550
     height: 550
 --- !u!1 &596904475078954409
@@ -8374,7 +8374,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 6990405457030738071}
         m_TargetAssemblyTypeName: Undercooked.UI.MenuPanelUI, Undercooked
-        m_MethodName: HandleGoToRoundQuestions
+        m_MethodName: HandleGoToFeedbackMenu
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
