@@ -1,0 +1,145 @@
+namespace Undercooked.Questionnaire
+{
+    /// <summary>
+    /// All texts, scales and options of the questions asked after the emojigrid.
+    /// To change a question's wording, an anchor or a range, edit only this file.
+    ///
+    /// The EAPB (Escala de Afeto do Português-Brasileiro, short version) is copied from
+    /// https://heeho23.github.io/projeto-escalas-eapb-panas/eapb/questionario-curto.html
+    /// (source: eapb/js/questionario-curto.js and eapb/questionario-curto.html in the
+    /// heeho23/projeto-escalas-eapb-panas repository, commit 7a68c25).
+    /// </summary>
+    public static class RoundQuestionsConfig
+    {
+        // ------------------------------------------------------------------
+        // EAPB (9 items, 1 to 5)
+        // ------------------------------------------------------------------
+
+        /// <summary>Instruction shown above the EAPB items (same text as the page).</summary>
+        public const string EapbInstruction = "Indique o quanto você sentiu de cada emoção listada abaixo";
+
+        /// <summary>
+        /// Text of each EAPB item; {0} is replaced by the emotion word.
+        /// Copied as it is on the page, including "Durante a última semana".
+        /// </summary>
+        public const string EapbItemTemplate = "Durante a última semana, o quanto você se sentiu {0}?";
+
+        /// <summary>
+        /// EAPB items in the page's order. Column is the name of the results column.
+        /// Factor is only informative (the page sums the items by factor).
+        /// </summary>
+        public static readonly EapbItem[] EapbItems =
+        {
+            // Afeto Positivo
+            new EapbItem("EAPB_feliz",        "feliz",           "afeto-positivo"),
+            new EapbItem("EAPB_encantado",    "encantado(a)",    "afeto-positivo"),
+            new EapbItem("EAPB_disposto",     "disposto(a)",     "afeto-positivo"),
+            // Afeto Negativo
+            new EapbItem("EAPB_bravo",        "bravo(a)",        "afeto-negativo"),
+            new EapbItem("EAPB_triste",       "triste",          "afeto-negativo"),
+            new EapbItem("EAPB_ansioso",      "ansioso(a)",      "afeto-negativo"),
+            new EapbItem("EAPB_aterrorizado", "aterrorizado(a)", "afeto-negativo"),
+            new EapbItem("EAPB_humilhado",    "humilhado(a)",    "afeto-negativo"),
+            new EapbItem("EAPB_sozinho",      "sozinho(a)",      "afeto-negativo"),
+        };
+
+        /// <summary>Slider values of the EAPB, as on the page (radio values 1 to 5).</summary>
+        public const int EapbMin = 1;
+        public const int EapbMax = 5;
+
+        /// <summary>One anchor per value, from EapbMin to EapbMax (same labels as the page).</summary>
+        public static readonly string[] EapbAnchors =
+        {
+            "Muito pouco ou nada",
+            "Um pouco",
+            "Moderadamente",
+            "Bastante",
+            "Extremamente",
+        };
+
+        /// <summary>
+        /// true: the items appear in a new random order each time (the page does this).
+        /// The order shown is saved in the EAPB_Ordem column.
+        /// </summary>
+        public const bool ShuffleEapbItems = true;
+
+        // ------------------------------------------------------------------
+        // Round questions (feeling and motivation)
+        // ------------------------------------------------------------------
+
+        /// <summary>Title of the page with the round questions.</summary>
+        public const string RoundPageTitle = "Sobre esta rodada";
+
+        public static readonly RoundQuestion[] RoundQuestions =
+        {
+            new RoundQuestion("Sentiu_Bem",            "O quão bem você se sentiu?"),
+            new RoundQuestion("Sentiu_Mal",            "O quão mal você se sentiu?"),
+            // Motivation
+            new RoundQuestion("Vontade_JogarNovamente", "Quanto de vontade você tem de jogar essa rodada novamente?"),
+            new RoundQuestion("Vontade_PararAgora",     "Quanto de vontade você tem de parar de jogar agora, nessa rodada?"),
+        };
+
+        /// <summary>
+        /// Range of the round question sliders. PROVISIONAL: the list of changes does not give
+        /// a range or anchors for these questions yet.
+        /// </summary>
+        public const int RoundMin = 0;
+        public const int RoundMax = 100;
+
+        /// <summary>Labels at the two ends of the round sliders. PROVISIONAL (see above).</summary>
+        public const string RoundMinAnchor = "Muito pouco ou nada";
+        public const string RoundMaxAnchor = "Extremamente";
+
+        /// <summary>
+        /// The questionnaire also runs before the tutorial (Menu scene), after the first
+        /// emojigrid. There no round has been played yet, so by default only the EAPB is asked
+        /// and the round columns are saved as NA. Set to true to ask everything there too.
+        /// </summary>
+        public const bool AskRoundQuestionsBeforeTutorial = false;
+
+        // ------------------------------------------------------------------
+        // Behaviour and buttons
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// true: the button only works after every slider on the page was clicked.
+        /// The slider handle only appears after the first click, so nothing is preselected.
+        /// </summary>
+        public const bool RequireAllAnswers = true;
+
+        public const string NextButton = "Próxima";
+        public const string SendButton = "Enviar";
+        public const string MissingAnswersHint = "Responda todas as perguntas para continuar.";
+
+        /// <summary>Value written in the results file for a question that was not answered.</summary>
+        public const string NoAnswer = "NA";
+    }
+
+    public readonly struct EapbItem
+    {
+        public readonly string Column;
+        public readonly string Word;
+        public readonly string Factor;
+
+        public EapbItem(string column, string word, string factor)
+        {
+            Column = column;
+            Word = word;
+            Factor = factor;
+        }
+
+        public string Text => string.Format(RoundQuestionsConfig.EapbItemTemplate, Word);
+    }
+
+    public readonly struct RoundQuestion
+    {
+        public readonly string Column;
+        public readonly string Text;
+
+        public RoundQuestion(string column, string text)
+        {
+            Column = column;
+            Text = text;
+        }
+    }
+}

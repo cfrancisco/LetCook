@@ -32,9 +32,13 @@ namespace Undercooked
 
         }
 
+        // The SAM was removed from the protocol (Dec 2026) and replaced by the questionnaire in
+        // Questionnaire/RoundQuestionnaireUI. Nothing opens the SAM layer anymore; this class
+        // stays only so the SAM objects in MenuPanelUI.prefab keep a valid script. Its values
+        // are no longer saved.
         public void SendDataToDatabase()
         {
-            DatabaseToCsv.GetInstance().setSam(this.arousalValue, this.valenceValue);
+            Debug.LogWarning("[SamHandler] SAM is no longer part of the protocol; its answer is not saved.");
             MenuPanelUI.SendEmojigridToDatabase();
         }
 
