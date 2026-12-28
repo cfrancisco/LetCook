@@ -129,13 +129,14 @@ namespace Undercooked.Questionnaire
             }
             _eapbOrder = string.Join(",", items.Select(i => i.Column.Replace("EAPB_", "")));
 
+            var eapbLabels = RoundQuestionsConfig.EapbLabels();
             const float rowHeight = 88f;
             float top = 380f;
             for (int i = 0; i < items.Count; i++)
             {
                 float y = top - i * rowHeight;
                 var slider = CreateRow(page.Root.transform, items[i].Text, y, 28,
-                    RoundQuestionsConfig.EapbMin, RoundQuestionsConfig.EapbMax, RoundQuestionsConfig.EapbAnchors);
+                    RoundQuestionsConfig.EapbMin, RoundQuestionsConfig.EapbMax, eapbLabels);
                 page.Sliders.Add((items[i].Column, slider));
             }
 
@@ -151,14 +152,13 @@ namespace Undercooked.Questionnaire
             CreateText("Title", page.Root.transform, RoundQuestionsConfig.RoundPageTitle, 44,
                 FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0f, 400f), new Vector2(1700f, 80f));
 
-            var anchors = new[] { RoundQuestionsConfig.RoundMinAnchor, RoundQuestionsConfig.RoundMaxAnchor };
             const float rowHeight = 170f;
             float top = 230f;
             var questions = RoundQuestionsConfig.RoundQuestions;
             for (int i = 0; i < questions.Length; i++)
             {
                 var slider = CreateRow(page.Root.transform, questions[i].Text, top - i * rowHeight, 32,
-                    RoundQuestionsConfig.RoundMin, RoundQuestionsConfig.RoundMax, anchors);
+                    RoundQuestionsConfig.RoundMin, RoundQuestionsConfig.RoundMax, RoundQuestionsConfig.RoundLabels);
                 page.Sliders.Add((questions[i].Column, slider));
             }
 
@@ -167,11 +167,11 @@ namespace Undercooked.Questionnaire
         }
 
         /// <summary>
-        /// One question: text on the left, slider on the right with the anchors under it.
-        /// Anchors are spread evenly from the minimum to the maximum.
+        /// One question: text on the left, slider on the right with a tick and a label under it
+        /// at each label's value.
         /// </summary>
         private AnswerSlider CreateRow(Transform parent, string text, float y, float fontSize,
-            int min, int max, IReadOnlyList<string> anchors)
+            int min, int max, IReadOnlyList<ScaleLabel> labels)
         {
             const float totalWidth = RowTextWidth + SliderAreaWidth;
             float left = -totalWidth / 2f;
@@ -182,18 +182,18 @@ namespace Undercooked.Questionnaire
             float trackWidth = SliderAreaWidth - 2f * SliderPadding;
             float trackCenterX = left + RowTextWidth + SliderAreaWidth / 2f;
 
-            // Ticks and anchors first, so the slider handle is drawn over them.
-            float labelWidth = anchors.Count > 1 ? Mathf.Min(220f, trackWidth / (anchors.Count - 1)) : 220f;
-            for (int i = 0; i < anchors.Count; i++)
+            // Ticks and labels first, so the slider handle is drawn over them.
+            float labelWidth = labels.Count > 1 ? Mathf.Min(220f, trackWidth / (labels.Count - 1)) : 220f;
+            for (int i = 0; i < labels.Count; i++)
             {
-                float t = anchors.Count == 1 ? 0.5f : i / (float)(anchors.Count - 1);
+                float t = max > min ? Mathf.Clamp01((labels[i].Value - min) / (float)(max - min)) : 0.5f;
                 float x = trackCenterX - trackWidth / 2f + t * trackWidth;
 
                 var tick = CreateImage("Tick", parent, TickColor);
                 tick.raycastTarget = false;
                 Place(tick.rectTransform, new Vector2(x, y + 12f), new Vector2(3f, 26f));
 
-                CreateText("Anchor", parent, anchors[i], 20, FontStyles.Normal, TextAlignmentOptions.Top,
+                CreateText("Label", parent, labels[i].Text, 20, FontStyles.Normal, TextAlignmentOptions.Top,
                     new Vector2(x, y - 26f), new Vector2(labelWidth, 50f));
             }
 
