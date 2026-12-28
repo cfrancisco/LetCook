@@ -51,12 +51,6 @@ jobs:
         with:
           lfs: false
 
-      - name: Montar a imagem do Unity com o cliente de licença novo
-        # Veja o motivo em .github/scripts/imagem-unity-licenca.sh.
-        run: |
-          versao=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
-          .github/scripts/imagem-unity-licenca.sh "unityci/editor:ubuntu-${versao}-linux-il2cpp-3" letscook/unity-testes:local
-
       - name: Cache da pasta Library
         uses: actions/cache@v4
         with:
@@ -74,7 +68,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          customImage: letscook/unity-testes:local
           # Quando houver testes Play Mode (Assets/Tests/PlayMode), troque para All.
           testMode: EditMode
           artifactsPath: artifacts

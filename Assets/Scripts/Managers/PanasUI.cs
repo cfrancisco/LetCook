@@ -56,7 +56,8 @@ namespace Undercooked
             {
                 DatabaseToCsv.GetInstance().writeFooterPanas();
                 DatabaseToCsv.GetInstance().DownloadResults();
-                LevelManager.GetInstance().LoadMenuScene();
+                // End of the session: credits first, then back to the menu.
+                Credits.CreditsUI.Open(() => LevelManager.GetInstance().LoadMenuScene());
             }
             else
             {
