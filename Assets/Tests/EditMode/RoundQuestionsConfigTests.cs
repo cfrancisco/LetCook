@@ -34,7 +34,7 @@ namespace Undercooked.Tests
         [Test]
         public void EapbItemTextUsesTheMomentLeadIn()
         {
-            Assert.AreEqual("Em relação a este momento, o quanto você se sentiu feliz?",
+            Assert.AreEqual("Em relação a este momento, o quanto você se sente feliz?",
                 RoundQuestionsConfig.EapbItems[0].Text);
         }
 

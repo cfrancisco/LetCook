@@ -20,10 +20,10 @@ namespace Undercooked.Questionnaire
 
         /// <summary>
         /// Text of each EAPB item; {0} is replaced by the emotion word.
-        /// The page says "Durante a última semana, ..."; after a round the lead-in is
-        /// "Em relação a este momento" instead (decided Dec 28, 2026). The rest is as on the page.
+        /// The page says "Durante a última semana, o quanto você se sentiu ...?"; after a round it
+        /// asks about this moment, in the present tense (decided Dec 28, 2026).
         /// </summary>
-        public const string EapbItemTemplate = "Em relação a este momento, o quanto você se sentiu {0}?";
+        public const string EapbItemTemplate = "Em relação a este momento, o quanto você se sente {0}?";
 
         /// <summary>
         /// EAPB items in the page's order. Column is the name of the results column.
