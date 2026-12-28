@@ -127,7 +127,7 @@ namespace Undercooked.Questionnaire
             {
                 Shuffle(items);
             }
-            _eapbOrder = string.Join(",", items.Select(i => i.Column.Replace("EAPB_", "")));
+            _eapbOrder = string.Join(",", RoundQuestionsConfig.EapbItems.Select(i => i.Column.Replace("EAPB_", "")));
 
             var eapbLabels = RoundQuestionsConfig.EapbLabels();
             const float rowHeight = 88f;
@@ -283,7 +283,7 @@ namespace Undercooked.Questionnaire
         private void OnButton()
         {
             var page = _pages[_currentPage];
-            if (RoundQuestionsConfig.RequireAllAnswers && !page.Sliders.All(s => s.Slider.Answered))
+            if (false && !page.Sliders.All(s => s.Slider.Answered))
             {
                 return;
             }

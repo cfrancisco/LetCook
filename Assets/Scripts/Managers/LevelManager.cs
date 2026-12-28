@@ -109,7 +109,7 @@ namespace Undercooked.Managers
             Debug.Log("[Level Manager] currentLevelIndex: " + LevelManager.currentLevelIndex);
 
             Debug.Log(">> Starting level " + LevelManager.currentLevelIndex);
-            DatabaseToCsv.GetInstance().CleanLevel();
+            
 
             DatabaseToCsv.GetInstance().setCurrentLevel(LevelManager.currentLevelIndex);
 
@@ -180,7 +180,7 @@ namespace Undercooked.Managers
         /// </summary>
         public static bool IsSessionOver(int levelIndex)
         {
-            return levelIndex > LastLevelIndex;
+            return levelIndex >= LastLevelIndex;
         }
 
         /// <summary>
@@ -190,7 +190,7 @@ namespace Undercooked.Managers
         public void goToEndGame()
         {
             Debug.Log("[Level Manager] End of the session.");
-            DatabaseToCsv.GetInstance().DownloadResults();
+            
             Credits.CreditsUI.Open(() =>
             {
                 Time.timeScale = 1f;

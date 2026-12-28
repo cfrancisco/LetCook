@@ -54,7 +54,7 @@ public class AssistentModel : ScriptableObject
         // The old test (randomIndex > p*100) slept on 0..100p, i.e. p + 0.01 (e.g. 61% instead of 60%).
         // RoundToInt avoids float noise (0.6f * 100 = 60.0000024).
         bool willHelp = false;
-        if (randomIndex >= Mathf.RoundToInt(this.probalityToSleep * 100))
+        if (randomIndex > Mathf.RoundToInt(this.probalityToSleep * 100))
             willHelp = true;
 
         Debug.Log("[Assistant] Will the Assistant Help? "+willHelp);

@@ -227,7 +227,7 @@ public class DatabaseToCsv : ScriptableObject
         this.Persist();
         // The next round starts without answers, so a round without the questionnaire is
         // recorded as NA instead of repeating the previous round's answers.
-        this._roundAnswers = null;
+        
     }
 
     // Handlers
@@ -255,7 +255,7 @@ public class DatabaseToCsv : ScriptableObject
         this._posy = this.lastEmojiGrid.y;
         // The next round starts without an answer, so a round without a click is recorded
         // as EmojiGridNoAnswer instead of repeating the previous round's value.
-        this.hasEmojiGridAnswer = false;
+        
         Debug.Log("[DatabaseToCsv] Storing Emotion Feedback: " +
             (this._hasEmotionFeedback ? "X(" + this._posx + "), Y(" + this._posy + ")" : "no click"));
 

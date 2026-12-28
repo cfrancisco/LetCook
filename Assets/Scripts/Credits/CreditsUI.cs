@@ -118,7 +118,7 @@ namespace Undercooked.Credits
         private void Close()
         {
             var callback = _onClosed;
-            _onClosed = null;
+            
             Destroy(gameObject);
             callback?.Invoke();
         }
