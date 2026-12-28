@@ -20,9 +20,10 @@ namespace Undercooked.Questionnaire
 
         /// <summary>
         /// Text of each EAPB item; {0} is replaced by the emotion word.
-        /// Copied as it is on the page, including "Durante a última semana".
+        /// The page says "Durante a última semana, o quanto você se sentiu ...?"; after a round it
+        /// asks about this moment, in the present tense (decided Dec 28, 2026).
         /// </summary>
-        public const string EapbItemTemplate = "Durante a última semana, o quanto você se sentiu {0}?";
+        public const string EapbItemTemplate = "Em relação a este momento, o quanto você se sente {0}?";
 
         /// <summary>
         /// EAPB items in the page's order. Column is the name of the results column.
@@ -57,6 +58,17 @@ namespace Undercooked.Questionnaire
             "Extremamente",
         };
 
+        /// <summary>EAPB anchors as labels at their values (1 to 5).</summary>
+        public static ScaleLabel[] EapbLabels()
+        {
+            var labels = new ScaleLabel[EapbAnchors.Length];
+            for (int i = 0; i < EapbAnchors.Length; i++)
+            {
+                labels[i] = new ScaleLabel(EapbMin + i, EapbAnchors[i]);
+            }
+            return labels;
+        }
+
         /// <summary>
         /// true: the items appear in a new random order each time (the page does this).
         /// The order shown is saved in the EAPB_Ordem column.
@@ -79,16 +91,22 @@ namespace Undercooked.Questionnaire
             new RoundQuestion("Vontade_PararAgora",     "Quanto de vontade você tem de parar de jogar agora, nessa rodada?"),
         };
 
-        /// <summary>
-        /// Range of the round question sliders. PROVISIONAL: the list of changes does not give
-        /// a range or anchors for these questions yet.
-        /// </summary>
+        /// <summary>Range of the round question sliders (0 to 100, decided Dec 28, 2026).</summary>
         public const int RoundMin = 0;
         public const int RoundMax = 100;
 
-        /// <summary>Labels at the two ends of the round sliders. PROVISIONAL (see above).</summary>
-        public const string RoundMinAnchor = "Muito pouco ou nada";
-        public const string RoundMaxAnchor = "Extremamente";
+        /// <summary>
+        /// Labels under the round sliders, each at its own value, so the participant sees
+        /// roughly where each point is. Values must be between RoundMin and RoundMax.
+        /// </summary>
+        public static readonly ScaleLabel[] RoundLabels =
+        {
+            new ScaleLabel(0,   "0"),
+            new ScaleLabel(25,  "25"),
+            new ScaleLabel(50,  "50"),
+            new ScaleLabel(75,  "75"),
+            new ScaleLabel(100, "100"),
+        };
 
         /// <summary>
         /// The questionnaire also runs before the tutorial (Menu scene), after the first
@@ -129,6 +147,19 @@ namespace Undercooked.Questionnaire
         }
 
         public string Text => string.Format(RoundQuestionsConfig.EapbItemTemplate, Word);
+    }
+
+    /// <summary>A label shown under a slider at a given value.</summary>
+    public readonly struct ScaleLabel
+    {
+        public readonly int Value;
+        public readonly string Text;
+
+        public ScaleLabel(int value, string text)
+        {
+            Value = value;
+            Text = text;
+        }
     }
 
     public readonly struct RoundQuestion

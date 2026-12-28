@@ -184,7 +184,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Como estou me sentindo agora?
+  m_text: "Como voc\xEA est\xE1 se sentindo agora?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1964f7678df62be4fa503b3d3e37411c, type: 2}
   m_sharedMaterial: {fileID: -7216404510901719396, guid: 1964f7678df62be4fa503b3d3e37411c, type: 2}
