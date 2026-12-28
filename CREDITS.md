@@ -42,4 +42,3 @@ Usados sob o EULA padrão da Unity Asset Store, embutidos no jogo.
 - **EAPB** (Escala de Afeto do Português-Brasileiro, versão curta): itens copiados de
   https://heeho23.github.io/projeto-escalas-eapb-panas/eapb/questionario-curto.html.
   A referência do artigo da escala ainda precisa ser completada.
-- **PANAS**: a versão usada e a referência ainda precisam ser completadas.
