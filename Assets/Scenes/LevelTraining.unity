@@ -38823,10 +38823,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -461.91797
       objectReference: {fileID: 0}
-    - target: {fileID: 679030916266516791, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 1328748813233701539, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 614.39844
@@ -39143,10 +39139,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6990405457030738071, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: PanasPanel
-      value: 
-      objectReference: {fileID: 979567485}
     - target: {fileID: 6990405457030738071, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: feedbackMenu
       value: 

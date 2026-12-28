@@ -43,7 +43,6 @@ namespace Undercooked.UI
 
         private CanvasGroup _pauseMenuCanvasGroup;
 
-        [SerializeField] private GameObject PanasPanel;
 
         [Header("Buttons")]
         [SerializeField] private GameObject firstSelectedPauseMenu;
@@ -249,7 +248,6 @@ namespace Undercooked.UI
         public static void HandleGoToMenu()
         {
             Debug.Log("[Clicked] Go to Menu Button 2 was clicked.");
-            Instance.PanasPanel?.SetActive(false);
             SceneManager.LoadScene(LevelManager.MenuSceneName, LoadSceneMode.Single);
         }
 

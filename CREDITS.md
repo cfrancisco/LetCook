@@ -12,8 +12,11 @@ Lista de quem fez cada parte do jogo e sob qual licença. É a base da tela fina
 Usados sob o EULA padrão da Unity Asset Store, embutidos no jogo.
 
 - **Emoji Party**, de Game of Neutrinos: emojis 3D e sprites do ajudante (licença comprada).
-- **2D Atlas Speech bubbles Alphabet Numbers**, de RAFMANIX: balões de fala.
 - **Lean GUI** e **Lean Transition**: interface e transições.
+
+## Arte do Let's Cook
+
+- Balões de fala, letras e números: desenhados em código (`scripts/baloes`), com a fonte Montserrat.
 
 ## Música e sons
 
@@ -42,4 +45,3 @@ Usados sob o EULA padrão da Unity Asset Store, embutidos no jogo.
 - **EAPB** (Escala de Afeto do Português-Brasileiro, versão curta): itens copiados de
   https://heeho23.github.io/projeto-escalas-eapb-panas/eapb/questionario-curto.html.
   A referência do artigo da escala ainda precisa ser completada.
-- **PANAS**: a versão usada e a referência ainda precisam ser completadas.
