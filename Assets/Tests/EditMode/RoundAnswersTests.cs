@@ -13,7 +13,7 @@ namespace Undercooked.Tests
         private const string ExpectedHeader =
             "EAPB_feliz;EAPB_encantado;EAPB_disposto;EAPB_bravo;EAPB_triste;EAPB_ansioso;" +
             "EAPB_aterrorizado;EAPB_humilhado;EAPB_sozinho;EAPB_Ordem;" +
-            "Sentiu_Bem;Sentiu_Mal;Vontade_JogarNovamente;Vontade_PararAgora;";
+            "Sentiu_Bem;Sentiu_Mal;Vontade_JogarNovamente;Vontade_PararAgora;Vontade_TrocarAjudante;";
 
         private static string[] Cells(string line)
         {
@@ -46,8 +46,9 @@ namespace Undercooked.Tests
             answers.Set("EAPB_sozinho", 1);
             answers.Set("Sentiu_Bem", 73);
             answers.Set("Vontade_PararAgora", 0);
+            answers.Set("Vontade_TrocarAjudante", 100);
 
-            Assert.AreEqual("4;NA;NA;NA;NA;NA;NA;NA;1;triste,feliz;73;NA;NA;0;", answers.Values());
+            Assert.AreEqual("4;NA;NA;NA;NA;NA;NA;NA;1;triste,feliz;73;NA;NA;0;100;", answers.Values());
         }
 
         [Test]
