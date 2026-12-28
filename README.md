@@ -135,6 +135,19 @@ window or the screen, with black bars on the sides, including in fullscreen.
 The SAM scales (`Arousal`, `Valence`) use the same design-space conversion; their 1-9 values
 are unchanged, and `-1` still means "no click".
 
+## CI/CD
+
+* **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
+  (GameCI), and the results show up as a check on the PR.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
+  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+  The old `/BuildWeb/` address redirects to the new build.
+* Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
+  activated with the Unity account on each run).
+* Unity 2022.3.5f1 ships a licensing client (1.12.1) that cannot activate a Personal license, so
+  both workflows run the 2022.3.5f1 editor with the licensing client from 2022.3.62f1
+  (`.github/scripts/imagem-unity-licenca.sh`). The project's editor version is unchanged.
+
 ---
 
 # 🔥 Undercooked
