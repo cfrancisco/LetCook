@@ -32,8 +32,7 @@ namespace Undercooked.Credits
             new CreditsSection("Escalas",
                 "EmojiGrid: Toet et al. (2018), Frontiers in Psychology",
                 "SAM: Bradley e Lang (1994), J. Behav. Ther. Exp. Psychiatry",
-                "EAPB: Escala de Afeto do Português-Brasileiro, versão curta",
-                "PANAS"),
+                "EAPB: Escala de Afeto do Português-Brasileiro, versão curta"),
         };
     }
 
