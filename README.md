@@ -135,6 +135,16 @@ window or the screen, with black bars on the sides, including in fullscreen.
 The SAM scales (`Arousal`, `Valence`) use the same design-space conversion; their 1-9 values
 are unchanged, and `-1` still means "no click".
 
+## CI/CD
+
+* **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
+  (GameCI), and the results show up as a check on the PR.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
+  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+  The old `/BuildWeb/` address redirects to the new build.
+* Both need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`
+  (see https://game.ci/docs/github/activation/).
+
 ---
 
 # 🔥 Undercooked
