@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 concurrency:
-  # Nunca dois deploys ao mesmo tempo; um push novo espera o anterior terminar.
-  group: pages
+  # Um build por branch de cada vez; builds de branches diferentes não se bloqueiam.
+  group: cd-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -51,12 +51,6 @@ jobs:
         with:
           lfs: false
 
-      - name: Montar a imagem do Unity com o cliente de licença novo
-        # Veja o motivo em .github/scripts/imagem-unity-licenca.sh.
-        run: |
-          versao=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
-          .github/scripts/imagem-unity-licenca.sh "unityci/editor:ubuntu-${versao}-webgl-3" letscook/unity-webgl:local
-
       - name: Cache da pasta Library
         uses: actions/cache@v4
         with:
@@ -73,7 +67,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          customImage: letscook/unity-webgl:local
           targetPlatform: WebGL
           buildName: LetsCook
           # Mantém a versão que está em Player Settings (hoje 0.4.1).
@@ -127,6 +120,10 @@ jobs:
     needs: build
     if: vars.PAGES_VIA_ACTIONS == 'true'
     runs-on: ubuntu-latest
+    # Nunca dois deploys ao mesmo tempo; um deploy novo espera o anterior terminar.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

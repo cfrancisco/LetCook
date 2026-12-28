@@ -144,9 +144,8 @@ are unchanged, and `-1` still means "no click".
   The old `/BuildWeb/` address redirects to the new build.
 * Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
   activated with the Unity account on each run).
-* Unity 2022.3.5f1 ships a licensing client (1.12.1) that cannot activate a Personal license, so
-  both workflows run the 2022.3.5f1 editor with the licensing client from 2022.3.62f1
-  (`.github/scripts/imagem-unity-licenca.sh`). The project's editor version is unchanged.
+* The Unity version comes from `ProjectSettings/ProjectVersion.txt`. Packages referenced by a path
+  on someone's own computer (`file:C:/...` in `Packages/manifest.json`) cannot be found in CI.
 * **AI review** (`.github/workflows/revisao-ia.yml`): Claude reviews every pull request opened
   from a branch of this repository and comments on it. Needs the Claude GitHub App installed and
   the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).
