@@ -326,10 +326,10 @@ namespace Undercooked.Tests
             Assert.IsFalse(second.ContainsKey("action Requested"), "The request of level 1 was repeated in level 2");
         }
 
-        // A second participant in the same browser tab goes back to the menu and answers the
-        // first emojigrid and EAPB before any level is loaded.
+        // After the credits the game goes back to the menu. A second participant in the same browser
+        // tab answers the first emojigrid and EAPB there, before any level is loaded.
         [Test]
-        [Ignore("Bug conhecido: ao voltar ao menu sem recarregar a página, o primeiro registro repete a fase, " +
+        [Ignore("Bug conhecido: ao jogar outra sessão sem recarregar a página, o primeiro registro repete a fase, " +
                 "a pontuação e os pedidos da última fase jogada. Tirar o Ignore quando for corrigido.")]
         public void SecondSessionInTheSameTabDoesNotRepeatTheLastLevel()
         {

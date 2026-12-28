@@ -72,15 +72,16 @@ namespace Undercooked.Tests
         }
 
         [Test]
-        public void EachRoundMovesOneLevelUntilTheEndOfLevel10()
+        public void SessionEndsRightAfterLevel10AndNotBefore()
         {
             for (int i = 0; i <= LastLevel; i++)
             {
                 Assert.AreEqual(i, LevelManager.currentLevelIndex);
-                _manager.UpToNextLevel();
+                Assert.IsFalse(LevelManager.IsSessionOver(LevelManager.currentLevelIndex), "Ended before level " + i);
+                _manager.UpToNextLevel(); // the level's time is over
             }
 
-            Assert.AreEqual(LastLevel + 1, LevelManager.currentLevelIndex);
+            Assert.IsTrue(LevelManager.IsSessionOver(LevelManager.currentLevelIndex));
         }
 
         [Test]
