@@ -17,13 +17,13 @@ namespace Undercooked
 #endif
 
         // Who is asking for the hand cursor right now (more than one area can be active).
-        private static readonly HashSet<int> Owners = new HashSet<int>();
+        // Keyed by the object itself: Object.GetInstanceID() is an error in Unity 6.
+        private static readonly HashSet<Object> Owners = new HashSet<Object>();
         private static bool _pointerShown;
 
         public static void SetHover(Object owner, bool hovering)
         {
-            int id = owner.GetInstanceID();
-            bool changed = hovering ? Owners.Add(id) : Owners.Remove(id);
+            bool changed = hovering ? Owners.Add(owner) : Owners.Remove(owner);
             if (changed)
             {
                 Apply(Owners.Count > 0);
