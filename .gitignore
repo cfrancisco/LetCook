@@ -33,7 +33,9 @@ sysinfo.txt
 
 # IDE
 .idea/
-Assets/Results/*
+# Session results (participant data): never versioned. The Editor writes to Assets/results.
+/Assets/[Rr]esults/
+/Assets/[Rr]esults.meta
 
 
 # Web/desktop build output (regenerated, not versioned)
