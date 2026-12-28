@@ -174,9 +174,30 @@ namespace Undercooked.Managers
             LevelManager.currentLevelIndex++;
             LevelManager.currentLevel = this.levels[LevelManager.currentLevelIndex];
         }
+
+        /// <summary>
+        /// True once the last level is over. UpToNextLevel runs when a level's time ends, so
+        /// after the last phase the index is already past LastLevelIndex.
+        /// </summary>
+        public static bool IsSessionOver(int levelIndex)
+        {
+            return levelIndex > LastLevelIndex;
+        }
+
+        /// <summary>
+        /// End of the session: downloads the results, shows the credits and, when the
+        /// participant closes them, goes back to the menu ready for a new session.
+        /// </summary>
         public void goToEndGame()
         {
-            Debug.Log("GoToEndGame");
+            Debug.Log("[Level Manager] End of the session.");
+            DatabaseToCsv.GetInstance().DownloadResults();
+            Credits.CreditsUI.Open(() =>
+            {
+                Time.timeScale = 1f;
+                LevelManager.currentLevelIndex = 0;
+                this.LoadMenuScene();
+            });
         }
     }
 }

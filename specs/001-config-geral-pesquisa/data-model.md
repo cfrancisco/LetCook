@@ -11,7 +11,7 @@
 `id` (UUID), `estudo`, `versao`, `tokenDeEnvio`, `iniciadaEm`, `versaoDoJogo`. Sem nome real.
 
 ## ArquivoDeSessao
-`sessao`, `nome` (levels.csv | panas.csv | config.json), `conteudo`, `atualizadoEm`.
+`sessao`, `nome` (levels.csv | config.json), `conteudo`, `atualizadoEm`.
 Chave: (sessao, nome). Uma atualização não pode encurtar o conteúdo já gravado.
 
 ## Estados de envio no jogo

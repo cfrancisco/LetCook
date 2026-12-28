@@ -37,7 +37,7 @@ Repositório git: `LetCook\` (a pasta acima, `letscook\`, é só um wrapper). Br
 
 Pastas de `Assets/Scripts/`:
 
-- `Managers/`: `GameManager` (loop principal, pontuação, timer), `LevelManager` (níveis e trocas de cena), `OrderManager` (pedidos), `TutorialManager`, `CameraManager`, `PanasUI`.
+- `Managers/`: `GameManager` (loop principal, pontuação, timer), `LevelManager` (níveis e trocas de cena), `OrderManager` (pedidos), `TutorialManager`, `CameraManager`.
 - `Appliances/`: estações (`ChoppingBoard`, `CookingPot`, `Hob`, `Plate`, `Sink`, `Trash`, `Extinguisher`, `DeliverCountertop`, `IngredientCrate`, `DishTray`, `Countertop`).
 - `Player/`: `PlayerController`, `AssistantController`, `InputController`, `InteractableController`, `SamHandler`, `TutorialHandler`.
 - `Requests/`: comportamento do assistente. `PathForActions` (511 linhas de caminho e ações), `FollowAssistent`, `RequestController`, `ChangeFace`, `RequestMade`.
@@ -71,7 +71,6 @@ Fora do build: `TestScene` (desmarcada), `game`, `Level1 1` e `selection`. Carre
 
 - `DatabaseToCsv` cria, ao iniciar, três arquivos por sessão em `Assets/results/`, com nome `dd-MM-yyyy_HH-mm_*`:
   - `_levels.csv`: nível, pontuação total, número de entregas, pedidos e ações do assistente.
-  - `_panas.csv`: questionário PANAS (5 perguntas e respostas).
   - `_logFile.txt`: log de eventos (via `LogToFile`).
 - `FileManager` faz a escrita em arquivo. Tem uma chamada `DllImport("__Internal")` para sincronizar o sistema de arquivos do navegador em WebGL.
 - **Dados sensíveis:** `Assets/Results/` contém sessões reais de participantes, com nomes em pseudônimo. Não copiar para documentos de contexto nem publicar. **Atenção:** o `.gitignore` ignora essa pasta, mas 112 arquivos dela estão versionados no git. Ver `pontos-de-atencao.md`.
