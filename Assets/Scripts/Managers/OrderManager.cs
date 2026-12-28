@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Undercooked.Data;
 using Undercooked.Model;
+using Undercooked.Protocol;
 using Undercooked.UI;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -14,14 +15,12 @@ namespace Undercooked.Managers
 
         [SerializeField] private LevelData currentLevel;
         [SerializeField] private Order orderPrefab;
-        [SerializeField] private float spawnIntervalBetweenOrders = 15f;
-        [SerializeField] private float extraTimePerOrder = 20f;
-        [SerializeField] private int maxConcurrentOrders = 5;
         [SerializeField] private OrdersPanelUI ordersPanelUI;
 
         private readonly List<Order> _orders = new List<Order>();
         private readonly Queue<Order> _poolOrders = new Queue<Order>();
 
+        private PhaseConfig _phase;
         private WaitForSeconds _intervalBetweenDropsWait;
         private bool _isGeneratorActive;
         private Coroutine _generatorCoroutine;
@@ -40,11 +39,12 @@ namespace Undercooked.Managers
             return _poolOrders.Count > 0 ? _poolOrders.Dequeue() : Instantiate(orderPrefab, transform);
         }
         
-        public void Init(LevelData levelData)
+        public void Init(LevelData levelData, PhaseConfig phase)
         {
             currentLevel = levelData;
+            _phase = phase;
             _orders.Clear();
-            _intervalBetweenDropsWait = new WaitForSeconds(spawnIntervalBetweenOrders);
+            _intervalBetweenDropsWait = new WaitForSeconds(phase.OrderIntervalSeconds);
             _isGeneratorActive = true;
             _generatorCoroutine = StartCoroutine(OrderGeneratorCoroutine());
         }
@@ -68,6 +68,12 @@ namespace Undercooked.Managers
         {
             PauseOrderGenerator();
             _generatorCoroutine = null;
+            // Otherwise an order could still expire, and take points, while the participant
+            // answers the questionnaire: the score is only recorded after it.
+            foreach (var order in _orders)
+            {
+                order.StopCountdown();
+            }
             _orders.Clear();
             
             Debug.Log("[OrderManager] StopAndClear");
@@ -84,7 +90,7 @@ namespace Undercooked.Managers
 
         private void TrySpawnOrder()
         {
-            if (_orders.Count < maxConcurrentOrders)
+            if (_orders.Count < _phase.MaxConcurrentOrders)
             {
                 var order = GetOrderFromPool();
                 if (order == null)
@@ -93,7 +99,7 @@ namespace Undercooked.Managers
                     return;
                 }
                 
-                order.Setup(GetRandomOrderData(), _orders.Count * extraTimePerOrder);
+                order.Setup(GetRandomOrderData(), _phase.Expiration);
                 _orders.Add(order);
                 SubscribeEvents(order);
                 OnOrderSpawned?.Invoke(order);
@@ -103,7 +109,7 @@ namespace Undercooked.Managers
         public void TrySpawnFirstOrder()
         {
             var order = Instantiate(orderPrefab, transform);
-            order.Setup(GetFirstOrderData(), _orders.Count * extraTimePerOrder);
+            order.Setup(GetFirstOrderData(), _phase.Expiration);
             _orders.Add(order);
             SubscribeEvents(order);
             OnOrderSpawned?.Invoke(order);
@@ -174,20 +180,12 @@ namespace Undercooked.Managers
                 
                 if (intersection.Count != 0) continue; // doesn't match any plate
                 
-                var tip = CalculateTip(order);
+                var tip = _phase.BonusFor(order.RemainingTime, order.InitialRemainingTime);
                 DeactivateSendBackToPool(order);
                 OnOrderDelivered?.Invoke(order, tip);
                 ordersPanelUI.RegroupPanelsLeft();
                 return;
             }
-        }
-
-        private static int CalculateTip(Order order)
-        {
-            var ratio = order.RemainingTime / order.InitialRemainingTime;
-            if (ratio > 0.75f) return 6;
-            if (ratio > 0.5f) return 4;
-            return ratio > 0.25f ? 2 : 0;
         }
     }
     

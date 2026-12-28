@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Undercooked.Data;
+using Undercooked.Protocol;
 using UnityEngine;
 
 namespace Undercooked.Model
@@ -14,8 +15,8 @@ namespace Undercooked.Model
         public float RemainingTime { get; private set; }
         public float ArrivalTime { get; private set; }
         
-        private const float BaseInitialTime = 60f;
-        public float InitialRemainingTime { get; private set; } = BaseInitialTime;
+        /// <summary>Time given to the order. It is the same every time, also after it expires.</summary>
+        public float InitialRemainingTime { get; private set; }
 
         public OrderData OrderData => _orderData;
         public List<IngredientData> Ingredients => _orderData.ingredients;
@@ -35,71 +36,59 @@ namespace Undercooked.Model
         public delegate void UpdatedCountdown(float remainingTime);
         public event UpdatedCountdown OnUpdatedCountdown;
 
-        public void Setup(OrderData orderData, float additionalTime)
+        public void Setup(OrderData orderData, OrderExpiration expiration)
         {
+            // The object comes from a pool: the countdown of the previous order can't go on.
+            StopCountdown();
             IsDelivered = false;
             _orderData = orderData;
-            ArrivalTime = Time.time;
-            InitialRemainingTime += BaseInitialTime + additionalTime;
-            SetCountdownTime(InitialRemainingTime);
-            StartCountdown();
+            InitialRemainingTime = expiration.Seconds;
+            ResetTime();
+            if (expiration.Enabled)
+            {
+                _countdownCoroutine = StartCoroutine(CountdownCoroutine());
+            }
         }
 
-        private void SetCountdownTime(float seconds)
+        private void ResetTime()
         {
-            InitialRemainingTime = seconds;
+            ArrivalTime = Time.time;
             RemainingTime = InitialRemainingTime;
         }
 
-        private void StartCountdown()
-        {
-            _countdownCoroutine = StartCoroutine(CountdownCoroutine());
-        }
-
-        private void StopCountdown()
+        public void StopCountdown()
         {
             if (_countdownCoroutine != null)
             {
-                StopCoroutine(CountdownCoroutine());
+                StopCoroutine(_countdownCoroutine);
+                _countdownCoroutine = null;
             }
         }
 
-        private void ResumeCountdown()
-        {
-            if (_countdownCoroutine != null)
-            {
-                StartCoroutine(CountdownCoroutine());
-            }   
-        }
-
-        private void ResetCountdown()
-        {
-            ArrivalTime = Time.time;
-            RemainingTime = BaseInitialTime;
-            StopCoroutine(CountdownCoroutine());
-            StartCountdown();
-        }
-
+        // An order that expires stays on the panel and starts again.
         private IEnumerator CountdownCoroutine()
         {
-            while (RemainingTime > AlertLimitTime)
+            while (true)
             {
-                RemainingTime -= Time.deltaTime;
-                OnUpdatedCountdown?.Invoke(RemainingTime);
-                yield return null;
+                while (RemainingTime > AlertLimitTime)
+                {
+                    RemainingTime -= Time.deltaTime;
+                    OnUpdatedCountdown?.Invoke(RemainingTime);
+                    yield return null;
+                }
+
+                OnAlertTime?.Invoke(this);
+
+                while (RemainingTime > 0)
+                {
+                    RemainingTime -= Time.deltaTime;
+                    OnUpdatedCountdown?.Invoke(RemainingTime);
+                    yield return null;
+                }
+
+                OnExpired?.Invoke(this);
+                ResetTime();
             }
-            
-            OnAlertTime?.Invoke(this);
-            
-            while (RemainingTime > 0)
-            {
-                RemainingTime -= Time.deltaTime;
-                OnUpdatedCountdown?.Invoke(RemainingTime);
-                yield return null;
-            }
-            
-            OnExpired?.Invoke(this);
-            ResetCountdown();
         }
 
         public void SetOrderDelivered()

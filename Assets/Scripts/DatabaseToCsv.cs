@@ -6,6 +6,7 @@ using Undercooked.Requests;
 using Undercooked;
 using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Protocol;
 using Undercooked.Questionnaire;
 
 public class DatabaseToCsv : ScriptableObject
@@ -39,6 +40,10 @@ public class DatabaseToCsv : ScriptableObject
     [SerializeField] public FileManager fileRecord;
     [SerializeField] public FileManager filePanas;
 
+    // The configuration used in the session (*_config.json).
+    private FileManager _fileConfig;
+    private ProtocolRecord _protocolRecord;
+
     public static DatabaseToCsv _instance;
 
     private void Awake()
@@ -47,6 +52,9 @@ public class DatabaseToCsv : ScriptableObject
         this._basepath = DataExport.ResultsFolder() + this._timestamp;
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
         this.filePanas = new FileManager(this._basepath + "_panas.csv");
+
+        this._fileConfig = new FileManager(this._basepath + "_config.json");
+        this._protocolRecord = new ProtocolRecord(ProtocolSession.Config);
 
         this._assistant = CreateInstance<AssistentModel>();
     }
@@ -157,9 +165,11 @@ public class DatabaseToCsv : ScriptableObject
         {
 
             Debug.Log("[getAssistantModel] @getAssistantModel " + this._assistant.getMyData());
+            // _level and not the current level: the game has already moved on when this is written.
+            var effective = this._assistant.EffectiveIn(this._level);
             return this._assistant.Nickname + ";" +
-             this._assistant.movementSpeed + ";" +
-             (this._assistant.probalityToSleep * 100).ToString() + ";" +
+             effective.Speed + ";" +
+             effective.SleepPercent + ";" +
              this._assistant.getGameAvailable() + ";" +
              this._assistant.personality.ToString() + ";";
         }
@@ -197,6 +207,7 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.fileRecord.FlushToStorage();
         this.filePanas.FlushToStorage();
+        this._fileConfig.FlushToStorage();
     }
 
     // Offers this session's CSVs for download. Called at the end of the session.
@@ -204,6 +215,7 @@ public class DatabaseToCsv : ScriptableObject
     {
         DataExport.DownloadFile(this.fileRecord.FilePath);
         DataExport.DownloadFile(this.filePanas.FilePath);
+        DataExport.DownloadFile(this._fileConfig.FilePath);
     }
 
     // Writers
@@ -258,9 +270,17 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.writeHeader();
         this.writeLines();
+        this.writeConfig();
         // The next round starts without answers, so a round without the questionnaire is
         // recorded as NA instead of repeating the previous round's answers.
         this._roundAnswers = null;
+    }
+
+    // Rewritten after each phase, so an interrupted session keeps the phases already played.
+    private void writeConfig()
+    {
+        this._protocolRecord.AddPlayed(ProtocolSession.Config, this._level, this._assistant?.Nickname);
+        this._fileConfig.replaceContent(this._protocolRecord.ToJson());
     }
 
     // Handlers
@@ -270,13 +290,7 @@ public class DatabaseToCsv : ScriptableObject
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > Current Score: " + GameManager.Score);
         this.numberOfDelivery += 1;
 
-        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.Nickname + ";" +
-            this._assistant.movementSpeed + ";" +
-            (this._assistant.probalityToSleep * 100).ToString() + ";" +
-            this._assistant.getGameAvailable() + ";" +
-            this._assistant.personality.ToString() + ";");
-
-
+        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.getMyData());
     }
 
     // Setters

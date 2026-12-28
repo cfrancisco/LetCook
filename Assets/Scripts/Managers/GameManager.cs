@@ -5,6 +5,7 @@ using Undercooked.Appliances;
 using Undercooked.Data;
 using Undercooked.Model;
 using Undercooked.Player;
+using Undercooked.Protocol;
 using Undercooked.UI;
 using UnityEngine;
 using UnityEngine.Assertions;
@@ -28,14 +29,17 @@ namespace Undercooked.Managers
 
         // [SerializeField] private DatabaseToCsv databaseToCsv;
 
-        public const int BaseScorePerPlate = 20;
-        public const int PenaltyExpiredScore = 10;
         public const float TimeToReturnPlateSeconds = 3f;
 
         private Coroutine _countdownCoroutine;
         private readonly WaitForSeconds _timeToReturnPlate = new WaitForSeconds(TimeToReturnPlateSeconds);
         private readonly WaitForSeconds _oneSecondWait = new WaitForSeconds(1f);
         private static int _score;
+        private PhaseConfig _phase;
+        private bool _isPhaseOver;
+
+        // The clock of the phase, on screen and in the CSV timestamps: seconds left in a phase
+        // that ends by time, seconds elapsed in a phase that ends by score.
         public int TimeRemaining;
 
         public static int Score
@@ -113,14 +117,16 @@ namespace Undercooked.Managers
             cameraManager.FocusFirstPlayer();
             Debug.Log($"[CamDebug] StartLevelAsync depois de FocusFirstPlayer t={Time.realtimeSinceStartup:F1}s");
 
+            _phase = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex);
+            _isPhaseOver = false;
             Score = 0;
-            TimeRemaining = levelData.durationTime;
+            TimeRemaining = _phase.End.Seconds ?? 0;
             notificationBox.SetActive(true);
 
             await DisplayInitialNotifications();
             notificationBox.SetActive(false);
 
-            orderManager.Init(levelData);
+            orderManager.Init(levelData, _phase);
             tutorialManager.Init();
 
             OnLevelStart?.Invoke();
@@ -131,7 +137,7 @@ namespace Undercooked.Managers
 
             inputController.OnStartPressedAtPlayer += HandlePausePressed;
 
-            _countdownCoroutine = StartCoroutine(CountdownTimer(TimeRemaining));
+            _countdownCoroutine = StartCoroutine(_phase.End.IsByScore ? ElapsedTimer() : CountdownTimer(TimeRemaining));
 
             //TODO: handle pause (pause timer coroutine and restart)
         }
@@ -173,12 +179,17 @@ namespace Undercooked.Managers
 
         private void HandleOrderDelivered(Order order, int tipCalculated)
         {
-            Score += BaseScorePerPlate + tipCalculated;
+            Score += _phase.PointsPerPlate + tipCalculated;
+            if (!_isPhaseOver && _phase.End.IsReachedBy(Score))
+            {
+                StopCoroutine(_countdownCoroutine);
+                EndPhase("Meta atingida!");
+            }
         }
 
         private void HandleOrderExpired(Order order)
         {
-            Score -= PenaltyExpiredScore;
+            Score -= _phase.Expiration.Penalty;
         }
 
         public void Pause()
@@ -222,16 +233,29 @@ namespace Undercooked.Managers
                 OnCountdownTick?.Invoke(TimeRemaining);
             }
 
-            TimeOver();
+            EndPhase("Tempo Encerrado!");
         }
 
-        private async void TimeOver()
+        // A phase that ends by score has no time limit.
+        private IEnumerator ElapsedTimer()
         {
+            TimeRemaining = 0;
+            while (true)
+            {
+                yield return _oneSecondWait;
+                TimeRemaining++;
+                OnCountdownTick?.Invoke(TimeRemaining);
+            }
+        }
+
+        private async void EndPhase(string message)
+        {
+            _isPhaseOver = true;
             // Take control from player
             // inputController.DisableAllPlayerControllers();
             notificationBox.SetActive(true);
 
-            await NotificationUI.DisplayCenterNotificationAsync("Tempo Encerrado!", new Color(.66f, .367f, .15f), 3f);
+            await NotificationUI.DisplayCenterNotificationAsync(message, new Color(.66f, .367f, .15f), 3f);
             notificationBox.SetActive(false);
 
             inputController.OnStartPressedAtMenu -= HandlePausePressed;

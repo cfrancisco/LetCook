@@ -1,4 +1,6 @@
+using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Protocol;
 using UnityEngine;
 using Undercooked; 
 
@@ -36,15 +38,32 @@ public class AssistentModel : ScriptableObject
     } 
 
 
+    /// <summary>
+    /// The values used in that level. They come from the session's configuration and never
+    /// change this asset. A model the configuration doesn't know (the empty one recorded before
+    /// any assistant is chosen) keeps its own values.
+    /// </summary>
+    public AssistantConfig EffectiveIn(int levelIndex)
+    {
+        return ProtocolSession.Config.AssistantAt(this.Nickname, levelIndex) ??
+            new AssistantConfig(this.Nickname, this._gamesAvailable, this.movementSpeed, this.probalityToSleep,
+                DefaultChopSeconds, this.FaceOfPersonality());
+    }
+
+    // The same as processTime in the IngredientData assets.
+    private const float DefaultChopSeconds = 3f;
+
     public string getMyData(){
-        return this.Nickname+";"+this.movementSpeed+";"+
-        (this.probalityToSleep*100).ToString()+";"+
+        var effective = this.EffectiveIn(LevelManager.currentLevelIndex);
+        return this.Nickname+";"+effective.Speed+";"+
+        effective.SleepPercent+";"+
         this.personality.ToString()+";";
     } 
 
     public bool nextShouldHelp(){
         int randomIndex = Random.Range(0, 100);
-        Debug.Log("[Assistant] % to Sleep: "+this.probalityToSleep);
+        int sleepPercent = this.EffectiveIn(LevelManager.currentLevelIndex).SleepPercent;
+        Debug.Log("[Assistant] % to Sleep: "+sleepPercent);
 
    
          Debug.Log("[Assistant] @getAssistantModel "+this.getMyData());
@@ -52,9 +71,8 @@ public class AssistentModel : ScriptableObject
    
         // randomIndex is 0..99 (100 values). Sleep on 0..(100p - 1) -> exactly p.
         // The old test (randomIndex > p*100) slept on 0..100p, i.e. p + 0.01 (e.g. 61% instead of 60%).
-        // RoundToInt avoids float noise (0.6f * 100 = 60.0000024).
         bool willHelp = false;
-        if (randomIndex >= Mathf.RoundToInt(this.probalityToSleep * 100))
+        if (randomIndex >= sleepPercent)
             willHelp = true;
 
         Debug.Log("[Assistant] Will the Assistant Help? "+willHelp);
@@ -62,6 +80,11 @@ public class AssistentModel : ScriptableObject
     }
         
     public ResponseType getFaceBasedPersona()
+    {
+        return this.EffectiveIn(LevelManager.currentLevelIndex).HelpFace;
+    }
+
+    private ResponseType FaceOfPersonality()
     { 
         ResponseType response;
 

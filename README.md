@@ -116,6 +116,18 @@ Behavioral parameters:
 
 ---
 
+## Session Configuration
+
+Number of phases, time or score that ends each phase, speeds, orders, expiration, points and the
+values of each assistant (speed, chance of sleeping, chopping time, face) are in
+`Assets/Resources/protocol-default.json`. The fields and rules are described in
+[`contracts/protocol.md`](specs/001-config-geral-pesquisa/contracts/protocol.md).
+
+* The game reads the file when it opens. If anything is invalid, it lists the problems and does
+  not start.
+* Each session also writes `*_config.json` next to `*_levels.csv`, with the configuration and the
+  values used in each phase played.
+
 ## Display and Self-Report Data
 
 **Screen proportion.** The WebGL build always runs at **16:9**. The page template

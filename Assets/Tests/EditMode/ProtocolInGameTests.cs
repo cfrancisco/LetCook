@@ -1,0 +1,320 @@
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Undercooked.Data;
+using Undercooked.Managers;
+using Undercooked.Model;
+using Undercooked.Protocol;
+using UnityEngine;
+
+namespace Undercooked.Tests
+{
+    /// <summary>What the game does with the configuration.</summary>
+    public class ProtocolInGameTests
+    {
+        private JObject _json;
+        private int _previousLevel;
+        private LevelManager _previousManager;
+        private readonly System.Collections.Generic.List<Object> _created = new System.Collections.Generic.List<Object>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            _json = JObject.Parse(ProtocolReaderTests.EmbeddedText());
+            _previousLevel = LevelManager.currentLevelIndex;
+            _previousManager = LevelManager._instance;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            ProtocolSession.Use(null);
+            LevelManager.currentLevelIndex = _previousLevel;
+            LevelManager._instance = _previousManager;
+            foreach (var item in _created.Where(i => i != null))
+            {
+                Object.DestroyImmediate(item);
+            }
+            _created.Clear();
+        }
+
+        // ------------------------------------------------------------------
+        // The defaults are the values the game had before the file existed
+        // ------------------------------------------------------------------
+
+        [TestCase("Ana")]
+        [TestCase("Breno")]
+        [TestCase("Carlos")]
+        [TestCase("Danilo")]
+        [TestCase("Eva")]
+        public void DefaultAssistantIsTheSameAsItsAsset(string name)
+        {
+            var asset = Resources.Load<AssistentModel>("Assistant/" + name);
+            var config = ProtocolSession.Config.AssistantAt(name, 1);
+
+            Assert.AreEqual(name, asset.Nickname);
+            Assert.AreEqual(asset.AssistentIndex, System.Array.IndexOf(ProtocolConfig.AssistantNames, name));
+            Assert.AreEqual(2, config.Games);
+            Assert.AreEqual(asset.movementSpeed, config.Speed);
+            Assert.AreEqual(asset.probalityToSleep, config.SleepChance);
+            var face = asset.personality == PersonalityType.Good ? ResponseType.Happy
+                : asset.personality == PersonalityType.Neutral ? ResponseType.Confused
+                : ResponseType.Angry;
+            Assert.AreEqual(face, config.HelpFace);
+        }
+
+        [Test]
+        public void DefaultChoppingTimeIsTheSameAsTheIngredients()
+        {
+            foreach (var ingredient in Resources.LoadAll<IngredientData>("").Where(i => i.name.StartsWith("IngredientData_")))
+            {
+                foreach (var name in ProtocolConfig.AssistantNames)
+                {
+                    Assert.AreEqual(ingredient.processTime, ProtocolSession.Config.AssistantAt(name, 1).ChopSeconds,
+                        ingredient.name + ", " + name);
+                }
+            }
+        }
+
+        [Test]
+        public void DefaultPhasesAreTheOnesInTheSpecification()
+        {
+            var config = ProtocolSession.Config;
+
+            Assert.AreEqual(10, config.Phases.Count);
+            for (int level = 0; level <= 10; level++)
+            {
+                var phase = config.PhaseAt(level);
+                var asset = Resources.Load<LevelData>(level == 0 ? "Levels/LevelTreino" : "Levels/Level" + level);
+                Assert.AreEqual(asset.durationTime, phase.End.Seconds, "level " + level);
+                Assert.AreEqual(4f, phase.ChefSpeed);
+                Assert.IsNull(phase.AssistantSpeed);
+                Assert.AreEqual(10f, phase.OrderIntervalSeconds);
+                Assert.AreEqual(3, phase.MaxConcurrentOrders);
+                Assert.AreEqual(20, phase.PointsPerPlate);
+                // The two changes of behavior declared in spec.md.
+                Assert.IsFalse(phase.SpeedBonus);
+                Assert.IsFalse(phase.Expiration.Enabled);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Effective values
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void PhaseSpeedReplacesTheAssistantSpeedOnlyInThatPhase()
+        {
+            _json["phases"][2]["assistantSpeed"] = 3.5;
+            UseConfig();
+            var breno = Resources.Load<AssistentModel>("Assistant/Breno");
+
+            Assert.AreEqual(1f, breno.EffectiveIn(2).Speed);
+            Assert.AreEqual(3.5f, breno.EffectiveIn(3).Speed);
+            Assert.AreEqual(1f, breno.EffectiveIn(4).Speed);
+            Assert.AreEqual(1f, breno.movementSpeed, "The asset can't change");
+        }
+
+        [Test]
+        public void SleepChanceAndFaceComeFromTheConfiguration()
+        {
+            _json["assistants"]["Ana"]["sleepChance"] = 1;
+            _json["assistants"]["Ana"]["helpFace"] = "Angry";
+            _json["assistants"]["Eva"]["sleepChance"] = 0;
+            UseConfig();
+            LevelManager.currentLevelIndex = 1;
+            var ana = Resources.Load<AssistentModel>("Assistant/Ana");
+            var eva = Resources.Load<AssistentModel>("Assistant/Eva");
+
+            for (int i = 0; i < 50; i++)
+            {
+                Assert.IsFalse(ana.nextShouldHelp());
+                Assert.IsTrue(eva.nextShouldHelp());
+            }
+            Assert.AreEqual(ResponseType.Angry, ana.getFaceBasedPersona());
+        }
+
+        [Test]
+        public void ModelOutsideTheConfigurationKeepsItsOwnValues()
+        {
+            var model = Create<AssistentModel>();
+            model.movementSpeed = 1f;
+            model.probalityToSleep = 0.3f;
+
+            var effective = model.EffectiveIn(-1);
+
+            Assert.AreEqual(1f, effective.Speed);
+            Assert.AreEqual(30, effective.SleepPercent);
+        }
+
+        [TestCase(120f, 6)]
+        [TestCase(90f, 4)]
+        [TestCase(60f, 2)]
+        [TestCase(30f, 0)]
+        public void SpeedBonusDependsOnTheTimeLeft(float remaining, int expected)
+        {
+            _json["phases"][0]["expiration"]["enabled"] = true;
+            _json["phases"][0]["speedBonus"] = true;
+            UseConfig();
+
+            Assert.AreEqual(expected, ProtocolSession.Config.PhaseAt(1).BonusFor(remaining, 120f));
+            Assert.AreEqual(0, ProtocolSession.Config.PhaseAt(2).BonusFor(remaining, 120f), "Phase without bonus");
+        }
+
+        // The time used to grow by 60 s each time the order object was reused.
+        [Test]
+        public void OrderTimeIsTheSameEveryTime()
+        {
+            var order = new GameObject("Order").AddComponent<Order>();
+            _created.Add(order.gameObject);
+            var expiration = new OrderExpiration(false, 40f, 10);
+
+            for (int i = 0; i < 3; i++)
+            {
+                order.Setup(null, expiration);
+                Assert.AreEqual(40f, order.InitialRemainingTime);
+                Assert.AreEqual(40f, order.RemainingTime);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Phases of the session
+        // ------------------------------------------------------------------
+
+        [TestCase(2)]
+        [TestCase(12)]
+        public void SessionHasThePhasesOfTheConfiguration(int count)
+        {
+            var phases = (JArray)_json["phases"];
+            var model = (JObject)phases[0].DeepClone();
+            phases.Clear();
+            for (int i = 1; i <= count; i++)
+            {
+                var phase = (JObject)model.DeepClone();
+                phase["index"] = i;
+                phase["end"]["seconds"] = 30 + i;
+                phases.Add(phase);
+            }
+            foreach (var name in ProtocolConfig.AssistantNames) _json["gamesPerAssistant"][name] = 0;
+            _json["gamesPerAssistant"]["Carlos"] = count;
+            UseConfig();
+            foreach (var existing in Resources.FindObjectsOfTypeAll<LevelManager>())
+            {
+                Object.DestroyImmediate(existing);
+            }
+            LevelManager._instance = null;
+
+            var manager = LevelManager.GetInstance();
+            _created.Add(manager);
+
+            Assert.AreEqual(count, LevelManager.LastLevelIndex);
+            for (int i = 1; i <= count; i++)
+            {
+                var level = manager.getLevelN(i);
+                Assert.AreEqual(i, level.levelIndex);
+                Assert.AreEqual("Fase " + i, level.levelName);
+                Assert.AreEqual(30 + i, level.durationTime);
+                Assert.AreEqual(2, level.orders.Count);
+            }
+            LevelManager.currentLevelIndex = count + 1;
+            Assert.IsNotNull(manager.getCurrentLevel(), "The game still asks for the level after the last phase");
+        }
+
+        [Test]
+        public void NoPhaseOutsideTheSession()
+        {
+            var config = ProtocolSession.Config;
+
+            Assert.IsNull(config.PhaseAt(-1));
+            Assert.AreSame(config.Training, config.PhaseAt(0));
+            Assert.AreSame(config.Phases[9], config.PhaseAt(10));
+            Assert.IsNull(config.PhaseAt(11));
+        }
+
+        // ------------------------------------------------------------------
+        // Invalid configuration
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void InvalidConfigurationIsNeverReplacedByTheDefault()
+        {
+            ProtocolSession.Use(ProtocolReader.Read("{}"));
+
+            var error = Assert.Throws<System.InvalidOperationException>(() => _ = ProtocolSession.Config);
+            StringAssert.Contains("schemaVersion", error.Message);
+        }
+
+        [Test]
+        public void ProblemsScreenShowsEveryProblem()
+        {
+            var screen = ProtocolStartup.ShowProblems(new[] { "Fase 1 > chefSpeed: ruim", "Fase 2 > index: ruim" });
+            _created.Add(screen);
+
+            string message = ProtocolStartup.BuildMessage(new[] { "Fase 1 > chefSpeed: ruim", "Fase 2 > index: ruim" });
+            StringAssert.Contains("Fase 1 > chefSpeed: ruim", message);
+            StringAssert.Contains("Fase 2 > index: ruim", message);
+            StringAssert.Contains("não vai começar", message);
+            Assert.IsNotNull(screen.GetComponentInChildren<Canvas>());
+        }
+
+        [Test]
+        public void LongListOfProblemsSaysHowManyAreMissing()
+        {
+            string message = ProtocolStartup.BuildMessage(Enumerable.Range(1, 15).Select(i => "problema " + i).ToArray());
+
+            StringAssert.Contains("problema 12", message);
+            StringAssert.DoesNotContain("problema 13", message);
+            StringAssert.Contains("mais 3", message);
+        }
+
+        // ------------------------------------------------------------------
+        // Record stored with the results
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void RecordHasTheConfigurationAndTheValuesUsedInEachPhase()
+        {
+            _json["studyCode"] = "piloto";
+            _json["phases"][1]["assistantSpeed"] = 3.5;
+            UseConfig();
+            var config = ProtocolSession.Config;
+            var record = new ProtocolRecord(config);
+
+            record.AddPlayed(config, -1, null); // before the training: no phase was played
+            record.AddPlayed(config, 0, "Ana");
+            record.AddPlayed(config, 2, "Breno");
+
+            var json = JObject.Parse(record.ToJson());
+            Assert.AreEqual("piloto", (string)json["studyCode"]);
+            Assert.AreEqual(10, ((JArray)json["phases"]).Count);
+            Assert.IsNotEmpty((string)json["sessionId"]);
+            Assert.IsNotNull(json["gameVersion"]);
+            var played = (JArray)json["played"];
+            CollectionAssert.AreEqual(new[] { 0, 2 }, played.Select(p => (int)p["level"]).ToArray());
+            Assert.AreEqual("Ana", (string)played[0]["assistant"]["name"]);
+            Assert.AreEqual(120, (int)played[0]["end"]["seconds"]);
+            Assert.AreEqual(3.5f, (float)played[1]["assistant"]["speed"]);
+            Assert.AreEqual(0.6f, (float)played[1]["assistant"]["sleepChance"]);
+            Assert.AreEqual(3f, (float)played[1]["assistant"]["chopSeconds"]);
+            Assert.AreEqual(4f, (float)played[1]["chefSpeed"]);
+        }
+
+        // ------------------------------------------------------------------
+        // Helpers
+        // ------------------------------------------------------------------
+
+        private void UseConfig()
+        {
+            var result = ProtocolReader.Read(_json.ToString());
+            CollectionAssert.IsEmpty(result.Problems);
+            ProtocolSession.Use(result);
+        }
+
+        private T Create<T>() where T : ScriptableObject
+        {
+            var item = ScriptableObject.CreateInstance<T>();
+            _created.Add(item);
+            return item;
+        }
+    }
+}
