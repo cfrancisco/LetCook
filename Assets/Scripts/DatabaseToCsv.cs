@@ -6,6 +6,7 @@ using Undercooked.Requests;
 using Undercooked;
 using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Questionnaire;
 
 public class DatabaseToCsv : ScriptableObject
 {
@@ -16,8 +17,9 @@ public class DatabaseToCsv : ScriptableObject
     [SerializeField] public int totalScore = 0;
     [SerializeField] public int numberOfDelivery = 0;
 
-    [SerializeField] public int lastArousal = -1;
-    [SerializeField] public int lastValence = -1;
+    // Answers of the questionnaire after the emojigrid (EAPB + round questions).
+    // Null until the participant sends it; written once, then cleared (NA if missing).
+    private RoundAnswers _roundAnswers;
 
     [SerializeField] private List<RequestMade> _requestsMade = new List<RequestMade>(MaxNumberOfRequests);
     [SerializeField] public float _posx = 0;
@@ -122,9 +124,9 @@ public class DatabaseToCsv : ScriptableObject
         return "Question 0; Answer 0; Question 1; Answer 1; Question 2; Answer 2; Question 3; Answer 3; Question 4; Answer 4;";
     }
 
-    public string getHeaderSam()
+    public string getHeaderRoundQuestions()
     {
-        return "Arousal; Valence;";
+        return RoundAnswers.Header();
     }
 
     public string getHeaderEmotion()
@@ -141,9 +143,9 @@ public class DatabaseToCsv : ScriptableObject
         return EmojiGridMath.ToCsvCells(this._hasEmotionFeedback, this._posx, this._posy);
     }
 
-    public string getSam()
+    public string getRoundQuestions()
     {
-        return this.lastArousal.ToString() + ";" + this.lastValence.ToString() + ";";
+        return this._roundAnswers != null ? this._roundAnswers.Values() : RoundAnswers.EmptyValues();
     }
 
     public string getDelivery()
@@ -198,7 +200,7 @@ public class DatabaseToCsv : ScriptableObject
         this.totalScore = GameManager.Score;
         Debug.Log("[DatabaseToCsv] ---- Final Score: " + GameManager.Score);
 
-        string prefix = this.getLevel() + this.getAssistantModel() + this.getDelivery() + this.getEmotion() + this.getSam();
+        string prefix = this.getLevel() + this.getAssistantModel() + this.getDelivery() + this.getEmotion() + this.getRoundQuestions();
 
 
         // There wasn't any request delivered.
@@ -235,7 +237,7 @@ public class DatabaseToCsv : ScriptableObject
     public void writeHeader()
     {
         string header = this.getHeaderLevel() + this.getHeaderAssistantModel() +
-        this.getHeaderDelivery() + this.getHeaderEmotion() + this.getHeaderSam() + this.getHeaderRequests();
+        this.getHeaderDelivery() + this.getHeaderEmotion() + this.getHeaderRoundQuestions() + this.getHeaderRequests();
         this.fileRecord.writeLine(header);
     }
 
@@ -243,6 +245,9 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.writeHeader();
         this.writeLines();
+        // The next round starts without answers, so a round without the questionnaire is
+        // recorded as NA instead of repeating the previous round's answers.
+        this._roundAnswers = null;
     }
 
     // Handlers
@@ -304,11 +309,10 @@ public class DatabaseToCsv : ScriptableObject
     }
 
 
-    public void setSam(int arousal, int valence)
+    public void setRoundAnswers(RoundAnswers answers)
     {
-        Debug.Log("[DatabaseToCsv] Last SAM: arousal(" + arousal + "), valence(" + valence + ")");
-        this.lastArousal = arousal;
-        this.lastValence = valence;
+        Debug.Log("[DatabaseToCsv] Round questionnaire: " + (answers != null ? answers.Values() : "none"));
+        this._roundAnswers = answers;
     }
 
 }
