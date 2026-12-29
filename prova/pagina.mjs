@@ -18,7 +18,7 @@ await p.selectOption("#published","configuracao-exemplo-1");log("link",await p.g
 await p.click("#use-as-base");await p.waitForTimeout(300);log("base",await p.textContent("#file-name"));
 await p.setInputFiles("#open-file","resultado/configuracao-adriana-1.json");await p.waitForTimeout(300);log("aberto",await p.textContent("#file-name"),await p.inputValue("#phase-count"),await f("phases.4.chefSpeed").inputValue());
 // typing letters and a comma in a number
-await f("phases.0.chefSpeed").click();await p.keyboard.press("Control+A");await p.keyboard.type("4,5");log("vírgula",await f("phases.0.chefSpeed").inputValue(),await p.locator(".problems li").allTextContents());
+await f("phases.0.chefSpeed").click();await p.keyboard.press("Control+A");await p.keyboard.type("4,5");log("vírgula",await f("phases.0.chefSpeed").inputValue(),await p.locator(".problems li").allTextContents());await f("phases.0.chefSpeed").fill("4x");log("letra",await f("phases.0.chefSpeed").inputValue(),await p.locator(".problems li").allTextContents());await f("phases.0.chefSpeed").fill("4.5");await p.locator("h1").click();log("ponto",await f("phases.0.chefSpeed").inputValue(),await p.locator("#download").isEnabled());
 await p.click(".wide",{trial:true}).catch(()=>{});
 log("largura",await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
 for(const w of [1100,390]){await p.setViewportSize({width:w,height:900});await p.waitForTimeout(200);log("largura "+w,await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));await p.screenshot({path:`resultado/pagina-${w}.png`,fullPage:true})}

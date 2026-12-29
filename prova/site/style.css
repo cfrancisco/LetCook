@@ -71,7 +71,7 @@ section { min-width: 0; padding: 20px 22px; background: var(--paper); border-rad
 .swatch { padding: 0 5px; color: var(--ink); background: var(--yolk); border-radius: 3px; }
 
 input, select, button { font: inherit; color: inherit; }
-input[type="text"], input[type="number"], select {
+input[type="text"], select {
   width: 100%;
   min-height: 42px;
   padding: 6px 10px;
@@ -119,14 +119,14 @@ tbody th { padding: 0 12px 0 0; font-size: 16px; text-align: left; white-space: 
 tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
 td { padding: 3px; border-top: 1px solid var(--line); }
 tbody th { border-top: 1px solid var(--line); }
-td input[type="number"], td select { min-width: 74px; min-height: 36px; padding: 3px 7px; border-color: transparent; background: transparent; }
+td input[type="text"], td select { min-width: 74px; min-height: 36px; padding: 3px 7px; border-color: transparent; background: transparent; }
 td select { min-width: 96px; }
-td input[type="number"]:hover, td select:hover { border-color: #8b9d95; }
+td input[type="text"]:hover, td select:hover { border-color: #8b9d95; }
 td input[type="checkbox"] { display: block; margin: 0 7px; }
 td.changed { background: var(--yolk); }
-td.unused:not(.changed) input[type="number"] { color: #6f8079; }
+td.unused:not(.changed) input[type="text"] { color: #6f8079; }
 #phases .all > * { border-top: 2px solid var(--green); border-bottom: 2px solid var(--green); background: #eef5f2; }
-#phases .all input[type="number"], #phases .all select { background: #fff; border-color: #8b9d95; }
+#phases .all input[type="text"], #phases .all select { background: #fff; border-color: #8b9d95; }
 #phases .all + tr > * { border-top: 0; }
 [aria-invalid="true"] { border-color: var(--tomato) !important; background: var(--tomato-pale) !important; }
 input[type="checkbox"][aria-invalid="true"] { outline: 2px solid var(--tomato); outline-offset: 2px; }
@@ -146,7 +146,7 @@ aside { position: sticky; top: 0; max-height: 100vh; padding-bottom: 16px; overf
   border-top: 10px solid #8fa39b;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--teeth)) no-repeat,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--teeth) * 2) var(--teeth) repeat-x;
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--teeth) * 2) var(--teeth) repeat-x;
 }
 .ticket-label { margin: 0; font-size: 14px; color: var(--muted); }
 .ticket-name { font-weight: 700; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
@@ -159,7 +159,7 @@ aside { position: sticky; top: 0; max-height: 100vh; padding-bottom: 16px; overf
 #checks li { margin-bottom: 6px; }
 .ok { color: var(--green); }
 .problems > p, .problems li::marker { color: var(--tomato); }
-.problems button { padding: 0; text-align: left; background: none; border: 0; cursor: pointer; }
+.problems button { display: inline; padding: 0; vertical-align: top; text-align: left; background: none; border: 0; cursor: pointer; }
 .problems button:hover { text-decoration: underline; }
 .warnings { margin-top: 12px; }
 #next-steps ol { margin: 14px 0 0; padding-left: 20px; font-size: 15px; }

@@ -75,8 +75,8 @@ function input(column, path, label) {
   } else if (column.kind === "checkbox") {
     node = element("input", { type: "checkbox" });
   } else {
-    node = element("input", { type: "number", min: "0", step: "any", placeholder: column.empty ?? "" });
-    if (column.percent) node.dataset.percent = "";
+    node = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", placeholder: column.empty ?? "" });
+    node.dataset.number = column.percent ? "percent" : "";
   }
   node.dataset.path = path;
   node.setAttribute("aria-label", label);
@@ -118,11 +118,14 @@ function buildPhases() {
 // ---------------------------------------------------------------------------
 
 function show(node, value) {
-  if (node === document.activeElement && node.type === "number") return; // don't fight the typing
   if (node.type === "checkbox") node.checked = value === true;
-  else if (typeof value === "number") node.value = "percent" in node.dataset ? Number((value * 100).toFixed(4)) : value;
-  else node.value = value ?? "";
+  else if (!("number" in node.dataset)) node.value = value ?? "";
+  // Don't fight the typing, and keep on the screen what was typed and isn't a number.
+  else if (node === document.activeElement || Number.isNaN(value)) return;
+  else node.value = showNumber(node.dataset.number === "percent" && typeof value === "number" ? Number((value * 100).toFixed(4)) : value);
 }
+
+const showNumber = (value) => String(value ?? "").replace(".", ",");
 
 function refresh() {
   for (const node of document.querySelectorAll("[data-path]")) {
@@ -137,7 +140,7 @@ function refresh() {
     const same = values.every((value) => value === values[0]) &&
       (column.kind === "end" || new Set(config.phases.map((phase) => column.path(phase))).size === 1);
     if (node.type === "checkbox") node.indeterminate = !same;
-    else if (node.type === "number") node.placeholder = same ? column.empty ?? "" : "vários";
+    else if ("number" in node.dataset) node.placeholder = same ? column.empty ?? "" : "vários";
     show(node, same ? values[0] : undefined);
   }
   for (const cell of document.querySelectorAll("[data-expiration]")) {
@@ -160,7 +163,11 @@ function refreshTicket() {
   }
 
   for (const node of document.querySelectorAll("[aria-invalid]")) node.removeAttribute("aria-invalid");
-  for (const problem of problems) fieldOf(problem.path)?.setAttribute("aria-invalid", "true");
+  for (const { path } of problems) {
+    const fields = path === "gamesPerAssistant"
+      ? document.querySelectorAll('[data-path^="gamesPerAssistant."]') : [fieldOf(path)].filter(Boolean);
+    for (const field of fields) field.setAttribute("aria-invalid", "true");
+  }
 
   const byTime = [config.training, ...config.phases].filter((phase) => phase.end.type === "time");
   const byScore = config.phases.length + 1 - byTime.length;
@@ -217,10 +224,12 @@ function duration(seconds) {
 /** What was typed. Text that isn't a number stays invalid, so that the check reports it. */
 function valueOf(node) {
   if (node.type === "checkbox") return node.checked;
-  if (node.type !== "number") return node.value;
-  if (node.validity.badInput) return NaN;
-  if (node.value === "") return null;
-  return "percent" in node.dataset ? Number((Number(node.value) / 100).toPrecision(12)) : Number(node.value);
+  if (!("number" in node.dataset)) return node.value;
+  const text = node.value.trim();
+  if (text === "") return null;
+  // Not a number field of the browser: with some languages it reads "4,5" as 45.
+  const value = /^-?\d+([.,]\d+)?$/.test(text) ? Number(text.replace(",", ".")) : NaN;
+  return node.dataset.number === "percent" ? Number((value / 100).toPrecision(12)) : value;
 }
 
 function setEndType(phase, type) {
@@ -236,7 +245,7 @@ function onEdit(event) {
   if (node.id === "author") {
     config.studyCode = toCode(node.value);
   } else if (node.id === "phase-count") {
-    const count = Number(node.value);
+    const count = valueOf(node);
     if (!Number.isInteger(count) || count < 1 || count > 50) return;
     while (config.phases.length > count) config.phases.pop();
     while (config.phases.length < count) {

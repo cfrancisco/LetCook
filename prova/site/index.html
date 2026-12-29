@@ -38,7 +38,7 @@
             <input id="author" type="text" autocomplete="off" maxlength="60" placeholder="Adriana">
           </label>
           <label class="field small">Número
-            <input data-path="configVersion" type="number" min="1" step="1">
+            <input data-path="configVersion" data-number type="text" inputmode="numeric" autocomplete="off">
           </label>
           <span class="or">ou</span>
           <label class="button file">Abrir um arquivo
@@ -59,8 +59,8 @@
       <section aria-labelledby="phases-title">
         <div class="heading">
           <h2 id="phases-title">Fases</h2>
-          <label class="field inline">Quantas, sem contar o treino
-            <input id="phase-count" type="number" min="1" max="50" step="1">
+          <label class="field inline">Quantas, de 1 a 50, sem contar o treino
+            <input id="phase-count" data-number type="text" inputmode="numeric" autocomplete="off">
           </label>
         </div>
         <p class="hint">O que você digitar em “Todas” vale para todas as fases, menos o treino. As células
