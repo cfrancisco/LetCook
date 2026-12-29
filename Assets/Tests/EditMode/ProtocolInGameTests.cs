@@ -426,9 +426,81 @@ namespace Undercooked.Tests
             Assert.AreEqual(4f, (float)played[1]["chefSpeed"]);
         }
 
+        [Test]
+        public void FilesHaveTheValuesOfThePhaseJustPlayed()
+        {
+            _json["assistants"]["Ana"]["sleepChance"] = 0.25;
+            _json["phases"][2]["assistantSpeed"] = 2.5;
+            UseConfig();
+            using (var results = new TemporaryResults())
+            {
+                PlayPhase(results.Database, 3, "Ana");
+
+                string[] columns = results.Lines()[0].Split(';');
+                string[] cells = results.Lines()[1].Split(';');
+                Assert.AreEqual("2.5", cells[System.Array.IndexOf(columns, "movement Speed")]);
+                Assert.AreEqual("25", cells[System.Array.IndexOf(columns, "probality To Sleep")]);
+                var played = ReadRecord(results.Database)["played"].Single();
+                Assert.AreEqual(3, (int)played["level"]);
+                Assert.AreEqual(2.5f, (float)played["assistant"]["speed"]);
+            }
+        }
+
+        // A second participant in the same browser tab, without reloading the page.
+        [Test]
+        public void NextSessionStartsAnotherRecordWithTheSameConfiguration()
+        {
+            _json["studyCode"] = "piloto";
+            _json["gamesPerAssistant"]["Ana"] = 3;
+            _json["gamesPerAssistant"]["Eva"] = 1;
+            UseConfig();
+            using (var results = new TemporaryResults())
+            {
+                MainDatabase.LifeManager.EndSession(); // games as in this configuration
+                try
+                {
+                    PlayPhase(results.Database, 10, "Ana");
+                    var first = ReadRecord(results.Database);
+                    for (int i = 0; i < 5; i++) MainDatabase.LifeManager.GetInstance().SetLives(i, 0);
+
+                    SessionEnding.EndSessionAndCloseCredits();
+                    var database = DatabaseToCsv.GetInstance();
+                    PlayPhase(database, 0, "Eva");
+
+                    var second = ReadRecord(database);
+                    Assert.AreNotEqual((string)first["sessionId"], (string)second["sessionId"]);
+                    CollectionAssert.AreEqual(new[] { 0 }, second["played"].Select(p => (int)p["level"]).ToArray());
+                    Assert.AreEqual("Eva", (string)second["played"][0]["assistant"]["name"]);
+                    Assert.AreEqual("piloto", (string)second["studyCode"]);
+                    CollectionAssert.AreEqual(new[] { 3, 2, 2, 2, 1 },
+                        MainDatabase.LifeManager.GetInstance().dataFromAassistants);
+                }
+                finally
+                {
+                    MainDatabase.LifeManager.EndSession();
+                }
+            }
+        }
+
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
+
+        /// <summary>As in the game, the next level is already the current one when the round is recorded.</summary>
+        private static void PlayPhase(DatabaseToCsv database, int level, string assistant)
+        {
+            database.setAssistant(Resources.Load<AssistentModel>("Assistant/" + assistant));
+            database.CleanLevel();
+            database.setCurrentLevel(level);
+            LevelManager.currentLevelIndex = level + 1;
+            database.writeCSV();
+        }
+
+        private static JObject ReadRecord(DatabaseToCsv database)
+        {
+            return JObject.Parse(System.IO.File.ReadAllText(
+                database.fileRecord.FilePath.Replace("_levels.csv", "_config.json")));
+        }
 
         private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
 
