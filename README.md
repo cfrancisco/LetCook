@@ -142,6 +142,11 @@ are unchanged, and `-1` still means "no click".
 * **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
   once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
   The old `/BuildWeb/` address redirects to the new build.
+* **Game version**: the corner of the start screen shows it. Every CD build gets its own number,
+  the number of the workflow run: `v0.4.1.18` is build 18, and a higher last number is a newer
+  build. `v0.4.1.18-teste` was built from another branch. `v0.4.1-dev` is the Editor or a build
+  made on someone's computer, which has no number of its own. To change the `0.4.1` part, edit
+  Player Settings > Version and keep the `-dev` ending.
 * Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
   activated with the Unity account on each run).
 * The Unity version comes from `ProjectSettings/ProjectVersion.txt`. Packages referenced by a path
