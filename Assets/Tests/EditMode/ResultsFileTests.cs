@@ -75,6 +75,19 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void HeaderIsWrittenOnlyOnce()
+        {
+            for (int level = 1; level <= 3; level++)
+            {
+                StartLevel(level);
+                FinishRound(Vector2Int.zero, AllAnswers());
+            }
+
+            Assert.AreEqual(4, _results.Lines().Length, "Header and one line per level");
+            Assert.AreEqual(1, _results.Lines().Count(l => l == ExpectedHeader));
+        }
+
+        [Test]
         public void EveryValueIsWrittenUnderItsOwnColumn()
         {
             StartLevel(3);
@@ -277,7 +290,11 @@ namespace Undercooked.Tests
             var row = Rows().Single();
 
             Assert.AreEqual("-1", row["level"]);
-            Assert.AreEqual("", row["nickname"]);
+            // No helper was chosen yet, so nothing about one is written.
+            foreach (var column in new[] { "nickname", "movement Speed", "probality To Sleep", "games Available", "personality" })
+            {
+                Assert.AreEqual("", row[column], column);
+            }
             Assert.AreEqual("0", row["totalScore"]);
             Assert.AreEqual("0", row["numberOfDelivery"]);
             Assert.AreEqual("3", row["EmojiGrid After Round(X)"]);
@@ -298,6 +315,20 @@ namespace Undercooked.Tests
             var expectedLevels = Enumerable.Range(-1, 12).Select(i => i.ToString()).ToArray();
             CollectionAssert.AreEqual(expectedLevels, Rows().Select(r => r["level"]).ToArray());
             Assert.AreEqual(1, Directory.GetFiles(_results.Folder, "*_levels.csv").Length);
+        }
+
+        [Test]
+        public void SessionThatStartsInTheSameMinuteHasItsOwnFile()
+        {
+            var other = ScriptableObject.CreateInstance<DatabaseToCsv>();
+            try
+            {
+                Assert.AreNotEqual(_database.fileRecord.FilePath, other.fileRecord.FilePath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(other);
+            }
         }
 
         [Test]
@@ -380,8 +411,8 @@ namespace Undercooked.Tests
         }
 
         /// <summary>
-        /// The data lines of the file as column name -> value. The header is written again
-        /// before each round, so header lines are skipped.
+        /// The data lines of the file as column name -> value. The header line is
+        /// skipped.
         /// </summary>
         private List<Dictionary<string, string>> Rows()
         {

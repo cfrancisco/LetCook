@@ -4857,7 +4857,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Iniciar Jogo
+  m_text: "Iniciar fase aleat\xF3ria"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 877599771b781e441b13b4095a128724, type: 2}
   m_sharedMaterial: {fileID: -8574920827078533671, guid: 877599771b781e441b13b4095a128724, type: 2}
@@ -4884,8 +4884,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 68.48
-  m_fontSizeBase: 68.48
+  m_fontSize: 52
+  m_fontSizeBase: 52
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8525,7 +8525,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 6990405457030738071}
         m_TargetAssemblyTypeName: Undercooked.UI.MenuPanelUI, Undercooked
-        m_MethodName: HandleStartGameButton
+        m_MethodName: HandleStartTestPhaseButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -9432,7 +9432,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Ir para Feedback
+  m_text: Continuar
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 877599771b781e441b13b4095a128724, type: 2}
   m_sharedMaterial: {fileID: -8574920827078533671, guid: 877599771b781e441b13b4095a128724, type: 2}

@@ -44,15 +44,15 @@ public class CharacterSelection : MonoBehaviour
 
 		if (assistentData.getGameAvailable() == 0)
 		{
-			textGameAvailables.text = "Sem jogos disponiveis";
+			textGameAvailables.text = "Sem jogos disponíveis";
 		}
 		else
 		if (assistentData.getGameAvailable() == 1)
 		{
-			textGameAvailables.text = assistentData.getGameAvailable().ToString()+" jogo disponivel";
+			textGameAvailables.text = assistentData.getGameAvailable().ToString()+" jogo disponível";
 		}
 		else{
-			textGameAvailables.text = assistentData.getGameAvailable().ToString()+" jogos disponiveis";
+			textGameAvailables.text = assistentData.getGameAvailable().ToString()+" jogos disponíveis";
 		}
 	}
 

@@ -56,7 +56,9 @@ O jogo lê a configuração uma vez, ao abrir, e usa até o fim da sessão. O li
 |---|---|
 | `.../LetCook/` | O arquivo embutido, `Assets/Resources/protocol-default.json`. Mudou o arquivo, precisa gerar um build novo. |
 | `.../LetCook/?config=configuracao-adriana-1` | `configuracoes/configuracao-adriana-1.json`, publicado pelo repositório [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes). Não precisa de build novo. |
+| `.../LetCook/?config=configuracao-adriana-1&teste=1` | A mesma. Este é o link de teste: a tela inicial mostra o botão "Iniciar fase aleatória", que o link do participante não tem. |
 
+- A tela inicial mostra o nome da configuração do link. O participante também vê esse nome.
 - Antes, o jogo só lia o arquivo embutido.
 - A página do jogo baixa a configuração do link antes de abrir o jogo. Se o nome está errado, o
   arquivo não existe ou a internet falha, ela avisa, oferece tentar de novo e o jogo não começa.
@@ -92,8 +94,12 @@ Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
 configuração acima, mais `sessionId`, `gameVersion`, `linkConfig` (o nome que veio no link, ou
-`null` se foi a embutida) e, em `played[]`, uma entrada por fase jogada:
+`null` se foi a embutida), `test` (`true` só na fase aleatória de teste), `complete` (`false` se a
+sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
 - `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
   `sleepChance`, `chopSeconds`, `helpFace`).
+
+Os dois arquivos de uma fase de teste começam com `teste_`. Os de uma sessão interrompida pelo botão
+"Sair" são baixados com `incompleta_` no começo do nome.

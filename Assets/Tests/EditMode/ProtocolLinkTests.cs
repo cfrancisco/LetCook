@@ -36,6 +36,20 @@ namespace Undercooked.Tests
             Assert.AreEqual(expected, ProtocolLink.NameIn(url));
         }
 
+        [TestCase("", true)]
+        [TestCase("?teste=1", true)]
+        [TestCase("?config=configuracao-adriana-1&teste=1", true)]
+        [TestCase("?teste=1&config=configuracao-adriana-1", true)]
+        [TestCase("?config=configuracao-adriana-1", false)]
+        [TestCase("?config=configuracao-adriana-1&teste=0", false)]
+        [TestCase("?config=configuracao-adriana-1&teste", false)]
+        public void OnlyTheTestLinkOfAConfigurationHasTheTestPhase(string query, bool expected)
+        {
+            ProtocolSession.ReadFor(Game + query, ProtocolReaderTests.EmbeddedText);
+
+            Assert.AreEqual(expected, ProtocolSession.AllowsTestPhase);
+        }
+
         [Test]
         public void LinkWithoutANameUsesTheEmbeddedFile()
         {

@@ -20,6 +20,7 @@
           <div id="unity-progress-bar-empty">
             <div id="unity-progress-bar-full"></div>
           </div>
+          <p id="config-loading"></p>
         </div>
         <div id="unity-warning"> </div>
         <div id="config-problem" role="alert">
@@ -144,6 +145,8 @@
           alert(message);
         });
       };
+
+      document.querySelector("#config-loading").textContent = letsCookConfigLink.loadingMessage(location.search);
 
       // The configuration comes first: without it the game is not even downloaded.
       letsCookConfigLink.load(location.search, window.fetch.bind(window)).then((chosen) => {

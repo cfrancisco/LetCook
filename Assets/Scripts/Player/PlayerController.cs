@@ -122,6 +122,8 @@ namespace Undercooked.Player
         {
             _isActive = false;
             UnsubscribeControllerEvents();
+            // Otherwise the chef keeps sliding with the last speed.
+            if (playerRigidbody) playerRigidbody.linearVelocity = Vector3.zero;
             animator.SetFloat(_velocityHash, 0f);
             selector.gameObject.SetActive(false);
         }
@@ -286,7 +288,6 @@ namespace Undercooked.Player
                 if (!isInMyHand)
                 {
 
-                    TutorialManager.isTomateCutting = true;
                     if (TutorialManager.isReady)
                         TutorialManager.isDelivering = true;
 

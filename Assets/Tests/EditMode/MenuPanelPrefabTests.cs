@@ -45,5 +45,14 @@ namespace Undercooked.Tests
 
             CollectionAssert.AreEqual(new[] { "SendEmojiGridButton" }, buttons);
         }
+
+        [Test]
+        public void TestPhaseButtonStartsATestPhase()
+        {
+            var button = _prefab.GetComponentsInChildren<Button>(true).Single(b => b.name == "StartGameButton");
+
+            Assert.AreEqual("HandleStartTestPhaseButton", button.onClick.GetPersistentMethodName(0));
+            Assert.AreEqual("Iniciar fase aleatória", button.GetComponentInChildren<TMPro.TextMeshProUGUI>(true).text);
+        }
     }
 }

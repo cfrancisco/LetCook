@@ -14,13 +14,22 @@ namespace Undercooked.Protocol
         private readonly JObject _record;
         private readonly JArray _played = new JArray();
 
-        public ProtocolRecord(ProtocolConfig config)
+        /// <summary>test: a phase started by "Iniciar fase aleatória", which is not research data.</summary>
+        public ProtocolRecord(ProtocolConfig config, bool test = false)
         {
             _record = (JObject)config.Source.DeepClone();
             _record["sessionId"] = Guid.NewGuid().ToString();
             _record["gameVersion"] = Application.version;
             _record["linkConfig"] = ProtocolSession.LinkName; // null: the embedded configuration
+            _record["test"] = test;
+            _record["complete"] = false;
             _record["played"] = _played;
+        }
+
+        /// <summary>The participant reached the end. Without this call the session is recorded as incomplete.</summary>
+        public void MarkComplete()
+        {
+            _record["complete"] = true;
         }
 
         /// <summary>Level is the one in the CSV: 0 is the training. Does nothing when no phase was played.</summary>
