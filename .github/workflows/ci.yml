@@ -36,7 +36,18 @@ jobs:
             exit 1
           fi
 
+      - name: Conferir o espaço em disco
+        # A imagem do Unity ocupa bastante espaço.
+        # O runner costuma ter uns 86 GB livres, então a limpeza (de 1 a 3 minutos) só roda
+        # se um dia ele vier apertado.
+        id: disco
+        run: |
+          livre=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "Livre: $livre GB"
+          if [ "$livre" -lt 45 ]; then echo "apertado=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Liberar espaço em disco
+        if: steps.disco.outputs.apertado == 'true'
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
           tool-cache: false
@@ -51,8 +62,9 @@ jobs:
         with:
           lfs: false
 
-      - name: Cache da pasta Library
-        uses: actions/cache@v4
+      - name: Restaurar o cache da pasta Library
+        id: cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-testes-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -73,6 +85,19 @@ jobs:
           artifactsPath: artifacts
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Resultados dos testes (Edit Mode)
+
+      - name: Guardar o cache da pasta Library
+        # Só a master guarda: o cache dela serve a todos os PRs. O de um PR ocupa 1 GB, só serve
+        # àquele PR e, passando dos 10 GB do repositório, expulsa os da master, o que faz o
+        # próximo build importar tudo de novo (uns 24 minutos).
+        # Exceção: se não havia cache nenhum, guarda para a próxima rodada não começar do zero.
+        if: >-
+          steps.cache.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.cache.outputs.cache-matched-key == '')
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Guardar os resultados dos testes
         if: always()
