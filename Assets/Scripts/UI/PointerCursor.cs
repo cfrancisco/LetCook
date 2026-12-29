@@ -6,8 +6,8 @@ namespace Undercooked
 {
     /// <summary>
     /// Shows the browser's hand cursor (CSS cursor: pointer) while the mouse is over a
-    /// clickable area (emojigrid and SAM). Only has an effect in the WebGL build; in the
-    /// Editor and in desktop builds it does nothing.
+    /// clickable area (emojigrid, SAM and, through HandCursor, the questionnaire). Only has an
+    /// effect in the WebGL build; in the Editor and in desktop builds it does nothing.
     /// </summary>
     public static class PointerCursor
     {
@@ -20,6 +20,9 @@ namespace Undercooked
         // Keyed by the object itself: Object.GetInstanceID() is an error in Unity 6.
         private static readonly HashSet<Object> Owners = new HashSet<Object>();
         private static bool _pointerShown;
+
+        /// <summary>True while the hand cursor is being asked for (also in the Editor, where it is not drawn).</summary>
+        public static bool IsPointerShown => _pointerShown;
 
         public static void SetHover(Object owner, bool hovering)
         {

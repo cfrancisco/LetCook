@@ -18,13 +18,17 @@ namespace Undercooked.Questionnaire
     {
         private static readonly Vector2 DesignResolution = new Vector2(1920f, 1080f);
 
-        private static readonly Color BackgroundColor = new Color(0.16f, 0.13f, 0.10f, 0.97f);
+        // Opaque: the emojigrid's panel and title and the kitchen are still drawn behind it.
+        private static readonly Color BackgroundColor = new Color(0.16f, 0.13f, 0.10f, 1f);
+        private static readonly Color BandColor = new Color(1f, 1f, 1f, 0.025f);
+        private static readonly Color GuideColor = new Color(1f, 1f, 1f, 0.08f);
         private static readonly Color TextColor = new Color(1f, 0.97f, 0.9f, 1f);
         private static readonly Color HintColor = new Color(1f, 0.8f, 0.55f, 1f);
         private static readonly Color TrackColor = new Color(1f, 1f, 1f, 0.35f);
         private static readonly Color TickColor = new Color(1f, 1f, 1f, 0.6f);
         private static readonly Color HandleColor = new Color(1f, 0.62f, 0.2f, 1f);
         private static readonly Color ButtonColor = new Color(0.29f, 0.24f, 0.18f, 1f);
+        private const float DisabledButtonAlpha = 0.35f;
 
         private const float RowTextWidth = 760f;
         private const float SliderAreaWidth = 960f;
@@ -36,6 +40,7 @@ namespace Undercooked.Questionnaire
         private int _currentPage;
         private Action<RoundAnswers> _onFinished;
         private string _eapbOrder = "";
+        private Button _buttonModel;
 
         private class Page
         {
@@ -50,9 +55,11 @@ namespace Undercooked.Questionnaire
         /// <summary>
         /// Opens the questionnaire. onFinished receives the answers after the last page.
         /// includeRoundQuestions = false shows only the EAPB (used before the tutorial).
+        /// buttonModel is a button of the game whose look is copied; without it the button is plain.
         /// Does nothing if a questionnaire is already open.
         /// </summary>
-        public static void Open(bool includeRoundQuestions, Action<RoundAnswers> onFinished)
+        public static void Open(bool includeRoundQuestions, Action<RoundAnswers> onFinished,
+            Button buttonModel = null)
         {
             if (_open != null)
             {
@@ -61,6 +68,7 @@ namespace Undercooked.Questionnaire
 
             var go = new GameObject("RoundQuestionnaire");
             _open = go.AddComponent<RoundQuestionnaireUI>();
+            _open._buttonModel = buttonModel;
             _open.Build(includeRoundQuestions, onFinished);
         }
 
@@ -114,13 +122,18 @@ namespace Undercooked.Questionnaire
             RefreshButton();
         }
 
+        /// <summary>
+        /// EAPB page: the lead-in and the five anchors appear once, as the header of a table with
+        /// one item per row. Vertical guides take each anchor down to the last slider.
+        /// </summary>
         private Page BuildEapbPage(Transform parent)
         {
             var page = new Page { Root = CreateRect("EapbPage", parent).gameObject };
-            Stretch((RectTransform)page.Root.transform);
+            Transform root = page.Root.transform;
+            Stretch((RectTransform)root);
 
-            CreateText("Instruction", page.Root.transform, RoundQuestionsConfig.EapbInstruction, 40,
-                FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0f, 470f), new Vector2(1700f, 70f));
+            CreateText("Instruction", root, RoundQuestionsConfig.EapbInstruction, 38,
+                FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0f, 455f), new Vector2(1600f, 60f));
 
             var items = RoundQuestionsConfig.EapbItems.ToList();
             if (RoundQuestionsConfig.ShuffleEapbItems)
@@ -129,18 +142,59 @@ namespace Undercooked.Questionnaire
             }
             _eapbOrder = string.Join(",", items.Select(i => i.Column.Replace("EAPB_", "")));
 
-            var eapbLabels = RoundQuestionsConfig.EapbLabels();
-            const float rowHeight = 88f;
-            float top = 380f;
+            const float headerY = 360f;
+            const float firstRowY = 282f;
+            const float rowHeight = 74f;
+            const float textLeft = -780f;
+            const float textWidth = 580f;
+            const float trackLeft = -70f;
+            const float trackWidth = 760f;
+            const float trackCenterX = trackLeft + trackWidth / 2f;
+
+            // Bands and guides first, so everything else is drawn over them.
+            for (int i = 0; i < items.Count; i += 2)
+            {
+                var band = CreateImage("Band", root, BandColor);
+                band.raycastTarget = false;
+                Place(band.rectTransform, new Vector2(0f, firstRowY - i * rowHeight), new Vector2(1640f, rowHeight));
+            }
+
+            CreateText("LeadIn", root, RoundQuestionsConfig.EapbLeadIn, 34, FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft, new Vector2(textLeft + textWidth / 2f, headerY),
+                new Vector2(textWidth, 60f));
+
+            const int min = RoundQuestionsConfig.EapbMin;
+            const int max = RoundQuestionsConfig.EapbMax;
+            float guideTop = headerY - 26f;
+            float guideBottom = firstRowY - (items.Count - 0.5f) * rowHeight;
+            foreach (var anchor in RoundQuestionsConfig.EapbLabels())
+            {
+                float x = trackLeft + trackWidth * (anchor.Value - min) / (max - min);
+                CreateText("Anchor", root, anchor.Text, 24, FontStyles.Normal, TextAlignmentOptions.Center,
+                    new Vector2(x, headerY), new Vector2(240f, 40f));
+
+                var guide = CreateImage("Guide", root, GuideColor);
+                guide.raycastTarget = false;
+                Place(guide.rectTransform, new Vector2(x, (guideTop + guideBottom) / 2f),
+                    new Vector2(3f, guideTop - guideBottom));
+
+                for (int i = 0; i < items.Count; i++)
+                {
+                    CreateTick(root, new Vector2(x, firstRowY - i * rowHeight));
+                }
+            }
+
             for (int i = 0; i < items.Count; i++)
             {
-                float y = top - i * rowHeight;
-                var slider = CreateRow(page.Root.transform, items[i].Text, y, 28,
-                    RoundQuestionsConfig.EapbMin, RoundQuestionsConfig.EapbMax, eapbLabels);
+                float y = firstRowY - i * rowHeight;
+                CreateText("Question", root, items[i].Text, 30, FontStyles.Normal, TextAlignmentOptions.MidlineLeft,
+                    new Vector2(textLeft + textWidth / 2f, y), new Vector2(textWidth, rowHeight));
+                var slider = CreateSlider(root, new Vector2(trackCenterX, y), trackWidth, min, max);
+                slider.onAnswered = RefreshButton;
                 page.Sliders.Add((items[i].Column, slider));
             }
 
-            AddFooter(page, -455f);
+            AddFooter(page, -452f);
             return page;
         }
 
@@ -195,9 +249,7 @@ namespace Undercooked.Questionnaire
                 float t = max > min ? Mathf.Clamp01((labels[i].Value - min) / (float)(max - min)) : 0.5f;
                 float x = trackCenterX - trackWidth / 2f + t * trackWidth;
 
-                var tick = CreateImage("Tick", parent, TickColor);
-                tick.raycastTarget = false;
-                Place(tick.rectTransform, new Vector2(x, y + 12f), new Vector2(3f, 26f));
+                CreateTick(parent, new Vector2(x, y + 12f));
 
                 CreateText("Label", parent, labels[i].Text, 20, FontStyles.Normal, TextAlignmentOptions.Top,
                     new Vector2(x, y - 26f), new Vector2(labelWidth, 50f));
@@ -206,6 +258,13 @@ namespace Undercooked.Questionnaire
             var slider = CreateSlider(parent, new Vector2(trackCenterX, y + 12f), trackWidth, min, max);
             slider.onAnswered = RefreshButton;
             return slider;
+        }
+
+        private static void CreateTick(Transform parent, Vector2 position)
+        {
+            var tick = CreateImage("Tick", parent, TickColor);
+            tick.raycastTarget = false;
+            Place(tick.rectTransform, position, new Vector2(3f, 26f));
         }
 
         private AnswerSlider CreateSlider(Transform parent, Vector2 position, float width, int min, int max)
@@ -230,7 +289,8 @@ namespace Undercooked.Questionnaire
 
             var handle = CreateImage("Handle", handleArea, HandleColor);
             handle.raycastTarget = false;
-            handle.rectTransform.sizeDelta = new Vector2(26f, 0f);
+            // Shorter than the clickable area, so it does not cover the labels under the track.
+            handle.rectTransform.sizeDelta = new Vector2(24f, -16f);
 
             var slider = rootImage.gameObject.AddComponent<AnswerSlider>();
             slider.targetGraphic = handle;
@@ -242,13 +302,14 @@ namespace Undercooked.Questionnaire
             slider.navigation = new Navigation { mode = Navigation.Mode.None };
             slider.SetValueWithoutNotify((min + max) / 2f);
             slider.SetAnswered(false);
+            rootImage.gameObject.AddComponent<HandCursor>();
             return slider;
         }
 
         private void AddFooter(Page page, float y)
         {
             var buttonImage = CreateImage("Button", page.Root.transform, ButtonColor);
-            Place(buttonImage.rectTransform, new Vector2(0f, y), new Vector2(320f, 80f));
+            Place(buttonImage.rectTransform, new Vector2(0f, y), new Vector2(320f, 76f));
             var button = buttonImage.gameObject.AddComponent<Button>();
             button.targetGraphic = buttonImage;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -257,11 +318,58 @@ namespace Undercooked.Questionnaire
             var label = CreateText("Label", buttonImage.transform, "", 34, FontStyles.Bold,
                 TextAlignmentOptions.Center, Vector2.zero, new Vector2(320f, 80f));
             label.raycastTarget = false;
+            if (_buttonModel != null)
+            {
+                CopyButtonLook(_buttonModel, button, label);
+            }
+            buttonImage.gameObject.AddComponent<HandCursor>();
 
             page.Button = button;
             page.Hint = CreateText("Hint", page.Root.transform, RoundQuestionsConfig.MissingAnswersHint, 24,
-                FontStyles.Italic, TextAlignmentOptions.Center, new Vector2(0f, y + 62f), new Vector2(1200f, 40f));
+                FontStyles.Italic, TextAlignmentOptions.Center, new Vector2(0f, y + 74f), new Vector2(1200f, 40f));
             page.Hint.color = HintColor;
+        }
+
+        /// <summary>
+        /// Gives target the shape, colors and outline of one of the game's own buttons. The label
+        /// keeps the questionnaire's font, because the game's button font has no accents ("Próxima").
+        /// </summary>
+        private static void CopyButtonLook(Button model, Button target, TextMeshProUGUI label)
+        {
+            var image = target.GetComponent<Image>();
+            var modelImage = model.GetComponent<Image>();
+            if (modelImage != null)
+            {
+                image.sprite = modelImage.sprite;
+                image.type = modelImage.type;
+                image.pixelsPerUnitMultiplier = modelImage.pixelsPerUnitMultiplier;
+                image.color = modelImage.color;
+            }
+
+            // The game's disabled color looks like an enabled button; here the button starts
+            // disabled, so it is the normal color, faded.
+            var colors = model.colors;
+            var disabled = colors.normalColor;
+            disabled.a = DisabledButtonAlpha / colors.colorMultiplier;
+            colors.disabledColor = disabled;
+            target.colors = colors;
+
+            var modelOutline = model.GetComponent<Outline>();
+            if (modelOutline != null)
+            {
+                // The outline keeps its proportion to the button's height.
+                float scale = image.rectTransform.sizeDelta.y / ((RectTransform)model.transform).sizeDelta.y;
+                var outline = target.gameObject.AddComponent<Outline>();
+                outline.effectColor = modelOutline.effectColor;
+                outline.effectDistance = modelOutline.effectDistance * scale;
+                outline.useGraphicAlpha = modelOutline.useGraphicAlpha;
+            }
+
+            var modelLabel = model.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (modelLabel != null)
+            {
+                label.color = modelLabel.color;
+            }
         }
 
         // ------------------------------------------------------------------
