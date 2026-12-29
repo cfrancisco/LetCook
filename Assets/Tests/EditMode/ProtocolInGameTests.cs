@@ -333,18 +333,15 @@ namespace Undercooked.Tests
             _json["gamesPerAssistant"]["Ana"] = 4;
             _json["gamesPerAssistant"]["Danilo"] = 0;
             UseConfig();
-            var instance = typeof(MainDatabase.LifeManager).GetField("_instance", Private);
-            var previous = instance.GetValue(null);
-            instance.SetValue(null, null);
+            MainDatabase.LifeManager.EndSession(); // one left by another test would still be found
             try
             {
-                var games = MainDatabase.LifeManager.GetInstance();
-                _created.Add(games);
-                CollectionAssert.AreEqual(new[] { 4, 2, 2, 0, 2 }, games.dataFromAassistants);
+                CollectionAssert.AreEqual(new[] { 4, 2, 2, 0, 2 },
+                    MainDatabase.LifeManager.GetInstance().dataFromAassistants);
             }
             finally
             {
-                instance.SetValue(null, previous);
+                MainDatabase.LifeManager.EndSession();
             }
         }
 
