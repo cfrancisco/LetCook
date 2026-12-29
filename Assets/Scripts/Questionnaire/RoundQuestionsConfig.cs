@@ -15,8 +15,12 @@ namespace Undercooked.Questionnaire
         // EAPB (9 items)
         // ------------------------------------------------------------------
 
-        /// <summary>Instruction shown above the EAPB items (same text as the page).</summary>
-        public const string EapbInstruction = "Indique o quanto você sentiu de cada emoção listada abaixo";
+        /// <summary>
+        /// Instruction shown above the EAPB items. The page says "Indique o quanto você sentiu de
+        /// cada emoção listada abaixo"; here it is in the present tense, like the items (decided
+        /// Dec 29, 2026).
+        /// </summary>
+        public const string EapbInstruction = "Indique o quanto você sente cada emoção listada abaixo";
 
         /// <summary>
         /// Beginning of every EAPB item, shown once above the list; each item continues it.

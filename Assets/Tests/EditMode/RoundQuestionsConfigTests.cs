@@ -32,6 +32,13 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void EapbInstructionIsInThePresentTense()
+        {
+            Assert.AreEqual("Indique o quanto você sente cada emoção listada abaixo",
+                RoundQuestionsConfig.EapbInstruction);
+        }
+
+        [Test]
         public void EapbLeadInAppearsOnceAndEachItemContinuesIt()
         {
             Assert.AreEqual("Em relação a este momento...", RoundQuestionsConfig.EapbLeadIn);
