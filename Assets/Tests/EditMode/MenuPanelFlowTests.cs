@@ -169,9 +169,8 @@ namespace Undercooked.Tests
 
             Assert.IsTrue(DialogUI.IsOpen, "The person must be warned first");
             Assert.IsTrue(DatabaseToCsv.IsSessionOpen);
-            LogAssert.Expect(LogType.Log, "[DataExport] Download skipped outside WebGL: " + csv +
+            PressInDialogAndLoadScene("Confirm", "[DataExport] Download skipped outside WebGL: " + csv +
                 " as incompleta_" + System.IO.Path.GetFileName(csv));
-            PressInDialogAndLoadScene("Confirm");
 
             Assert.IsFalse(DatabaseToCsv.IsSessionOpen, "The next person would continue this session");
             Assert.AreEqual(0, LevelManager.currentLevelIndex);
@@ -248,9 +247,11 @@ namespace Undercooked.Tests
         }
 
         /// <summary>The button closes the message (Destroy) and opens another scene; outside Play Mode Unity refuses both.</summary>
-        private static void PressInDialogAndLoadScene(string name)
+        private static void PressInDialogAndLoadScene(string name, string expectedLog)
         {
+            // In the order they are written.
             LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+            LogAssert.Expect(LogType.Log, expectedLog);
             Assert.Throws<System.InvalidOperationException>(() => DialogButton(name).onClick.Invoke());
         }
 

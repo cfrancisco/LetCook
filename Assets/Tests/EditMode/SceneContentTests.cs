@@ -54,6 +54,7 @@ namespace Undercooked.Tests
 
         [TestCase("Assets/Art/Fonts/Boogaloo/Boogaloo-Regular SDF.asset")]
         [TestCase("Assets/Fonts/MontSerrat-Black SDF.asset")]
+        [TestCase("Assets/Fonts/Roboto/Roboto-Regular SDF.asset")]
         public void FontHasEveryPortugueseLetter(string path)
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
