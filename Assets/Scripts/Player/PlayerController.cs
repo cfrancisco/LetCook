@@ -4,6 +4,8 @@ using Undercooked.Appliances;
 using Undercooked.Model;
 using Undercooked.Requests;
 using Undercooked.Data;
+using Undercooked.Managers;
+using Undercooked.Protocol;
 using Undercooked.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -92,6 +94,7 @@ namespace Undercooked.Player
 
         private void Start()
         {
+            movementSpeed = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex).ChefSpeed;
             this.ActivatePlayer();
         }
 

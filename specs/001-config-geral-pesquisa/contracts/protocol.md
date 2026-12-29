@@ -6,8 +6,15 @@
   "studyCode": "padrao",
   "configVersion": 0,
   "gamesPerAssistant": { "Ana": 2, "Breno": 2, "Carlos": 2, "Danilo": 2, "Eva": 2 },
+  "assistants": {
+    "Ana": { "speed": 4, "sleepChance": 0.1, "chopSeconds": 3, "helpFace": "Happy" },
+    "Breno": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" },
+    "Carlos": { "speed": 2, "sleepChance": 0.2, "chopSeconds": 3, "helpFace": "Confused" },
+    "Danilo": { "speed": 3, "sleepChance": 0.3, "chopSeconds": 3, "helpFace": "Happy" },
+    "Eva": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" }
+  },
   "lastDeliveriesPanel": { "enabled": false, "size": 30 },
-  "training": { "...": "mesmos campos de uma fase; end.seconds = 120" },
+  "training": { "...": "mesmos campos de uma fase, sem index; end.seconds = 120" },
   "phases": [
     {
       "index": 1,
@@ -28,11 +35,52 @@
 ```
 
 - `end.type`: `time` (com `seconds`) ou `score` (com `targetScore`). Só um.
-- `assistantSpeed: null`: cada ajudante usa a própria velocidade. Com `perfectAssistant`, o
-  padrão é 4 e a chance de dormir é 0.
+- `assistants`: valores de cada ajudante, iguais na sessão toda (partes 3 e 4 da lista).
+  - `speed`: velocidade de caminhada.
+  - `sleepChance`: chance de dormir a cada pedido, de 0 a 1, com até duas casas.
+  - `chopSeconds`: duração da barra de corte. Depois dela o ajudante ainda espera 2 s fixos antes
+    de pegar o alimento, como hoje.
+  - `helpFace`: rosto quando atende (`Happy`, `Confused` ou `Angry`).
+- `assistantSpeed: null`: cada ajudante usa a própria velocidade (`assistants`). Um número vale
+  para qualquer ajudante naquela fase. Com `perfectAssistant`, o padrão é 4 e a chance de dormir
+  é 0.
+- `expiration.seconds`: tempo fixo, o mesmo para todo pedido e depois de cada expiração.
+- `expiration.penalty`: pontos perdidos a cada expiração (número positivo).
 - O padrão tem 10 fases como a do exemplo.
 - `schemaVersion` desconhecida: o jogo avisa e não começa.
 
+## Onde fica e quando é lido
+O arquivo embutido é `Assets/Resources/protocol-default.json`. O jogo lê uma vez, ao abrir, e usa
+até o fim da sessão. Mudou o arquivo, precisa gerar um build novo (até a entrega 3, servidor).
+
+## Validação
+O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e não começa:
+- campo faltando, desconhecido ou repetido;
+- tempo, velocidades, `chopSeconds`, intervalo ou pontos que não sejam maiores que zero;
+- `sleepChance` fora de 0 a 1; `maxConcurrent` fora de 1 a 5;
+- soma de `gamesPerAssistant` diferente do número de fases;
+- `index` fora de ordem (1, 2, 3...);
+- `speedBonus` ligado com `expiration` desligada;
+- `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`.
+
+Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados; expiração que
+não cabe no tempo da fase.
+
+### Ainda não implementado
+Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é recusado com aviso:
+
+| Campo | Único valor aceito | Entrega |
+|---|---|---|
+| `hasAssistant` | `true` | 5 |
+| `perfectAssistant` | `false` | 5 |
+| `openPassage` | `false` | 5 |
+| `lastDeliveriesPanel.enabled` | `false` | 6 |
+| `lettuce` | `false` | 7 |
+
 ## Registro da sessão (config.json)
-A configuração acima, mais `sessionId`, `gameVersion` e, em `played[]`, uma entrada por fase
-jogada: fase, ajudante, valores efetivos (velocidade e chance de dormir usadas).
+Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
+configuração acima, mais `sessionId`, `gameVersion` e, em `played[]`, uma entrada por fase jogada:
+- `level`: o mesmo número do CSV (0 é o treino);
+- os campos da fase, como na configuração;
+- `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
+  `sleepChance`, `chopSeconds`, `helpFace`).

@@ -1,3 +1,4 @@
+using Undercooked.Protocol;
 using UnityEngine;
 
 // NB: the asset is created only once because it contains a singleton,
@@ -28,11 +29,11 @@ namespace Undercooked
                 {
                     // NB: create the Singleton, and initialise its values
                     _instance = CreateInstance<LifeManager>();
-                    _instance.dataFromAassistants[0] = 2;
-                    _instance.dataFromAassistants[1] = 2;
-                    _instance.dataFromAassistants[2] = 2;
-                    _instance.dataFromAassistants[3] = 2;
-                    _instance.dataFromAassistants[4] = 2;
+                    for (int i = 0; i < ProtocolConfig.AssistantNames.Length; i++)
+                    {
+                        _instance.dataFromAassistants[i] =
+                            ProtocolSession.Config.AssistantAt(ProtocolConfig.AssistantNames[i], 0).Games;
+                    }
                 }
                 return _instance;
             }

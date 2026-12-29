@@ -32,7 +32,7 @@ namespace Undercooked
         void ShowLastScores()
         {
             Debug.Log("[LastScoreController] ShowLastScores.");
-            if (LevelManager.currentLevelIndex > 10)
+            if (LevelManager.currentLevelIndex > LevelManager.LastLevelIndex)
             {
                 this.GetTop10Scores();
             }
@@ -64,20 +64,15 @@ namespace Undercooked
             allScore1Text.text = "Fase       Score<br>";
             allScore2Text.text = "Fase       Score<br>";
             this.endingPanel.SetActive(true);
-            for (var i = 1; i < 6; i++)
+            int last = LevelManager.LastLevelIndex;
+            int firstColumn = (last + 1) / 2;
+            this.scores = new string[last + 1];
+            for (var i = 1; i <= last; i++)
             {
                 this.scores[i] = LevelManager.GetInstance().getLevelN(i).lastScore.ToString();
-                allScore1Text.text = allScore1Text.text + " 0" + i + "         " + this.scores[i] + "<br>";
+                var column = i <= firstColumn ? allScore1Text : allScore2Text;
+                column.text += " " + i.ToString("00") + "         " + this.scores[i] + "<br>";
             }
-            for (var i = 6; i < 10; i++)
-            {
-                this.scores[i] = LevelManager.GetInstance().getLevelN(i).lastScore.ToString();
-                allScore2Text.text = allScore2Text.text + " 0" + i + "         " + this.scores[i] + "<br>";
-            }
-            // 10 is a particular case 
-            this.scores[10] = LevelManager.GetInstance().getLevelN(10).lastScore.ToString();
-            allScore2Text.text = allScore2Text.text + " " + 10 + "         " + this.scores[10] + "<br>";
-
         }
     }
 }
