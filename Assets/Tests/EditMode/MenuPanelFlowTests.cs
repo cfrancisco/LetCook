@@ -6,6 +6,7 @@ using Undercooked.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using static Undercooked.Tests.QuestionnaireScreen;
 
 namespace Undercooked.Tests
@@ -96,6 +97,29 @@ namespace Undercooked.Tests
             Assert.AreEqual("40", cells[System.Array.IndexOf(columns, "EmojiGrid After Round(Y)")]);
             Assert.AreEqual("64", cells[System.Array.IndexOf(columns, "Vontade_TrocarAjudante")]);
             Assert.IsTrue(CreditsUI.IsOpen, "The session did not end after level 10");
+        }
+
+        [Test]
+        public void QuestionnaireButtonLooksLikeTheEmojiGridSendButton()
+        {
+            var model = _panel.GetComponentsInChildren<Button>(true).Single(b =>
+                b.name == "SendEmojiGridButton" && b.transform.parent.name == "EmojiGridLayer");
+            LevelManager.currentLevelIndex = 3;
+            MenuPanelUI.HandleGoToFeedbackMenu();
+
+            MenuPanelUI.HandleGoToRoundQuestions();
+
+            foreach (var button in new[] { ButtonOf(EapbPage), ButtonOf(RoundPage) })
+            {
+                Assert.IsNotNull(button.image.sprite);
+                Assert.AreSame(model.image.sprite, button.image.sprite);
+                Assert.AreEqual(model.image.color, button.image.color);
+                Assert.AreEqual(model.colors.normalColor, button.colors.normalColor);
+                Assert.AreEqual(model.colors.highlightedColor, button.colors.highlightedColor);
+                Assert.AreEqual(model.GetComponent<Outline>().effectColor, button.GetComponent<Outline>().effectColor);
+                Assert.Less(button.colors.disabledColor.a * button.colors.colorMultiplier, 0.5f,
+                    "The disabled button must look disabled");
+            }
         }
 
         /// <summary>UpToNextLevel writes the score in the level assets; this puts them back.</summary>

@@ -74,6 +74,11 @@ namespace Undercooked
             writer.Close();
         }
 
+        public void replaceContent(string text)
+        {
+            File.WriteAllText(this.filename, text);
+        }
+
         [System.Obsolete]
         public void SyncFS()
         {

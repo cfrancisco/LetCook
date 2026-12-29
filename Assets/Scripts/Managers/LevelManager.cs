@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using DaltonLima.Core;
 using Undercooked.Data;
+using Undercooked.Protocol;
 using UnityEditor;
 
 namespace Undercooked.Managers
@@ -12,7 +13,7 @@ namespace Undercooked.Managers
     public class LevelManager : ScriptableObject
     {
 
-        [SerializeField] public LevelData[] levels = new LevelData[12];
+        [SerializeField] public LevelData[] levels;
 
         public static string AssistantSceneName = "SelectAssistant";
         public static string TutorialSceneName = "TutorialPhase";
@@ -20,6 +21,9 @@ namespace Undercooked.Managers
         public static string TrainingSceneName = "LevelTraining";
         public static string GameSceneName = "LevelTraining";
 
+
+        /// <summary>Index of the last phase of the session, set by the configuration.</summary>
+        public static int LastLevelIndex => ProtocolSession.Config.Phases.Count;
 
         public static int currentLevelIndex = 0;
         public static LevelData currentLevel;
@@ -29,32 +33,31 @@ namespace Undercooked.Managers
         {
             LevelManager.currentLevelIndex = 0;
 
-            // Loading Levels
-            LevelData lvTreino = Resources.Load<LevelData>("Levels/LevelTreino");
-            DebugUndercooked.DumpToConsole("lvtreino: ", lvTreino);
-            LevelData lv1 = Resources.Load<LevelData>("Levels/Level1");
-            LevelData lv2 = Resources.Load<LevelData>("Levels/Level2");
-            LevelData lv3 = Resources.Load<LevelData>("Levels/Level3");
-            LevelData lv4 = Resources.Load<LevelData>("Levels/Level4");
-            LevelData lv5 = Resources.Load<LevelData>("Levels/Level5");
-            LevelData lv6 = Resources.Load<LevelData>("Levels/Level6");
-            LevelData lv7 = Resources.Load<LevelData>("Levels/Level7");
-            LevelData lv8 = Resources.Load<LevelData>("Levels/Level8");
-            LevelData lv9 = Resources.Load<LevelData>("Levels/Level9");
-            LevelData lv10 = Resources.Load<LevelData>("Levels/Level10");
-            this.levels[0] = lvTreino;
-            this.levels[1] = lv1;
-            this.levels[2] = lv2;
-            this.levels[3] = lv3;
-            this.levels[4] = lv4;
-            this.levels[5] = lv5;
-            this.levels[6] = lv6;
-            this.levels[7] = lv7;
-            this.levels[8] = lv8;
-            this.levels[9] = lv9;
-            this.levels[10] = lv10;
-            this.levels[11] = lvTreino;
+            // Copies, so that a session never changes the assets.
+            var phases = ProtocolSession.Config.Phases;
+            this.levels = new LevelData[phases.Count + 2];
+            this.levels[0] = LoadLevel("Levels/LevelTreino", 0, "Treino", ProtocolSession.Config.Training);
+            for (int i = 1; i <= phases.Count; i++)
+            {
+                this.levels[i] = LoadLevel("Levels/Level" + i, i, "Fase " + i, phases[i - 1]);
+            }
+            // After the last phase the index is one past it.
+            this.levels[phases.Count + 1] = this.levels[0];
         }
+
+        // The project has Level1 to Level10; a longer protocol repeats Level1.
+        private static LevelData LoadLevel(string path, int index, string name, PhaseConfig phase)
+        {
+            var asset = Resources.Load<LevelData>(path);
+            if (asset == null) asset = Resources.Load<LevelData>("Levels/Level1");
+            var level = Instantiate(asset);
+            level.levelIndex = index;
+            level.levelName = name;
+            level.durationTime = phase.End.Seconds ?? 0;
+            level.lastScore = 0;
+            return level;
+        }
+
         public static LevelManager GetInstance()
         {
             if (!_instance)
@@ -163,7 +166,7 @@ namespace Undercooked.Managers
 
         public void goToNextLevel()
         {
-            if (currentLevelIndex == 10)
+            if (currentLevelIndex == LastLevelIndex)
             {
                 this.goToEndGame();
             }
@@ -171,12 +174,10 @@ namespace Undercooked.Managers
             LevelManager.currentLevelIndex++;
             LevelManager.currentLevel = this.levels[LevelManager.currentLevelIndex];
         }
-        /// <summary>Index of the last level of the session (Level10).</summary>
-        public const int LastLevelIndex = 10;
 
         /// <summary>
         /// True once the last level is over. UpToNextLevel runs when a level's time ends, so
-        /// after Level10 the index is already past LastLevelIndex.
+        /// after the last phase the index is already past LastLevelIndex.
         /// </summary>
         public static bool IsSessionOver(int levelIndex)
         {
@@ -194,9 +195,22 @@ namespace Undercooked.Managers
             Credits.CreditsUI.Open(() =>
             {
                 Time.timeScale = 1f;
-                LevelManager.currentLevelIndex = 0;
+                LevelManager.PrepareNextSession();
                 this.LoadMenuScene();
             });
+        }
+
+        /// <summary>
+        /// Clears what the game keeps between scenes, so the next participant can play in the
+        /// same browser tab without reloading the page.
+        /// </summary>
+        private static void PrepareNextSession()
+        {
+            LevelManager.currentLevelIndex = 0;
+            DatabaseToCsv.EndSession();
+            MainDatabase.LifeManager.EndSession();
+            GameManager.ResetScore();
+            TutorialManager.isOrderShown = false;
         }
     }
 }

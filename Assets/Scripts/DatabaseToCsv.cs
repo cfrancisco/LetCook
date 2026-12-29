@@ -6,6 +6,7 @@ using Undercooked.Requests;
 using Undercooked;
 using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Protocol;
 using Undercooked.Questionnaire;
 
 public class DatabaseToCsv : ScriptableObject
@@ -38,6 +39,10 @@ public class DatabaseToCsv : ScriptableObject
 
     [SerializeField] public FileManager fileRecord;
 
+    // The configuration used in the session (*_config.json).
+    private FileManager _fileConfig;
+    private ProtocolRecord _protocolRecord;
+
     public static DatabaseToCsv _instance;
 
     private void Awake()
@@ -45,6 +50,9 @@ public class DatabaseToCsv : ScriptableObject
         this._timestamp = this.GetTimestamp(DateTime.Now);
         this._basepath = DataExport.ResultsFolder() + this._timestamp;
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
+
+        this._fileConfig = new FileManager(this._basepath + "_config.json");
+        this._protocolRecord = new ProtocolRecord(ProtocolSession.Config);
 
         this._assistant = CreateInstance<AssistentModel>();
     }
@@ -65,6 +73,21 @@ public class DatabaseToCsv : ScriptableObject
             _instance.Start();
         }
         return _instance;
+    }
+
+    /// <summary>
+    /// Forgets this session. The next participant gets a new instance, with a new file, the next
+    /// time GetInstance is called. The files already written stay where they are.
+    /// </summary>
+    public static void EndSession()
+    {
+        if (_instance)
+        {
+            OrderManager.OnOrderDelivered -= _instance.HandleOrderDelivered;
+            // Immediate, because GetInstance would still find an instance waiting to be destroyed.
+            DestroyImmediate(_instance);
+        }
+        _instance = null;
     }
 
 
@@ -150,9 +173,12 @@ public class DatabaseToCsv : ScriptableObject
         {
 
             Debug.Log("[getAssistantModel] @getAssistantModel " + this._assistant.getMyData());
+            // _level and not the current level: the game has already moved on when this is written.
+            var effective = this._assistant.EffectiveIn(this._level);
             return this._assistant.Nickname + ";" +
-             this._assistant.movementSpeed + ";" +
-             (this._assistant.probalityToSleep * 100).ToString() + ";" +
+             // Always with a point: a phase can use 2.5, and a computer in Portuguese would write 2,5.
+             effective.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";" +
+             effective.SleepPercent + ";" +
              this._assistant.getGameAvailable() + ";" +
              this._assistant.personality.ToString() + ";";
         }
@@ -163,12 +189,14 @@ public class DatabaseToCsv : ScriptableObject
     private void Persist()
     {
         this.fileRecord.FlushToStorage();
+        this._fileConfig.FlushToStorage();
     }
 
-    // Offers this session's CSVs for download. Called at the end of the session.
+    // Offers this session's files for download. Called at the end of the session.
     public void DownloadResults()
     {
         DataExport.DownloadFile(this.fileRecord.FilePath);
+        DataExport.DownloadFile(this._fileConfig.FilePath);
     }
 
     // Writers
@@ -223,11 +251,19 @@ public class DatabaseToCsv : ScriptableObject
     {
         this.writeHeader();
         this.writeLines();
+        this.writeConfig();
         // Each round is kept in browser storage (WebGL) right away.
         this.Persist();
         // The next round starts without answers, so a round without the questionnaire is
         // recorded as NA instead of repeating the previous round's answers.
         this._roundAnswers = null;
+    }
+
+    // Rewritten after each phase, so an interrupted session keeps the phases already played.
+    private void writeConfig()
+    {
+        this._protocolRecord.AddPlayed(ProtocolSession.Config, this._level, this._assistant?.Nickname);
+        this._fileConfig.replaceContent(this._protocolRecord.ToJson());
     }
 
     // Handlers
@@ -237,13 +273,7 @@ public class DatabaseToCsv : ScriptableObject
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > Current Score: " + GameManager.Score);
         this.numberOfDelivery += 1;
 
-        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.Nickname + ";" +
-            this._assistant.movementSpeed + ";" +
-            (this._assistant.probalityToSleep * 100).ToString() + ";" +
-            this._assistant.getGameAvailable() + ";" +
-            this._assistant.personality.ToString() + ";");
-
-
+        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.getMyData());
     }
 
     // Setters

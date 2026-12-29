@@ -116,8 +116,8 @@ namespace Undercooked.Tests
 
             foreach (var row in Rows(EapbPage))
             {
-                Assert.AreEqual(1f, row.Slider.minValue, row.Question);
-                Assert.AreEqual(5f, row.Slider.maxValue, row.Question);
+                Assert.AreEqual(0f, row.Slider.minValue, row.Question);
+                Assert.AreEqual(100f, row.Slider.maxValue, row.Question);
                 Assert.IsTrue(row.Slider.wholeNumbers, row.Question);
             }
             foreach (var row in Rows(RoundPage))
@@ -126,6 +126,91 @@ namespace Undercooked.Tests
                 Assert.AreEqual(100f, row.Slider.maxValue, row.Question);
                 Assert.IsTrue(row.Slider.wholeNumbers, row.Question);
             }
+        }
+
+        /// <summary>
+        /// A hidden handle with its normal width would catch a first click near the middle and
+        /// record 50 instead of the point that was clicked.
+        /// </summary>
+        [Test]
+        public void HandleHasNoWidthUntilTheFirstClick()
+        {
+            RoundQuestionnaireUI.Open(true, _received.Add);
+
+            foreach (var row in Rows(EapbPage).Concat(Rows(RoundPage)))
+            {
+                Assert.AreEqual(0f, row.Slider.handleRect.rect.width, row.Question);
+                Answer(row.Slider, 47);
+                Assert.Greater(row.Slider.handleRect.rect.width, 10f, row.Question);
+                Assert.IsTrue(row.Slider.handleRect.GetComponent<Image>().enabled, row.Question);
+            }
+        }
+
+        [Test]
+        public void EapbLeadInAndAnchorsAppearOnce()
+        {
+            RoundQuestionnaireUI.Open(true, _received.Add);
+
+            var texts = Page(EapbPage).GetComponentsInChildren<TextMeshProUGUI>(true).Select(t => t.text).ToList();
+
+            Assert.AreEqual(1, texts.Count(t => t.Contains("Em relação a este momento")));
+            foreach (string anchor in RoundQuestionsConfig.EapbAnchors)
+            {
+                Assert.AreEqual(1, texts.Count(t => t == anchor), anchor);
+            }
+        }
+
+        [Test]
+        public void EapbTextsFitInOneLine()
+        {
+            RoundQuestionnaireUI.Open(true, _received.Add);
+
+            foreach (var text in Page(EapbPage).GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                float needed = text.GetPreferredValues(text.text, float.PositiveInfinity, float.PositiveInfinity).x;
+                Assert.LessOrEqual(needed, text.rectTransform.sizeDelta.x, text.text);
+            }
+        }
+
+        [Test]
+        public void NothingBehindTheQuestionnaireShowsThrough()
+        {
+            RoundQuestionnaireUI.Open(true, _received.Add);
+
+            var background = Screen().transform.Find("Background");
+            Assert.AreEqual(1f, background.GetComponent<Image>().color.a);
+            Assert.AreEqual(Vector2.zero, ((RectTransform)background).anchorMin);
+            Assert.AreEqual(Vector2.one, ((RectTransform)background).anchorMax);
+        }
+
+        [Test]
+        public void HandCursorShowsOverSlidersAndOnlyOverAnEnabledButton()
+        {
+            RoundQuestionnaireUI.Open(true, _received.Add);
+            var pointer = new PointerEventData(EventSystem.current);
+
+            foreach (var row in Rows(EapbPage))
+            {
+                var slider = row.Slider.GetComponent<HandCursor>();
+                slider.OnPointerEnter(pointer);
+                Assert.IsTrue(PointerCursor.IsPointerShown, row.Question);
+                slider.OnPointerDown(pointer);
+                slider.OnPointerExit(pointer);
+                Assert.IsTrue(PointerCursor.IsPointerShown, "Lost while dragging: " + row.Question);
+                slider.OnPointerUp(pointer);
+                Assert.IsFalse(PointerCursor.IsPointerShown, row.Question);
+            }
+
+            var button = ButtonOf(EapbPage).GetComponent<HandCursor>();
+            button.OnPointerEnter(pointer);
+            Assert.IsFalse(PointerCursor.IsPointerShown, "Hand over a disabled button");
+            button.OnPointerExit(pointer);
+
+            AnswerAll(EapbPage);
+            button.OnPointerEnter(pointer);
+            Assert.IsTrue(PointerCursor.IsPointerShown, "No hand over the enabled button");
+            button.OnPointerExit(pointer);
+            Assert.IsFalse(PointerCursor.IsPointerShown);
         }
 
         [Test]
@@ -241,10 +326,10 @@ namespace Undercooked.Tests
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// Nine items share five values, so two of them always answer the same. The two ways of
-        /// giving the values never repeat the same pair, so any swap shows in one of them.
+        /// A different value for each item, so any swap shows. Almost all fall between two
+        /// reference marks (0, 25, 50, 75, 100), so rounding to a mark would show too.
         /// </summary>
-        private static int EapbValue(int item, int seed) => 1 + (seed % 2 == 0 ? item % 5 : item / 2);
+        private static int EapbValue(int item, int seed) => 3 + item * 11 + seed;
 
         private static int RoundValue(int question) => 7 + question * 19;
 

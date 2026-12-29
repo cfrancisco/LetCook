@@ -36,15 +36,19 @@ namespace Undercooked.Appliances
 
         public override void Interact()
         {
-          //  LastPlayerControllerInteracting = playerController; 
-           // base.Interact(playerController);
+            if (_ingredient != null) Interact(_ingredient.ProcessTime);
+        }
+
+        /// <summary>The assistant chops at its own pace.</summary>
+        public void Interact(float chopSeconds)
+        {
             if (CurrentPickable == null ||
                 _ingredient == null ||
                 _ingredient.Status != IngredientStatus.Raw) return;
             
             if (_chopCoroutine == null)
             {
-                _finalProcessTime = _ingredient.ProcessTime;
+                _finalProcessTime = chopSeconds;
                 _currentProcessTime = 0f;
                 slider.value = 0f;
                 slider.gameObject.SetActive(true);

@@ -2,6 +2,7 @@ using Undercooked.Model;
 using UnityEngine;
 using Undercooked.Player;
 using Undercooked.Appliances;
+using Undercooked.Managers;
 using System.Collections;
 
 namespace Undercooked.Requests
@@ -43,6 +44,10 @@ namespace Undercooked.Requests
 
         [Header("Moviment")]
         [SerializeField] private float movementSpeed = 1.1f;
+        private float chopSeconds;
+
+        // Pause between the end of the chopping and picking the food up.
+        private const float PauseAfterChopping = 2f;
 
         private float rotateStrength = 100.0f;
         private bool _shouldWalk = false;
@@ -82,7 +87,10 @@ namespace Undercooked.Requests
             this.animator = _currentAssistant.GetComponentInChildren<Animator>();
             this._slot = _currentAssistant.GetComponent<AssistantController>().slot;
             this._interactableController = _currentAssistant.GetComponentInChildren<InteractableController>();
-            this.movementSpeed = _currentAssistant.GetComponent<AssistantController>().model.movementSpeed;
+            var assistant = _currentAssistant.GetComponent<AssistantController>().model
+                .EffectiveIn(LevelManager.currentLevelIndex);
+            this.movementSpeed = assistant.Speed;
+            this.chopSeconds = assistant.ChopSeconds;
         }
 
         public bool isFinished()
@@ -335,8 +343,8 @@ namespace Undercooked.Requests
             _shouldWalk = false;
             var choppingBoard = _currentTarget.gameObject;
             this.HandlePickUp(choppingBoard);
-            choppingBoard.GetComponent<Interactable>().Interact();
-            this.WaitingFor(5, GoToNextStep);
+            choppingBoard.GetComponent<ChoppingBoard>().Interact(this.chopSeconds);
+            this.WaitingFor(this.chopSeconds + PauseAfterChopping, GoToNextStep);
         }
 
         private void GoToNextStep()
@@ -499,7 +507,7 @@ namespace Undercooked.Requests
         Just to avoid using coroutine.
 
         **/
-        public void WaitingFor(int seconds, WhateverType cb)
+        public void WaitingFor(float seconds, WhateverType cb)
         {
             timerStart = true;
             startTime = Time.time;
