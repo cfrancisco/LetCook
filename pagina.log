@@ -1,0 +1,11 @@
+problemas [] avisos []
+baixou configuracao-adriana-1.json
+link https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1
+base configuracao-exemplo-2.json
+aberto configuracao-adriana-1.json 6 5,5
+vírgula 4,5 []
+letra 4x ["Fase 1, velocidade do chef: precisa ser um número maior que zero"]
+ponto 4.5 true
+largura [1440,1440]
+largura 1100 [1100,1100]
+largura 390 [390,390]

@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "studyCode": "adriana",
+  "configVersion": 1,
+  "gamesPerAssistant": {
+    "Ana": 2,
+    "Breno": 2,
+    "Carlos": 2,
+    "Danilo": 0,
+    "Eva": 0
+  },
+  "assistants": {
+    "Ana": {
+      "speed": 4,
+      "sleepChance": 0.25,
+      "chopSeconds": 3,
+      "helpFace": "Happy"
+    },
+    "Breno": {
+      "speed": 1,
+      "sleepChance": 0.6,
+      "chopSeconds": 3,
+      "helpFace": "Angry"
+    },
+    "Carlos": {
+      "speed": 2,
+      "sleepChance": 0.2,
+      "chopSeconds": 3,
+      "helpFace": "Confused"
+    },
+    "Danilo": {
+      "speed": 3,
+      "sleepChance": 0.3,
+      "chopSeconds": 3,
+      "helpFace": "Happy"
+    },
+    "Eva": {
+      "speed": 1,
+      "sleepChance": 0.6,
+      "chopSeconds": 3,
+      "helpFace": "Angry"
+    }
+  },
+  "lastDeliveriesPanel": {
+    "enabled": false,
+    "size": 30
+  },
+  "training": {
+    "hasAssistant": true,
+    "end": {
+      "type": "time",
+      "seconds": 120
+    },
+    "chefSpeed": 4,
+    "assistantSpeed": null,
+    "perfectAssistant": false,
+    "openPassage": false,
+    "orders": {
+      "intervalSeconds": 10,
+      "maxConcurrent": 3
+    },
+    "expiration": {
+      "enabled": false,
+      "seconds": 120,
+      "penalty": 10
+    },
+    "pointsPerPlate": 20,
+    "speedBonus": false,
+    "lettuce": false
+  },
+  "phases": [
+    {
+      "index": 1,
+      "hasAssistant": true,
+      "end": {
+        "type": "time",
+        "seconds": 60
+      },
+      "chefSpeed": 4,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    },
+    {
+      "index": 2,
+      "hasAssistant": true,
+      "end": {
+        "type": "time",
+        "seconds": 60
+      },
+      "chefSpeed": 4,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    },
+    {
+      "index": 3,
+      "hasAssistant": true,
+      "end": {
+        "type": "score",
+        "targetScore": 100
+      },
+      "chefSpeed": 4,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    },
+    {
+      "index": 4,
+      "hasAssistant": true,
+      "end": {
+        "type": "time",
+        "seconds": 60
+      },
+      "chefSpeed": 4,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    },
+    {
+      "index": 5,
+      "hasAssistant": true,
+      "end": {
+        "type": "time",
+        "seconds": 60
+      },
+      "chefSpeed": 5.5,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    },
+    {
+      "index": 6,
+      "hasAssistant": true,
+      "end": {
+        "type": "time",
+        "seconds": 60
+      },
+      "chefSpeed": 4,
+      "assistantSpeed": null,
+      "perfectAssistant": false,
+      "openPassage": false,
+      "orders": {
+        "intervalSeconds": 10,
+        "maxConcurrent": 3
+      },
+      "expiration": {
+        "enabled": false,
+        "seconds": 120,
+        "penalty": 10
+      },
+      "pointsPerPlate": 20,
+      "speedBonus": false,
+      "lettuce": false
+    }
+  ]
+}
