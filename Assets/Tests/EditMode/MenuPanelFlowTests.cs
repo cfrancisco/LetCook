@@ -104,6 +104,7 @@ namespace Undercooked.Tests
         {
             var model = _panel.GetComponentsInChildren<Button>(true).Single(b =>
                 b.name == "SendEmojiGridButton" && b.transform.parent.name == "EmojiGridLayer");
+            LevelManager.currentLevelIndex = 3;
             MenuPanelUI.HandleGoToFeedbackMenu();
 
             MenuPanelUI.HandleGoToRoundQuestions();
