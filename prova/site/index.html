@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configurações do Let's Cook</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Let's Cook</h1>
+    <p>Configurações do jogo</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <noscript><p class="notice">Esta página precisa de JavaScript para funcionar.</p></noscript>
+
+      <section class="published" aria-labelledby="published-title">
+        <h2 id="published-title">Usar uma configuração pronta</h2>
+        <div class="row">
+          <label class="field grow">Configuração
+            <select id="published"></select>
+          </label>
+          <a class="button strong" id="play" target="_blank" rel="noopener">Abrir o jogo</a>
+          <button class="button" type="button" id="copy-link">Copiar link</button>
+          <button class="button" type="button" id="use-as-base">Usar como base</button>
+        </div>
+        <p class="hint" id="published-hint"></p>
+      </section>
+
+      <section aria-labelledby="name-title">
+        <h2 id="name-title">Nome</h2>
+        <div class="row">
+          <label class="field grow">Seu nome ou o do estudo
+            <input id="author" type="text" autocomplete="off" maxlength="60" placeholder="Adriana">
+          </label>
+          <label class="field small">Número
+            <input data-path="configVersion" type="number" min="1" step="1">
+          </label>
+          <span class="or">ou</span>
+          <label class="button file">Abrir um arquivo
+            <input id="open-file" type="file" accept=".json,application/json">
+          </label>
+        </div>
+        <p class="hint">O participante vê este nome no endereço do jogo, então evite palavras que revelem a condição do
+          experimento. Para mudar uma configuração que já foi usada, crie outra com um número novo.</p>
+        <div id="file-problems" class="notice" role="alert" hidden></div>
+      </section>
+
+      <section aria-labelledby="assistants-title">
+        <h2 id="assistants-title">Ajudantes</h2>
+        <p class="hint">Valem para a sessão toda. A soma dos jogos precisa ser igual ao número de fases.</p>
+        <div class="scroll"><table id="assistants"></table></div>
+      </section>
+
+      <section aria-labelledby="phases-title">
+        <div class="heading">
+          <h2 id="phases-title">Fases</h2>
+          <label class="field inline">Quantas, sem contar o treino
+            <input id="phase-count" type="number" min="1" max="50" step="1">
+          </label>
+        </div>
+        <p class="hint">O que você digitar em “Todas” vale para todas as fases, menos o treino. As células
+          <span class="swatch">amarelas</span> estão diferentes do padrão do jogo.</p>
+        <div class="scroll"><table id="phases"></table></div>
+        <details>
+          <summary>O que cada coluna faz</summary>
+          <dl>
+            <dt>Termina por</dt><dd>Por tempo, a fase dura o que você definir. Por pontos, ela só acaba quando o participante chega à meta, sem limite de tempo.</dd>
+            <dt>Duração ou meta</dt><dd>Segundos, ou pontos. A meta precisa ser múltipla dos pontos por prato.</dd>
+            <dt>Chef</dt><dd>Velocidade de caminhada do participante.</dd>
+            <dt>Ajudante</dt><dd>Velocidade do ajudante naquela fase, seja quem for. Vazio, cada um usa a própria.</dd>
+            <dt>Novo pedido a cada</dt><dd>Segundos entre um pedido e o seguinte.</dd>
+            <dt>Pedidos ao mesmo tempo</dt><dd>Quantos cabem na tela de uma vez, de 1 a 5.</dd>
+            <dt>Expira, prazo e perde</dt><dd>Ligado, cada pedido tem um prazo em segundos. Quando ele vence, o participante perde os pontos indicados e o prazo recomeça.</dd>
+            <dt>Pontos por prato</dt><dd>Pontos de cada entrega.</dd>
+            <dt>Bônus de rapidez</dt><dd>Até 6 pontos a mais por entrega rápida. Só funciona com a expiração ligada.</dd>
+          </dl>
+        </details>
+        <p class="hint">Fase sem ajudante, ajudante perfeito, passagem aberta, painel de entregas e alface ainda não
+          existem no jogo, por isso não aparecem aqui.</p>
+      </section>
+    </main>
+
+    <aside aria-label="Resumo da configuração">
+      <div class="ticket">
+        <p class="ticket-label">Arquivo</p>
+        <p class="ticket-name" id="file-name"></p>
+        <dl class="summary" id="summary"></dl>
+        <div id="checks" aria-live="polite"></div>
+        <button class="button strong wide" type="button" id="download">Baixar o arquivo</button>
+        <div id="next-steps" hidden>
+          <ol>
+            <li>Envie o arquivo a quem cuida do repositório, ou <a id="upload" target="_blank" rel="noopener">coloque na pasta configuracoes</a>.</li>
+            <li>Espere ele aparecer na lista desta página.</li>
+            <li>Copie o link do jogo e mande ao participante.</li>
+          </ol>
+        </div>
+        <p class="ticket-foot">O arquivo fica público. Não escreva nada sobre participantes.</p>
+      </div>
+      <button class="button quiet" type="button" id="restart">Recomeçar do padrão do jogo</button>
+    </aside>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

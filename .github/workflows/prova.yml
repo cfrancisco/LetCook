@@ -1,0 +1,135 @@
+name: Prova da configuração pelo link
+on:
+  push:
+    branches: [prova/config-pelo-link]
+permissions:
+  contents: write
+concurrency:
+  group: prova-config
+  cancel-in-progress: true
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    env: { PARTE: pagina }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright-core@1.63.0 && node prova/pagina.mjs
+
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          rm -rf /tmp/r && mkdir /tmp/r && cp -R resultado/. /tmp/r/ && cd /tmp/r && git init -q -b r
+          git config user.name prova && git config user.email noreply@anthropic.com
+          git add -A && git commit -q -m "Resultado da prova"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/prova/config-pelo-link-pagina
+  build:
+    name: Build WebGL
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Liberar espaço em disco
+        # A imagem do Unity com suporte a WebGL é grande; o runner padrão fica apertado.
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache da pasta Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-webgl-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-webgl-
+
+      - name: Numerar a versão
+        # Troca o "-dev" da versão do projeto pelo número desta execução do CD, que só cresce:
+        # 0.4.1-dev vira 0.4.1.18. Builds de outra branch ganham "-teste" no fim.
+        # Fica depois do cache porque a chave dele inclui ProjectSettings.
+        id: versao
+        run: |
+          set -euo pipefail
+          arquivo="ProjectSettings/ProjectSettings.asset"
+          base="$(sed -n 's/^  bundleVersion: //p' "$arquivo" | tr -d '\r')"
+          base="${base%-dev}"
+          if ! [[ "$base" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::Versão inesperada em $arquivo: '$base'. O formato é 0.4.1-dev."
+            exit 1
+          fi
+          versao="$base.$GITHUB_RUN_NUMBER"
+          [ "$GITHUB_REF" = "refs/heads/master" ] || versao="$versao-teste"
+          sed -i "s/^  bundleVersion: .*/  bundleVersion: $versao/" "$arquivo"
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "Versão deste build: **v$versao** (commit ${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build WebGL
+        # v6 usa o game-ci CLI, que ativa a licença Personal só com e-mail e senha.
+        # A v4 exige UNITY_LICENSE ou UNITY_SERIAL antes mesmo de abrir o Unity.
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildName: LetsCook
+          # Usa a versão de Player Settings, já numerada no passo "Numerar a versão".
+          versioning: None
+
+      - name: Montar o site
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          set -euo pipefail
+          saida="build/WebGL/LetsCook"
+          if [ ! -f "$saida/index.html" ]; then
+            echo "::error::O build não gerou $saida/index.html"
+            find build -maxdepth 4 | head -50 || true
+            exit 1
+          fi
+          # O index.html traz a versão que o Unity gravou no build; ela tem de ser a deste build.
+          if ! grep -qF "productVersion: \"$VERSAO\"" "$saida/index.html"; then
+            echo "::error::O build não ficou com a versão $VERSAO"
+            grep -n "productVersion" "$saida/index.html" || true
+            exit 1
+          fi
+          mkdir -p _site
+          cp -R "$saida"/. _site/
+          touch _site/.nojekyll
+          # Mantém funcionando o endereço antigo .../BuildWeb/, que aponta para a pasta
+          # BuildWeb da master: ele passa a levar ao build novo, na raiz do site.
+          mkdir -p _site/BuildWeb
+          cat > _site/BuildWeb/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="pt-br">
+            <head>
+              <meta charset="utf-8">
+              <title>Let's Cook</title>
+              <meta http-equiv="refresh" content="0; url=../">
+              <script>location.replace("../" + location.search + location.hash);</script>
+            </head>
+            <body><a href="../">Abrir o Let's Cook</a></body>
+          </html>
+          HTML
+          echo "Arquivos publicados:"
+          ls -la _site _site/Build
+
+      - name: Abrir o jogo no Chrome
+        env: { PARTE: jogo, SITE: _site }
+        run: npm i --no-save playwright-core@1.63.0 && node prova/jogo.mjs
+
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          rm -rf /tmp/r && mkdir /tmp/r && cp -R resultado/. /tmp/r/ && cd /tmp/r && git init -q -b r
+          git config user.name prova && git config user.email noreply@anthropic.com
+          git add -A && git commit -q -m "Resultado da prova"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/prova/config-pelo-link-jogo

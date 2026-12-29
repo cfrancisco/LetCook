@@ -1,0 +1,23 @@
+import {serve,launch,log} from "./comum.mjs";import {readFileSync} from "node:fs";
+await serve(8080,{"/LetCook/":process.env.SITE});const b=await launch();
+const ex=readFileSync("prova/site/configuracoes/configuracao-exemplo-1.json","utf8");
+async function abre(nome,query,espera){const c=await b.newContext({viewport:{width:1280,height:760},locale:"pt-BR"});const p=await c.newPage();const logs=[];let unity=0;
+ await p.route("https://cfrancisco.github.io/**",r=>{const u=r.request().url();log("  pediu",u);const h={"access-control-allow-origin":"*"};
+  if(u.endsWith("/configuracao-exemplo-1.json"))return r.fulfill({status:200,headers:h,body:ex});
+  if(u.endsWith("/configuracao-invalida-1.json"))return r.fulfill({status:200,headers:h,body:ex.replace('"chefSpeed": 4','"chefSpeed": 0')});
+  if(u.endsWith("/configuracao-semrede-1.json"))return r.abort();
+  return r.fulfill({status:404,headers:h,body:"<html>404"})});
+ p.on("request",r=>{if(/\/Build\//.test(r.url()))unity++});p.on("console",m=>{if(/Protocol/.test(m.text()))logs.push(m.text().split("\n")[0])});p.on("pageerror",e=>log("  ERRO",e.message));
+ await p.goto("http://localhost:8080/LetCook/"+query);
+ const ate=Date.now()+(espera==="aviso"?20000:240000);
+ while(Date.now()<ate&&!(espera==="aviso"?await p.locator("#config-problem").isVisible():logs.length))await p.waitForTimeout(500);
+ await p.waitForTimeout(espera==="aviso"?500:12000);
+ log(nome,query||"(sem config)","| Protocol:",logs,"| arquivos do Unity:",unity,"| aviso:",await p.locator("#config-problem").isVisible()?await p.locator("#config-problem-message").textContent():"não");
+ await p.screenshot({path:`resultado/jogo-${nome}.png`});await c.close()}
+await abre("inexistente","?config=configuracao-naoexiste-1","aviso");
+await abre("nome-errado","?config=","aviso");
+await abre("sem-rede","?config=configuracao-semrede-1","aviso");
+await abre("exemplo","?config=configuracao-exemplo-1");
+await abre("invalida","?config=configuracao-invalida-1");
+await abre("padrao","");
+await b.close();process.exit(0);
