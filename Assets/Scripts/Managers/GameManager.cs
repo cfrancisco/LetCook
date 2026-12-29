@@ -49,6 +49,12 @@ namespace Undercooked.Managers
             }
         }
 
+        /// <summary>The next participant's first record comes before any level sets the score to 0.</summary>
+        public static void ResetScore()
+        {
+            Score = 0;
+        }
+
         public static LevelData LevelData => Instance.level1;
 
         public delegate void CountdownTick(int TimeRemaining);
