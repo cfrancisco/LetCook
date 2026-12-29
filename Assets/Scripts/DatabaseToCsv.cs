@@ -176,7 +176,8 @@ public class DatabaseToCsv : ScriptableObject
             // _level and not the current level: the game has already moved on when this is written.
             var effective = this._assistant.EffectiveIn(this._level);
             return this._assistant.Nickname + ";" +
-             effective.Speed + ";" +
+             // Always with a point: a phase can use 2.5, and a computer in Portuguese would write 2,5.
+             effective.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";" +
              effective.SleepPercent + ";" +
              this._assistant.getGameAvailable() + ";" +
              this._assistant.personality.ToString() + ";";

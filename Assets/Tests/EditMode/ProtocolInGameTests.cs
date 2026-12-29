@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
@@ -432,9 +433,18 @@ namespace Undercooked.Tests
             _json["assistants"]["Ana"]["sleepChance"] = 0.25;
             _json["phases"][2]["assistantSpeed"] = 2.5;
             UseConfig();
+            var previousCulture = CultureInfo.CurrentCulture;
             using (var results = new TemporaryResults())
             {
-                PlayPhase(results.Database, 3, "Ana");
+                try
+                {
+                    CultureInfo.CurrentCulture = new CultureInfo("pt-BR"); // decimal comma
+                    PlayPhase(results.Database, 3, "Ana");
+                }
+                finally
+                {
+                    CultureInfo.CurrentCulture = previousCulture;
+                }
 
                 string[] columns = results.Lines()[0].Split(';');
                 string[] cells = results.Lines()[1].Split(';');
