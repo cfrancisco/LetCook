@@ -151,9 +151,13 @@ are unchanged, and `-1` still means "no click".
 
 * **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
   (GameCI), and the results show up as a check on the PR.
-* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
-  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests and the WebGL build
+  side by side. Only when both succeed, and only from `master`, the build is published to GitHub
+  Pages (repository variable `PAGES_VIA_ACTIONS` set to `true`). A newer push cancels a build still
+  running, and a push that only touches docs or specs starts no build.
   The old `/BuildWeb/` address redirects to the new build.
+* Only `master` saves the Unity `Library` cache; pull requests just read it. This keeps the caches
+  under GitHub's 10 GB limit, so builds don't have to import every asset again.
 * Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
   activated with the Unity account on each run).
 * The Unity version comes from `ProjectSettings/ProjectVersion.txt`. Packages referenced by a path
