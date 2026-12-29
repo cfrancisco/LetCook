@@ -194,9 +194,22 @@ namespace Undercooked.Managers
             Credits.CreditsUI.Open(() =>
             {
                 Time.timeScale = 1f;
-                LevelManager.currentLevelIndex = 0;
+                LevelManager.PrepareNextSession();
                 this.LoadMenuScene();
             });
+        }
+
+        /// <summary>
+        /// Clears what the game keeps between scenes, so the next participant can play in the
+        /// same browser tab without reloading the page.
+        /// </summary>
+        private static void PrepareNextSession()
+        {
+            LevelManager.currentLevelIndex = 0;
+            DatabaseToCsv.EndSession();
+            MainDatabase.LifeManager.EndSession();
+            GameManager.ResetScore();
+            TutorialManager.isOrderShown = false;
         }
     }
 }

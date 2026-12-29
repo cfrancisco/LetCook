@@ -67,6 +67,21 @@ public class DatabaseToCsv : ScriptableObject
         return _instance;
     }
 
+    /// <summary>
+    /// Forgets this session. The next participant gets a new instance, with a new file, the next
+    /// time GetInstance is called. The files already written stay where they are.
+    /// </summary>
+    public static void EndSession()
+    {
+        if (_instance)
+        {
+            OrderManager.OnOrderDelivered -= _instance.HandleOrderDelivered;
+            // Immediate, because GetInstance would still find an instance waiting to be destroyed.
+            DestroyImmediate(_instance);
+        }
+        _instance = null;
+    }
+
 
     public void Start()
     {

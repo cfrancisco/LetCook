@@ -33,8 +33,11 @@ namespace Undercooked.Tests
         public void Dispose()
         {
             DataExport.FolderOverride = null;
+            // A new session creates another DatabaseToCsv in the same folder.
+            var current = DatabaseToCsv._instance;
+            if (current != null && current != _previous) UnityEngine.Object.DestroyImmediate(current);
+            if (Database != null) UnityEngine.Object.DestroyImmediate(Database);
             DatabaseToCsv._instance = _previous;
-            UnityEngine.Object.DestroyImmediate(Database);
             if (Directory.Exists(Folder)) Directory.Delete(Folder, true);
         }
     }
