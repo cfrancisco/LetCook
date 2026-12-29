@@ -1,0 +1,10 @@
+  pediu https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-naoexiste-1.json
+inexistente ?config=configuracao-naoexiste-1 | Protocol: ["[Protocol] A configuração configuracao-naoexiste-1 não foi encontrada."] | arquivos do Unity: 0 | aviso: A configuração configuracao-naoexiste-1 não foi encontrada.
+nome-errado ?config= | Protocol: ["[Protocol] O nome da configuração no link está incompleto ou errado."] | arquivos do Unity: 0 | aviso: O nome da configuração no link está incompleto ou errado.
+  pediu https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-semrede-1.json
+sem-rede ?config=configuracao-semrede-1 | Protocol: ["[Protocol] Não foi possível baixar a configuração configuracao-semrede-1. Verifique a internet."] | arquivos do Unity: 0 | aviso: Não foi possível baixar a configuração configuracao-semrede-1. Verifique a internet.
+  pediu https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-exemplo-1.json
+exemplo ?config=configuracao-exemplo-1 | Protocol: ["[Protocol] Study exemplo, version 1 (configuracao-exemplo-1), 2 phases."] | arquivos do Unity: 4 | aviso: não
+  pediu https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-invalida-1.json
+invalida ?config=configuracao-invalida-1 | Protocol: ["[Protocol] training.chefSpeed: precisa ser um número maior que zero; veio 0"] | arquivos do Unity: 4 | aviso: não
+padrao (sem config) | Protocol: ["[Protocol] Study padrao, version 0 (embedded), 10 phases."] | arquivos do Unity: 4 | aviso: não
