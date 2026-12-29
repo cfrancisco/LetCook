@@ -1,5 +1,5 @@
-# CD: a cada push na master, roda os testes, gera o build WebGL e o publica
-# no GitHub Pages.
+# CD: a cada push na master, roda os testes e gera o build WebGL ao mesmo tempo, e publica
+# o build no GitHub Pages só se os dois derem certo.
 #
 # A publicação fica desligada até você ligar a variável de repositório
 # PAGES_VIA_ACTIONS = true (e trocar a fonte do Pages para "GitHub Actions").
@@ -10,15 +10,20 @@ name: CD (build WebGL e GitHub Pages)
 on:
   push:
     branches: [master]
+    # Mudança só nestes arquivos não muda o jogo, então não gera build novo.
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'specs/**'
+      - '.specify/**'
+      - '.claude/**'
+      - '.vscode/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/revisao-ia.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  # Um build por branch de cada vez; builds de branches diferentes não se bloqueiam.
-  group: cd-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   testes:
@@ -31,12 +36,27 @@ jobs:
 
   build:
     name: Build WebGL
-    needs: testes
+    # Roda ao mesmo tempo que os testes. Quem espera os dois é a publicação, lá embaixo.
     runs-on: ubuntu-latest
+    concurrency:
+      # Um push novo cancela o build anterior da mesma branch, que já ficou velho
+      # (os testes já fazem isso, no ci.yml). A publicação nunca é cancelada no meio.
+      group: cd-build-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 90
     steps:
+      - name: Conferir o espaço em disco
+        # A imagem do Unity com suporte a WebGL é grande: quase 8 GB para baixar.
+        # O runner costuma ter uns 86 GB livres, então a limpeza (de 1 a 3 minutos) só roda
+        # se um dia ele vier apertado.
+        id: disco
+        run: |
+          livre=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "Livre: $livre GB"
+          if [ "$livre" -lt 45 ]; then echo "apertado=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Liberar espaço em disco
-        # A imagem do Unity com suporte a WebGL é grande; o runner padrão fica apertado.
+        if: steps.disco.outputs.apertado == 'true'
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
           tool-cache: false
@@ -51,8 +71,9 @@ jobs:
         with:
           lfs: false
 
-      - name: Cache da pasta Library
-        uses: actions/cache@v4
+      - name: Restaurar o cache da pasta Library
+        id: cache
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: Library-webgl-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -137,16 +158,27 @@ jobs:
           path: _site
           retention-days: 7
 
+      - name: Guardar o cache da pasta Library
+        # Só a master guarda, pelo motivo explicado no ci.yml.
+        if: >-
+          steps.cache.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.cache.outputs.cache-matched-key == '')
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
       - name: Preparar o artefato do Pages
-        if: vars.PAGES_VIA_ACTIONS == 'true'
+        if: github.ref == 'refs/heads/master' && vars.PAGES_VIA_ACTIONS == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
     name: Publicar no GitHub Pages
-    needs: build
-    if: vars.PAGES_VIA_ACTIONS == 'true'
+    # Só publica com os testes aprovados e o build pronto, e só a partir da master.
+    needs: [testes, build]
+    if: github.ref == 'refs/heads/master' && vars.PAGES_VIA_ACTIONS == 'true'
     runs-on: ubuntu-latest
     # Nunca dois deploys ao mesmo tempo; um deploy novo espera o anterior terminar.
     concurrency:

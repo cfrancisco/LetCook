@@ -151,8 +151,10 @@ are unchanged, and `-1` still means "no click".
 
 * **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
   (GameCI), and the results show up as a check on the PR.
-* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
-  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests and the WebGL build
+  side by side. Only when both succeed, and only from `master`, the build is published to GitHub
+  Pages (repository variable `PAGES_VIA_ACTIONS` set to `true`). A newer push cancels a build still
+  running, and a push that only touches docs or specs starts no build.
   The old `/BuildWeb/` address redirects to the new build.
 * **Game version**: the corner of the start screen shows it. Every CD build gets its own number,
   the number of the workflow run: `v0.4.1.18` is build 18, and a higher last number is a newer
@@ -163,6 +165,8 @@ are unchanged, and `-1` still means "no click".
   activated with the Unity account on each run).
 * The Unity version comes from `ProjectSettings/ProjectVersion.txt`. Packages referenced by a path
   on someone's own computer (`file:C:/...` in `Packages/manifest.json`) cannot be found in CI.
+* Only `master` saves the Unity `Library` cache; pull requests just read it. This keeps the caches
+  under GitHub's 10 GB limit, so builds don't have to import every asset again.
 * **AI review** (`.github/workflows/revisao-ia.yml`): Claude reviews every pull request opened
   from a branch of this repository and comments on it. Needs the Claude GitHub App installed and
   the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).
