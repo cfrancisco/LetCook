@@ -120,7 +120,7 @@ namespace Undercooked.Protocol
             var phases = ReadPhases(root, problems, warnings);
             root.Finish();
 
-            int games = assistants.Sum(a => a.Games);
+            long games = assistants.Sum(a => (long)a.Games);
             if (problems.Count == 0 && games != phases.Count)
             {
                 problems.Add("gamesPerAssistant: a soma dos jogos (" + games + ") precisa ser igual ao número de fases (" +

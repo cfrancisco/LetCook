@@ -68,6 +68,9 @@ Até 31/12 eu miraria 1 e 2. O restante depois, salvo se sobrar tempo.
 - Fase sem ajudante pula a seleção e não consome jogo de ninguém.
 - O treino não conta no total de fases.
 - Recarregar a página inicia uma sessão nova, como hoje.
+- Até existir o servidor, a página dos pesquisadores e as configurações ficam no repositório
+  `letscook-configuracoes`, publicado no GitHub Pages, e o link do jogo leva `?config=<nome>`
+  (decisão do responsável em 2026-12-29). Os resultados continuam sendo baixados no navegador.
 
 ## Pendências fora do código
 

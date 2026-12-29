@@ -19,6 +19,7 @@ namespace Undercooked.Protocol
             _record = (JObject)config.Source.DeepClone();
             _record["sessionId"] = Guid.NewGuid().ToString();
             _record["gameVersion"] = Application.version;
+            _record["linkConfig"] = ProtocolSession.LinkName; // null: the embedded configuration
             _record["played"] = _played;
         }
 

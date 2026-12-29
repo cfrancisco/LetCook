@@ -123,8 +123,12 @@ values of each assistant (speed, chance of sleeping, chopping time, face) are in
 `Assets/Resources/protocol-default.json`. The fields and rules are described in
 [`contracts/protocol.md`](specs/001-config-geral-pesquisa/contracts/protocol.md).
 
-* The game reads the file when it opens. If anything is invalid, it lists the problems and does
-  not start.
+* A link can open the game with another configuration, without a new build:
+  `https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1`. The files, and the page
+  where researchers make them, are in
+  [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes).
+* The game reads the configuration when it opens. If anything is invalid, or the one in the link
+  can't be loaded, it says what is wrong and does not start.
 * Each session also writes `*_config.json` next to `*_levels.csv`, with the configuration and the
   values used in each phase played.
 
