@@ -50,8 +50,20 @@
 - `schemaVersion` desconhecida: o jogo avisa e não começa.
 
 ## Onde fica e quando é lido
-O arquivo embutido é `Assets/Resources/protocol-default.json`. O jogo lê uma vez, ao abrir, e usa
-até o fim da sessão. Mudou o arquivo, precisa gerar um build novo (até a entrega 3, servidor).
+O jogo lê a configuração uma vez, ao abrir, e usa até o fim da sessão. O link do jogo diz qual:
+
+| Link | Configuração usada |
+|---|---|
+| `.../LetCook/` | O arquivo embutido, `Assets/Resources/protocol-default.json`. Mudou o arquivo, precisa gerar um build novo. |
+| `.../LetCook/?config=configuracao-adriana-1` | `configuracoes/configuracao-adriana-1.json`, publicado pelo repositório [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes). Não precisa de build novo. |
+
+- Antes, o jogo só lia o arquivo embutido.
+- A página do jogo baixa a configuração do link antes de abrir o jogo. Se o nome está errado, o
+  arquivo não existe ou a internet falha, ela avisa, oferece tentar de novo e o jogo não começa.
+  O padrão nunca entra no lugar.
+- O nome é formado por `studyCode` e `configVersion`: `configuracao-<studyCode>-<configVersion>`,
+  com letras minúsculas sem acento, números e hífen.
+- O endereço das configurações fica em `Assets/WebGLTemplates/LetsCook16x9/TemplateData/config-link.js`.
 
 ## Validação
 O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e não começa:
@@ -79,7 +91,8 @@ Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é
 
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
-configuração acima, mais `sessionId`, `gameVersion` e, em `played[]`, uma entrada por fase jogada:
+configuração acima, mais `sessionId`, `gameVersion`, `linkConfig` (o nome que veio no link, ou
+`null` se foi a embutida) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
 - `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,

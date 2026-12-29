@@ -9,3 +9,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 #unity-container.is-fullscreen #unity-footer { display: none }
 #unity-fullscreen-button { cursor: pointer; width: 38px; height: 30px; font-size: 22px; line-height: 1; color: #fff; background: transparent; border: 1px solid #666; border-radius: 4px }
 #unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+#config-problem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(640px, 92%); padding: 32px; display: none; color: #fff7e6; background: #29211a; border-radius: 8px; font: 20px/1.5 sans-serif; text-align: center }
+#config-problem h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.25 }
+#config-problem p { margin: 0 0 16px }
+#config-problem button { min-height: 48px; padding: 8px 24px; font: inherit; font-weight: bold; color: #fff; background: #4a3d2e; border: 1px solid #a08a6c; border-radius: 6px; cursor: pointer }

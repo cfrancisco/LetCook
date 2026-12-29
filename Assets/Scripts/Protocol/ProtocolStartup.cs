@@ -28,7 +28,7 @@ namespace Undercooked.Protocol
             if (result.IsValid)
             {
                 Debug.Log("[Protocol] Study " + result.Config.StudyCode + ", version " + result.Config.ConfigVersion +
-                          ", " + result.Config.Phases.Count + " phases.");
+                          " (" + (ProtocolSession.LinkName ?? "embedded") + "), " + result.Config.Phases.Count + " phases.");
                 return;
             }
 
