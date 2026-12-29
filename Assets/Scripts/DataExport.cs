@@ -1,6 +1,9 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UnityEngine;
+
+[assembly: InternalsVisibleTo("Undercooked.Tests.EditMode")]
 
 namespace Undercooked
 {
@@ -15,6 +18,10 @@ namespace Undercooked
         private static extern void DownloadTextFile(string fileName, string content);
 #endif
 
+        // Set only by the automated tests, so they write to a temporary folder and never to
+        // the folder with the research data. The game leaves it null.
+        internal static string FolderOverride;
+
         public static string ResultsFolder()
         {
 #if UNITY_EDITOR
@@ -22,6 +29,10 @@ namespace Undercooked
 #else
             string folder = Application.persistentDataPath + "/results/";
 #endif
+            if (FolderOverride != null)
+            {
+                folder = FolderOverride;
+            }
             Directory.CreateDirectory(folder);
             return folder;
         }

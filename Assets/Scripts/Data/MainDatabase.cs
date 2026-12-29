@@ -38,6 +38,17 @@ namespace Undercooked
                 return _instance;
             }
 
+            /// <summary>The next session starts again with every game of every assistant.</summary>
+            public static void EndSession()
+            {
+                if (_instance)
+                {
+                    // Immediate, because GetInstance would still find an instance waiting to be destroyed.
+                    DestroyImmediate(_instance);
+                }
+                _instance = null;
+            }
+
             public  int GetLives(int index)
             {
                 // Debug.Log("GetLives: "+ index.ToString());
