@@ -26,14 +26,6 @@ permissions:
   contents: read
 
 jobs:
-  testes:
-    name: Testes
-    uses: ./.github/workflows/ci.yml
-    secrets: inherit
-    permissions:
-      contents: read
-      checks: write
-
   build:
     name: Build WebGL
     # Roda ao mesmo tempo que os testes. Quem espera os dois é a publicação, lá embaixo.
@@ -93,6 +85,10 @@ jobs:
           # Mantém a versão que está em Player Settings (hoje 0.4.1).
           versioning: None
 
+      - name: Espaço depois do Unity
+        if: always()
+        run: df -h /; docker system df; du -sh Library
+
       - name: Montar o site
         run: |
           set -euo pipefail
@@ -146,23 +142,3 @@ jobs:
         with:
           path: _site
 
-  deploy:
-    name: Publicar no GitHub Pages
-    # Só publica com os testes aprovados e o build pronto, e só a partir da master.
-    needs: [testes, build]
-    if: github.ref == 'refs/heads/master' && vars.PAGES_VIA_ACTIONS == 'true'
-    runs-on: ubuntu-latest
-    # Nunca dois deploys ao mesmo tempo; um deploy novo espera o anterior terminar.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publicar
-        id: deployment
-        uses: actions/deploy-pages@v4
