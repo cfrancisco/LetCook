@@ -304,7 +304,14 @@ namespace Undercooked.UI
             {
                 DatabaseToCsv.GetInstance().setRoundAnswers(answers);
                 MenuPanelUI.SendEmojigridToDatabase();
-            });
+            }, FindSendEmojiGridButton());
+        }
+
+        // The questionnaire's button copies the look of the one the participant has just pressed.
+        private static Button FindSendEmojiGridButton()
+        {
+            Transform button = Instance.emojiLayer.transform.Find("SendEmojiGridButton");
+            return button != null ? button.GetComponent<Button>() : null;
         }
 
 
