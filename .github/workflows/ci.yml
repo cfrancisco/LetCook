@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teste: [Desligado, SoPainel, Alface]
+        teste: [Numeros]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4

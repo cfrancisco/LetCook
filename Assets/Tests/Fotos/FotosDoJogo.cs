@@ -184,4 +184,14 @@ public class FotosDoJogo
         for (int i = 0; i < 30; i++) RecentDeliveries.Add((IngredientType)new[] { IngredientType.Tomato, IngredientType.Onion, IngredientType.Lettuce }[i % 3]);
         yield return new WaitForSeconds(6f); Foto("alface-6-cheio");
     }
+
+    [UnityTest, Timeout(600000), Order(5)]
+    public IEnumerator Numeros()
+    {
+        yield return Abrir(true, true);
+        for (int i = 0; i < 30; i++) RecentDeliveries.Add((IngredientType)new[] { IngredientType.Tomato, IngredientType.Onion, IngredientType.Lettuce }[i % 3]);
+        yield return new WaitForSeconds(0.5f); Foto("numeros");
+        RecentDeliveries.Clear(); for (int i = 0; i < 30; i++) RecentDeliveries.Add(i < 22 ? IngredientType.Tomato : i < 28 ? IngredientType.Onion : IngredientType.Lettuce);
+        yield return new WaitForSeconds(0.5f); Foto("numeros-2");
+    }
 }
