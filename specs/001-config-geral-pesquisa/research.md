@@ -14,7 +14,7 @@
 - **Alternativas**: Firebase e Supabase atendem, mas não foram comparados a fundo; servidor
   próprio foi descartado pela manutenção.
 - **Verificado em 01/01/2027**: cada banco do D1 grátis vai até 500 MB, e o D1 não funciona na
-  América do Sul. Falta conferir se o termo aprovado pelo CEP cobre dados fora do Brasil.
+  América do Sul. O responsável aceitou os dados fora do Brasil, porque não identificam ninguém.
 
 ## Configuração resolvida no servidor
 - **Decisão**: o pesquisador edita "geral + exceções por fase"; o servidor grava também a versão
