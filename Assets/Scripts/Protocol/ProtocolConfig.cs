@@ -59,13 +59,21 @@ namespace Undercooked.Protocol
 
         /// <summary>
         /// The assistant with the values used in that level: its own, except the speed when the
-        /// phase sets one. Null if the configuration doesn't know the name.
+        /// phase sets one and what the perfect assistant changes. Null if the configuration doesn't
+        /// know the name.
         /// </summary>
         public AssistantConfig AssistantAt(string name, int levelIndex)
         {
             if (string.IsNullOrEmpty(name) || !_assistants.TryGetValue(name, out var assistant)) return null;
-            var phaseSpeed = PhaseAt(levelIndex)?.AssistantSpeed;
-            return phaseSpeed.HasValue ? assistant.WithSpeed(phaseSpeed.Value) : assistant;
+            var phase = PhaseAt(levelIndex);
+            if (phase == null) return assistant;
+            if (phase.PerfectAssistant)
+            {
+                return assistant.With(phase.AssistantSpeed ?? PhaseConfig.PerfectAssistantSpeed, sleepChance: 0f);
+            }
+            return phase.AssistantSpeed.HasValue
+                ? assistant.With(phase.AssistantSpeed.Value, assistant.SleepChance)
+                : assistant;
         }
     }
 
@@ -92,18 +100,27 @@ namespace Undercooked.Protocol
             HelpFace = helpFace;
         }
 
-        public AssistantConfig WithSpeed(float speed)
+        public AssistantConfig With(float speed, float sleepChance)
         {
-            return new AssistantConfig(Name, Games, speed, SleepChance, ChopSeconds, HelpFace);
+            return new AssistantConfig(Name, Games, speed, sleepChance, ChopSeconds, HelpFace);
         }
     }
 
     public sealed class PhaseConfig
     {
+        /// <summary>Speed of the perfect assistant when the phase doesn't set another.</summary>
+        public const float PerfectAssistantSpeed = 4f;
+
         /// <summary>
         /// False: the chef works alone. Nobody is chosen, no game is used and the passage is open.
         /// </summary>
         public bool HasAssistant { get; }
+
+        /// <summary>
+        /// Whoever the participant chooses never sleeps and walks fast in this phase, and still acts
+        /// only when asked.
+        /// </summary>
+        public bool PerfectAssistant { get; }
 
         /// <summary>Without the two purple counters on the left, the chef reaches the other side of the kitchen.</summary>
         public bool OpenPassage { get; }
@@ -128,11 +145,12 @@ namespace Undercooked.Protocol
         /// <summary>The phase as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
-        public PhaseConfig(bool hasAssistant, bool openPassage, PhaseEnd end, float chefSpeed, float? assistantSpeed, float orderIntervalSeconds,
-            int maxConcurrentOrders, OrderExpiration expiration, int pointsPerPlate, bool speedBonus,
-            int? lettucePoints, JObject source)
+        public PhaseConfig(bool hasAssistant, bool perfectAssistant, bool openPassage, PhaseEnd end, float chefSpeed,
+            float? assistantSpeed, float orderIntervalSeconds, int maxConcurrentOrders, OrderExpiration expiration,
+            int pointsPerPlate, bool speedBonus, int? lettucePoints, JObject source)
         {
             HasAssistant = hasAssistant;
+            PerfectAssistant = perfectAssistant;
             OpenPassage = openPassage;
             End = end;
             ChefSpeed = chefSpeed;

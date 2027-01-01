@@ -117,6 +117,28 @@ namespace Undercooked.Tests
             Assert.AreEqual(1f, breno.movementSpeed, "The asset can't change");
         }
 
+        // 4 is the speed in spec.md; a number in the phase replaces it, as for any helper.
+        [TestCase(null, 4f)]
+        [TestCase(2.5f, 2.5f)]
+        public void PerfectAssistantNeverSleepsAndIsFastOnlyInThatPhase(float? phaseSpeed, float expected)
+        {
+            _json["phases"][2]["perfectAssistant"] = true;
+            _json["phases"][2]["assistantSpeed"] = phaseSpeed;
+            _json["assistants"]["Breno"]["sleepChance"] = 1;
+            UseConfig();
+            var breno = Resources.Load<AssistentModel>("Assistant/Breno");
+
+            LevelManager.currentLevelIndex = 3;
+            for (int i = 0; i < 50; i++) Assert.IsTrue(breno.nextShouldHelp());
+            LevelManager.currentLevelIndex = 4;
+            Assert.IsFalse(breno.nextShouldHelp());
+
+            Assert.AreEqual(expected, breno.EffectiveIn(3).Speed);
+            Assert.AreEqual(1f, breno.EffectiveIn(4).Speed);
+            Assert.AreEqual(3f, breno.EffectiveIn(3).ChopSeconds);
+            Assert.AreEqual(ResponseType.Angry, breno.EffectiveIn(3).HelpFace);
+        }
+
         [Test]
         public void SleepChanceAndFaceComeFromTheConfiguration()
         {

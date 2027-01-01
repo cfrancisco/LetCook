@@ -36,7 +36,8 @@
 
 - `end.type`: `time` (com `seconds`) ou `score` (com `targetScore`). Só um.
 - `hasAssistant`: com `false`, a fase não tem ajudante: a tela de escolha não aparece, ninguém gasta
-  jogo, o chef corta na tábua e entrega. Exige `openPassage: true` e `assistantSpeed: null`. Vale
+  jogo, o chef corta na tábua e entrega. Exige `openPassage: true`, `assistantSpeed: null` e
+  `perfectAssistant: false`. Vale
   também para o treino.
 - `openPassage`: com `true`, saem os 2 balcões roxos mais à esquerda e o chef passa para o outro
   lado. Opcional nas fases com ajudante. O ajudante continua no lado dele.
@@ -48,8 +49,11 @@
     de pegar o alimento, como hoje.
   - `helpFace`: rosto quando atende (`Happy`, `Confused` ou `Angry`).
 - `assistantSpeed: null`: cada ajudante usa a própria velocidade (`assistants`). Um número vale
-  para qualquer ajudante naquela fase. Com `perfectAssistant`, o padrão é 4 e a chance de dormir
-  é 0.
+  para qualquer ajudante naquela fase.
+- `perfectAssistant`: com `true`, quem for escolhido nunca dorme naquela fase e anda na velocidade 4,
+  ou em `assistantSpeed` se houver um número. O participante continua escolhendo, e o ajudante só age
+  quando recebe um pedido. O tempo de corte, o rosto e o nome são os do próprio ajudante, e nada na
+  tela diz que ele é perfeito. Vale também para o treino.
 - `expiration.seconds`: tempo fixo, o mesmo para todo pedido e depois de cada expiração.
 - `expiration.penalty`: pontos perdidos a cada expiração (número positivo).
 - `lettuce`: a alface nesta fase (o treino tem o seu). Ligada, exige `lettucePoints`, os pontos do
@@ -90,7 +94,7 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 - tempo, velocidades, `chopSeconds`, intervalo ou pontos que não sejam maiores que zero;
 - `sleepChance` fora de 0 a 1; `maxConcurrent` fora de 1 a 5;
 - soma de `gamesPerAssistant` diferente do número de fases com ajudante;
-- fase sem ajudante com `openPassage: false` ou com `assistantSpeed`;
+- fase sem ajudante com `openPassage: false`, `assistantSpeed` ou `perfectAssistant: true`;
 - treino com ajudante quando nenhuma fase tem (ninguém poderia ser escolhido);
 - `index` fora de ordem (1, 2, 3...);
 - `speedBonus` ligado com `expiration` desligada;
@@ -100,13 +104,6 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados, ou com
 alface que vale outra quantidade de pontos; expiração que
 não cabe no tempo da fase.
-
-### Ainda não implementado
-Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é recusado com aviso:
-
-| Campo | Único valor aceito | Entrega |
-|---|---|---|
-| `perfectAssistant` | `false` | 5 |
 
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a

@@ -99,6 +99,14 @@ namespace Undercooked.Tests
             AssertRefused("Fase 3 > assistantSpeed: ");
         }
 
+        [Test]
+        public void AHelperWhoIsNotThereCannotBePerfect()
+        {
+            _json["phases"][Alone - 1]["perfectAssistant"] = true;
+
+            AssertRefused("Fase 3 > perfectAssistant: ");
+        }
+
         // In the training, only a helper who has games can be chosen.
         [Test]
         public void TrainingHasNoHelperWhenNoPhaseHasOne()

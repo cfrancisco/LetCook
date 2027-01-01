@@ -139,6 +139,7 @@ namespace Undercooked.Tests
         [TestCase("phases[0].pointsPerPlate", "0", "Fase 1 > pointsPerPlate")]
         [TestCase("phases[0].speedBonus", "true", "Fase 1 > speedBonus")]
         [TestCase("phases[0].hasAssistant", "\"sim\"", "Fase 1 > hasAssistant")]
+        [TestCase("phases[0].perfectAssistant", "null", "Fase 1 > perfectAssistant")]
         [TestCase("phases[0].openPassage", "1", "Fase 1 > openPassage")]
         [TestCase("phases[1].index", "5", "Fase 2 > index")]
         [TestCase("phases[1]", "3", "Fase 2")]
@@ -159,15 +160,6 @@ namespace Undercooked.Tests
             Set(path, JToken.Parse(value));
 
             AssertRefused(expectedField + ": ");
-        }
-
-        // In the contract, but the game can't play them yet: refused instead of ignored.
-        [TestCase("phases[4].perfectAssistant", true, "Fase 5 > perfectAssistant")]
-        public void FeatureThatDoesNotExistYetIsRefused(string path, bool value, string expectedField)
-        {
-            Set(path, value);
-
-            AssertRefused(expectedField + ": ainda não existe");
         }
 
         [Test]

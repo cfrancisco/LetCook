@@ -37,8 +37,6 @@ namespace Undercooked.Protocol
         /// <summary>How many orders fit side by side in the orders panel.</summary>
         public const int MaxOrdersOnScreen = 5;
 
-        private const string NotAvailable = "ainda não existe nesta versão do jogo; use {0}";
-
         private static readonly ResponseType[] HelpFaces =
             { ResponseType.Happy, ResponseType.Confused, ResponseType.Angry };
 
@@ -196,9 +194,8 @@ namespace Undercooked.Protocol
 
         private static PhaseConfig ReadPhase(Section phase, string label, List<string> warnings)
         {
-            phase.OnlyAvailable("perfectAssistant", false, NotAvailable);
-
             bool hasAssistant = phase.Boolean("hasAssistant", whenInvalid: true);
+            bool perfectAssistant = phase.Boolean("perfectAssistant");
             bool openPassage = phase.Boolean("openPassage", whenInvalid: true);
             float chefSpeed = phase.Positive("chefSpeed");
             float? assistantSpeed = phase.PositiveOrNull("assistantSpeed");
@@ -212,6 +209,10 @@ namespace Undercooked.Protocol
                 if (assistantSpeed.HasValue)
                 {
                     phase.Problem("assistantSpeed", "a fase não tem ajudante; use null");
+                }
+                if (perfectAssistant)
+                {
+                    phase.Problem("perfectAssistant", "a fase não tem ajudante; use false");
                 }
             }
             int points = phase.Integer("pointsPerPlate", 1);
@@ -259,8 +260,8 @@ namespace Undercooked.Protocol
                              " s) não é menor que a fase (" + end.Seconds + " s).");
             }
 
-            return new PhaseConfig(hasAssistant, openPassage, end, chefSpeed, assistantSpeed, interval, maxConcurrent,
-                expiration, points, speedBonus, lettucePoints, phase.Source);
+            return new PhaseConfig(hasAssistant, perfectAssistant, openPassage, end, chefSpeed, assistantSpeed, interval,
+                maxConcurrent, expiration, points, speedBonus, lettucePoints, phase.Source);
         }
 
         private static PhaseEnd ReadEnd(Section phase, int pointsPerPlate)
@@ -459,21 +460,6 @@ namespace Undercooked.Protocol
                 }
                 Problem(field, "use " + string.Join(", ", options) + "; veio " + Show(token));
                 return default;
-            }
-
-            /// <summary>Fields of the contract that this version of the game can't play yet.</summary>
-            public void OnlyAvailable(string field, bool available, string message)
-            {
-                var token = Take(field);
-                if (token == null) return;
-                if (token.Type != JTokenType.Boolean)
-                {
-                    Problem(field, "precisa ser true ou false; veio " + Show(token));
-                }
-                else if ((bool)token != available)
-                {
-                    Problem(field, string.Format(message, available ? "true" : "false"));
-                }
             }
 
             private JToken Take(string field)
