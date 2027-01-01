@@ -173,6 +173,9 @@ namespace Undercooked.Protocol
         /// <summary>Without the two purple counters on the left, the chef reaches the other side of the kitchen.</summary>
         public bool OpenPassage { get; }
 
+        /// <summary>A second delivery counter, on the chef's side of the kitchen.</summary>
+        public bool ChefDelivery { get; }
+
         public PhaseEnd End { get; }
         public float ChefSpeed { get; }
 
@@ -193,13 +196,14 @@ namespace Undercooked.Protocol
         /// <summary>The phase as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
-        public PhaseConfig(bool hasAssistant, bool perfectAssistant, bool openPassage, PhaseEnd end, float chefSpeed,
-            float? assistantSpeed, float orderIntervalSeconds, int maxConcurrentOrders, OrderExpiration expiration,
+        public PhaseConfig(bool hasAssistant, bool perfectAssistant, bool openPassage, bool chefDelivery, PhaseEnd end,
+            float chefSpeed, float? assistantSpeed, float orderIntervalSeconds, int maxConcurrentOrders, OrderExpiration expiration,
             int pointsPerPlate, bool speedBonus, int? lettucePoints, JObject source)
         {
             HasAssistant = hasAssistant;
             PerfectAssistant = perfectAssistant;
             OpenPassage = openPassage;
+            ChefDelivery = chefDelivery;
             End = end;
             ChefSpeed = chefSpeed;
             AssistantSpeed = assistantSpeed;

@@ -14087,6 +14087,7 @@ GameObject:
   m_Component:
   - component: {fileID: 729860399}
   - component: {fileID: 729860400}
+  - component: {fileID: 729860401}
   m_Layer: 0
   m_Name: ---Appliances
   m_TagString: Untagged
@@ -14108,6 +14109,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   counter: {fileID: 101132369}
   lettuceCrate: {fileID: 1963920990}
+--- !u!114 &729860401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729860398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d0f4a7c2b9e4e538a1c7f3b5d28e914, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  deliverCountertop: {fileID: 1438026788}
+  counters:
+  - {fileID: 1798192043}
+  - {fileID: 2026584065}
 --- !u!4 &729860399
 Transform:
   m_ObjectHideFlags: 0
@@ -27006,7 +27023,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!135 &1449780454
 SphereCollider:
   m_ObjectHideFlags: 0

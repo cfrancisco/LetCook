@@ -63,6 +63,7 @@ public class TutorialManager : MonoBehaviour
         LevelData currentLevel = LevelManager.GetInstance().getCurrentLevel();   
         _moveAction.performed += checkArrows;
         if (!ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex)) this.UseTipsWithoutAssistant();
+        if (ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex)?.ChefDelivery == true) this.UseTipOfTheChefDelivery();
 
         if (currentLevel.levelIndex == 0)
         {
@@ -85,6 +86,12 @@ public class TutorialManager : MonoBehaviour
         this.SetTip(2, "Pegue um tomate, passe pela abertura à esquerda e coloque na tábua (tecla ESPAÇO)");
         this.SetTip(3, "Corte o tomate (tecla ESPAÇO)");
         this.SetTip(7, "Pronto! Use o prato para retirar a comida e leve ao balcão de entrega, do outro lado.");
+    }
+
+    /// <summary>With a delivery counter on his side, the chef doesn't need to ask for the delivery.</summary>
+    public void UseTipOfTheChefDelivery()
+    {
+        this.SetTip(7, "Pronto! Use o prato para retirar a comida e leve ao balcão de entrega do seu lado.");
     }
 
     private void SetTip(int index, string text)
@@ -212,15 +219,15 @@ public class TutorialManager : MonoBehaviour
 
     public void takeOffMealFromOven()
     {
-        if (!this._hasAssistant)
+        if (TutorialManager.wasDeliver)
         {
-            // There is nobody to ask for the delivery: the next two tips are skipped.
-            if (!TutorialManager.wasDeliver) return;
+            // The chef delivered it. Nobody has to ask for that: the next two tips are skipped.
             popUps[this.popUpIndex].SetActive(false);
             this.popUpIndex += 2;
             this.NextPopup();
             return;
         }
+        if (!this._hasAssistant) return;
 
         if (TutorialManager.isPlateOnTable && TutorialManager.isReady)
         {

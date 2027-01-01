@@ -12,7 +12,8 @@ namespace Undercooked.UI
     public class DeliverCountertopUI : MonoBehaviour
     {
         private CanvasGroup _canvasGroup;
-        private static TextMeshProUGUI _text;
+        private TextMeshProUGUI _text;
+        private DeliverCountertop _counter;
 
         [Header("notification colors")]
         [SerializeField] private Color positiveColorOutline;
@@ -24,6 +25,7 @@ namespace Undercooked.UI
         {
             _text = GetComponentInChildren<TextMeshProUGUI>();
             _canvasGroup = GetComponent<CanvasGroup>();
+            _counter = GetComponentInParent<DeliverCountertop>();
             
             #if UNITY_EDITOR
                 Assert.IsNotNull(_text);
@@ -45,12 +47,13 @@ namespace Undercooked.UI
 
         private void HandlePlateMissing()
         {
+            if (DeliverCountertop.LastUsed != _counter) return;
             ScrollAndFadeText("NEEDS PLATE!", negativeColorBase, negativeColorOutline, 2f);
         }
 
         private void HandleOrderDelivered(Order order, int tip)
         {
-            if (tip == 0) return;
+            if (tip == 0 || DeliverCountertop.LastUsed != _counter) return;
             ScrollAndFadeText($"+{tip} TIP!", positiveColorBase, positiveColorOutline, 2f);
         }
 
