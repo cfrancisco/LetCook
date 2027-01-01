@@ -163,7 +163,7 @@ namespace Undercooked.Managers
         }
 
         
-        public void CheckIngredientsMatchOrder(List<Ingredient> ingredients)
+        public void CheckIngredientsMatchOrder(List<Ingredient> ingredients, bool byAssistant)
         {
             if (ingredients == null) return;
             List<IngredientType> plateIngredients = ingredients.Select(x => x.Type).ToList();
@@ -187,6 +187,7 @@ namespace Undercooked.Managers
                 
                 var tip = _phase.BonusFor(order.RemainingTime, order.InitialRemainingTime);
                 DeactivateSendBackToPool(order);
+                order.DeliveredByAssistant = byAssistant;
                 OnOrderDelivered?.Invoke(order, tip);
                 ordersPanelUI.RegroupPanelsLeft();
                 return;

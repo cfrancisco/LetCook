@@ -25,6 +25,9 @@ namespace Undercooked.Model
 
         public float TimeRemainingWhenDelivered { get; private set; }
 
+        /// <summary>False: the chef delivered it. Only makes sense once delivered.</summary>
+        public bool DeliveredByAssistant { get; set; }
+
         private bool _isCounting;
         private bool _hasAlerted;
         

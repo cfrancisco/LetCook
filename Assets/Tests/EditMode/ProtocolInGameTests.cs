@@ -429,9 +429,10 @@ namespace Undercooked.Tests
             var config = ProtocolSession.Config;
             var record = new ProtocolRecord(config);
 
-            record.AddPlayed(config, -1, null); // before the training: no phase was played
-            record.AddPlayed(config, 0, "Ana");
-            record.AddPlayed(config, 2, "Breno");
+            var deliveries = new[] { (IngredientType.Tomato, true), (IngredientType.Lettuce, false) };
+            record.AddPlayed(config, -1, null, deliveries); // before the training: no phase was played
+            record.AddPlayed(config, 0, "Ana", deliveries);
+            record.AddPlayed(config, 2, "Breno", new (IngredientType, bool)[0]);
 
             var json = JObject.Parse(record.ToJson());
             Assert.AreEqual("piloto", (string)json["studyCode"]);
@@ -446,6 +447,44 @@ namespace Undercooked.Tests
             Assert.AreEqual(0.6f, (float)played[1]["assistant"]["sleepChance"]);
             Assert.AreEqual(3f, (float)played[1]["assistant"]["chopSeconds"]);
             Assert.AreEqual(4f, (float)played[1]["chefSpeed"]);
+            Assert.AreEqual("[{\"dish\":\"Tomato\",\"by\":\"assistant\"},{\"dish\":\"Lettuce\",\"by\":\"chef\"}]",
+                played[0]["deliveries"].ToString(Newtonsoft.Json.Formatting.None));
+            Assert.AreEqual(0, played[1]["deliveries"].Count());
+        }
+
+        [Test]
+        public void RecordTellsWhoDeliveredEachPlateOfThePhase()
+        {
+            UseConfig();
+            using (var results = new TemporaryResults())
+            {
+                PlayPhase(results.Database, 1, "Ana", () =>
+                {
+                    Deliver(results.Database, "OrderData_TomatoSoup", byAssistant: true);
+                    Deliver(results.Database, "OrderData_OnionSoup", byAssistant: false);
+                });
+                PlayPhase(results.Database, 2, "Ana", () => Deliver(results.Database, "OrderData_TomatoSoup", byAssistant: false));
+
+                var played = ReadRecord(results.Database)["played"];
+                CollectionAssert.AreEqual(new[] { "Tomato assistant", "Onion chef" }, DeliveriesOf(played[0]));
+                CollectionAssert.AreEqual(new[] { "Tomato chef" }, DeliveriesOf(played[1]));
+                string[] columns = results.Lines()[0].Split(';');
+                Assert.AreEqual("2", results.Lines()[1].Split(';')[System.Array.IndexOf(columns, "numberOfDelivery")]);
+            }
+        }
+
+        private void Deliver(DatabaseToCsv database, string dish, bool byAssistant)
+        {
+            var order = new GameObject("Order").AddComponent<Order>();
+            _created.Add(order.gameObject);
+            order.Setup(Resources.Load<OrderData>(dish), new OrderExpiration(false, 40f, 10));
+            order.DeliveredByAssistant = byAssistant;
+            database.HandleOrderDelivered(order, 0);
+        }
+
+        private static string[] DeliveriesOf(JToken played)
+        {
+            return played["deliveries"].Select(d => (string)d["dish"] + " " + (string)d["by"]).ToArray();
         }
 
         [Test]
@@ -518,11 +557,12 @@ namespace Undercooked.Tests
         // ------------------------------------------------------------------
 
         /// <summary>As in the game, the next level is already the current one when the round is recorded.</summary>
-        private static void PlayPhase(DatabaseToCsv database, int level, string assistant)
+        private static void PlayPhase(DatabaseToCsv database, int level, string assistant, System.Action deliver = null)
         {
             database.setAssistant(Resources.Load<AssistentModel>("Assistant/" + assistant));
             database.CleanLevel();
             database.setCurrentLevel(level);
+            deliver?.Invoke();
             LevelManager.currentLevelIndex = level + 1;
             database.writeCSV();
         }
