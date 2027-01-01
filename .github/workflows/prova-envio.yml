@@ -21,3 +21,4 @@ jobs:
           ls -la site/Build
         env: { GH_TOKEN: "${{ github.token }}" }
       - run: node prova/prova.mjs
+        env: { PUBLICADA: 1 }
