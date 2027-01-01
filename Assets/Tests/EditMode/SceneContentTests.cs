@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -55,21 +53,32 @@ namespace Undercooked.Tests
         }
 
         /// <summary>
-        /// A 3D model keeps the link to its material in the .meta file, which a search in scenes
-        /// and prefabs does not see. Without the material the model shows up pink.
+        /// An object without its material shows up pink. Some materials are linked only in the
+        /// .meta file of the 3D model, which a search in scenes and prefabs does not see.
         /// </summary>
-        [Test]
-        public void EveryModelInTheBuildHasItsMaterials()
+        [TestCase(Kitchen)]
+        [TestCase("Assets/Scenes/SelectAssistant.unity")]
+        [TestCase("Assets/Scenes/Menu.unity")]
+        [TestCase("Assets/Scenes/TutorialPhase.unity")]
+        public void EveryObjectInTheSceneHasItsMaterials(string scene)
         {
-            foreach (string model in BuildDependencies().Where(path => AssetImporter.GetAtPath(path) is ModelImporter))
-            {
-                string meta = File.ReadAllText(model + ".meta");
-                foreach (Match link in Regex.Matches(meta, @"second: \{fileID: \d+, guid: (\w{32})"))
-                {
-                    string material = AssetDatabase.GUIDToAssetPath(link.Groups[1].Value);
-                    Assert.IsTrue(File.Exists(material), $"{model} lost a material ({link.Groups[1].Value})");
-                }
-            }
+            Assert.IsEmpty(WithoutMaterial(InScene<Renderer>(scene)));
+        }
+
+        [Test]
+        public void EveryPrefabInTheBuildHasItsMaterials()
+        {
+            var prefabs = BuildDependencies().Where(path => path.EndsWith(".prefab"))
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>);
+
+            Assert.IsEmpty(WithoutMaterial(prefabs.SelectMany(prefab => prefab.GetComponentsInChildren<Renderer>(true))));
+        }
+
+        private static string WithoutMaterial(IEnumerable<Renderer> renderers)
+        {
+            return string.Join(", ", renderers
+                .Where(r => (r is MeshRenderer || r is SkinnedMeshRenderer) && r.sharedMaterials.Any(m => m == null))
+                .Select(r => $"{r.transform.root.name}/{r.name}").Distinct());
         }
 
         /// <summary>
