@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace Undercooked.UI
 {
     /// <summary>
-    /// Small card under the name of the phase: of the last X deliveries of the session, how many
+    /// Small card in the top right corner, above the name of the phase: of the last X deliveries of the session, how many
     /// were of each dish. Only the icon and the number of each one. Built from code, and only when
     /// the configuration asks for it (lastDeliveriesPanel), so the scene is the same without it.
     /// </summary>
@@ -21,7 +21,8 @@ namespace Undercooked.UI
         private const float TitleHeight = 36f;
         private const float DishesHeight = 64f;
         private const float IconSize = 50f;
-        private const float GapUnderPhaseName = 4f;
+        private const float ScreenMargin = 16f;
+        private const float PhaseNameTop = ScreenMargin + TitleHeight + DishesHeight - 8f; // its letters start lower
 
         // Same colors as the order cards.
         private static readonly Color TitleColor = new Color32(8, 90, 5, 255);
@@ -35,8 +36,8 @@ namespace Undercooked.UI
         private List<IngredientType> _dishes;
 
         /// <summary>
-        /// Puts the panel under the name of the phase. The lettuce also appears in a phase without it
-        /// while one is still among the last deliveries.
+        /// Puts the panel in the corner, and the name of the phase right under it. The lettuce also
+        /// appears in a phase without it while one is still among the last deliveries.
         /// </summary>
         /// <param name="font">Needs "Ú", which the font of the phase name does not have.</param>
         public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, TMP_FontAsset font, int last,
@@ -53,7 +54,8 @@ namespace Undercooked.UI
             {
                 panel._dishes.Add(IngredientType.Lettuce);
             }
-            panel.Build(root, phaseName.rectTransform, font);
+            panel.Build(root, font);
+            PutUnder(root, phaseName);
             panel.Refresh();
             return panel;
         }
@@ -81,15 +83,11 @@ namespace Undercooked.UI
             }
         }
 
-        private void Build(RectTransform root, RectTransform name, TMP_FontAsset font)
+        private void Build(RectTransform root, TMP_FontAsset font)
         {
-            root.anchorMin = name.anchorMin;
-            root.anchorMax = name.anchorMax;
-            root.pivot = new Vector2(0f, 1f);
+            root.anchorMin = root.anchorMax = root.pivot = Vector2.one;
             root.sizeDelta = new Vector2(SidePadding * 2f + DishWidth * _dishes.Count, TitleHeight + DishesHeight);
-            root.anchoredPosition = name.anchoredPosition + new Vector2(
-                -name.rect.width * name.pivot.x,
-                -name.rect.height * name.pivot.y - GapUnderPhaseName);
+            root.anchoredPosition = new Vector2(-ScreenMargin, -ScreenMargin);
 
             CreateImage("Card", root, 0f, 0f, root.sizeDelta.x, root.sizeDelta.y).color = CardColor;
             CreateImage("TitleBand", root, 0f, 0f, root.sizeDelta.x, TitleHeight).color = TitleColor;
@@ -121,6 +119,16 @@ namespace Undercooked.UI
                 number.fontSizeMax = 46f;
                 _numbers[_dishes[i]] = number;
             }
+        }
+
+        private static void PutUnder(RectTransform panel, TextMeshProUGUI phaseName)
+        {
+            var name = phaseName.rectTransform;
+            name.anchorMin = name.anchorMax = name.pivot = Vector2.one;
+            name.sizeDelta = new Vector2(panel.sizeDelta.x, name.sizeDelta.y);
+            name.anchoredPosition = new Vector2(-ScreenMargin, -PhaseNameTop);
+            phaseName.horizontalAlignment = HorizontalAlignmentOptions.Center;
+            phaseName.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private static RectTransform CreateRect(string name, Transform parent)
