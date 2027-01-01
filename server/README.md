@@ -11,7 +11,7 @@ Roda na Cloudflare, no plano grátis: um Worker e um banco D1, os dois chamados 
 
 | Pasta | O que é |
 |---|---|
-| `src/` | O servidor: `index.js` tem as rotas, `upload.js` confere o que o jogo manda, `sessions.js` grava sem duplicar, `configs.js` guarda as configurações e `researchers.js` cuida das senhas |
+| `src/` | O servidor: `index.js` tem as rotas, `upload.js` confere o que o jogo manda, `sessions.js` grava sem duplicar, `configs.js` guarda as configurações, `researchers.js` cuida das senhas e `guard.js` limita as tentativas erradas |
 | `site/` | A página dos pesquisadores, com o visual da página de configurações |
 | `migrations/` | As tabelas do banco |
 | `tests/` | `npm test` roda o servidor de verdade no computador, com um banco vazio |
@@ -23,7 +23,7 @@ Uma vez só. O banco e um servidor vazio já existem na conta, os dois com o nom
 1. No painel da Cloudflare, abra **Workers & Pages** e clique em **letscook**.
 2. Abra **Settings** e, em **Variables and Secrets**, clique em **Add**.
 3. Em **Type**, escolha **Secret**. Em **Variable name**, escreva `SENHA_RESPONSAVEL`.
-4. Em **Value**, ponha uma senha nova com 16 caracteres ou mais. Prefira uma sorteada pelo seu
+4. Em **Value**, ponha uma senha nova com 9 caracteres ou mais. Prefira uma sorteada pelo seu
    gerenciador de senhas, e guarde lá: a Cloudflare não mostra de novo.
 5. Clique em **Deploy**.
 
@@ -46,7 +46,7 @@ Não mande a senha nem a chave por mensagem, para ninguém.
 ```sh
 npm ci
 npm test
-echo 'SENHA_RESPONSAVEL=qualquer-uma-com-16-letras' > .dev.vars
+echo 'SENHA_RESPONSAVEL=qualquer-uma-com-9-letras' > .dev.vars
 npm run dev
 ```
 
