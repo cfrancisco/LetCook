@@ -26,6 +26,7 @@ namespace Undercooked.Managers
         [SerializeField] private PlayerInput playerInput;
         [SerializeField] private GameObject notificationBox;
         [SerializeField] private TextMeshProUGUI textPhaseName;
+        [SerializeField] private TMP_FontAsset deliveriesPanelFont;
 
         // [SerializeField] private DatabaseToCsv databaseToCsv;
 
@@ -82,6 +83,7 @@ namespace Undercooked.Managers
             Assert.IsNotNull(cameraManager);
             Assert.IsNotNull(inputController);
             Assert.IsNotNull(textPhaseName);
+            Assert.IsNotNull(deliveriesPanelFont);
 #endif
         }
 
@@ -127,7 +129,7 @@ namespace Undercooked.Managers
             _phase = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex);
             if (ProtocolSession.Config.LastDeliveriesPanel is int last)
             {
-                DeliveriesPanelUI.Show(textPhaseName, last, _phase.HasLettuce);
+                DeliveriesPanelUI.Show(textPhaseName, deliveriesPanelFont, last, _phase.HasLettuce);
             }
             _isPhaseOver = false;
             Score = 0;

@@ -15,6 +15,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Undercooked.Tests
 {
@@ -22,6 +23,7 @@ namespace Undercooked.Tests
     public class LettuceTests
     {
         private const string Kitchen = "Assets/Scenes/LevelTraining.unity";
+        private const string PlatePath = "Assets/Prefabs/Appliances/Plate.prefab";
 
         private readonly List<Object> _created = new List<Object>();
         private int _previousLevel;
@@ -112,6 +114,21 @@ namespace Undercooked.Tests
 
             Assert.AreEqual(2, plate.Ingredients.Count);
             Assert.AreNotEqual(plate.Ingredients[0].transform.position, plate.Ingredients[1].transform.position);
+        }
+
+        [Test]
+        public void EmptyPlateStartsWithoutIconsEvenIfTheSceneHasThemOn()
+        {
+            var plate = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PlatePath)).GetComponent<Plate>();
+            _created.Add(plate.gameObject);
+            var icons = (List<Image>)typeof(Plate).GetField("ingredientUISlots", Private).GetValue(plate);
+            foreach (var icon in icons) icon.enabled = true;
+
+            ExpectCopyOfTheSoupMaterial();
+            Call(plate, "Awake");
+
+            Assert.IsNotEmpty(icons);
+            Assert.IsFalse(icons.Any(icon => icon.enabled));
         }
 
         [Test]
@@ -251,10 +268,14 @@ namespace Undercooked.Tests
 
         private Plate CreatePlate()
         {
-            // The plate asks for its own copy of the soup's material, which Unity complains about outside Play Mode.
+            ExpectCopyOfTheSoupMaterial();
+            return Create(AssetDatabase.LoadAssetAtPath<GameObject>(PlatePath)).GetComponent<Plate>();
+        }
+
+        /// <summary>The plate asks for its own copy of it, which Unity complains about outside Play Mode.</summary>
+        private static void ExpectCopyOfTheSoupMaterial()
+        {
             LogAssert.Expect(LogType.Error, new Regex("Instantiating material due to calling renderer.material"));
-            return Create(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Appliances/Plate.prefab"))
-                .GetComponent<Plate>();
         }
 
         private Ingredient CreateLettuce()
