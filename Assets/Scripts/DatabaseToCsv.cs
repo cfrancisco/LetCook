@@ -306,6 +306,7 @@ public class DatabaseToCsv : ScriptableObject
     {
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > Current Score: " + GameManager.Score);
         this.numberOfDelivery += 1;
+        if (order != null) RecentDeliveries.Add(order.Dish);
 
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.getMyData());
     }

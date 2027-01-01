@@ -165,7 +165,6 @@ namespace Undercooked.Tests
         [TestCase("phases[4].openPassage", true, "Fase 5 > openPassage")]
         [TestCase("phases[4].lettuce", true, "Fase 5 > lettuce")]
         [TestCase("training.lettuce", true, "training.lettuce")]
-        [TestCase("lastDeliveriesPanel.enabled", true, "lastDeliveriesPanel.enabled")]
         public void FeatureThatDoesNotExistYetIsRefused(string path, bool value, string expectedField)
         {
             Set(path, value);

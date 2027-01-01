@@ -25,17 +25,21 @@ namespace Undercooked.Protocol
         public PhaseConfig Training { get; }
         public IReadOnlyList<PhaseConfig> Phases { get; }
 
+        /// <summary>How many deliveries the panel of the last deliveries looks at. Null: there is no panel.</summary>
+        public int? LastDeliveriesPanel { get; }
+
         /// <summary>The configuration as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
         public ProtocolConfig(string studyCode, int configVersion, IEnumerable<AssistantConfig> assistants,
-            PhaseConfig training, IReadOnlyList<PhaseConfig> phases, JObject source)
+            PhaseConfig training, IReadOnlyList<PhaseConfig> phases, int? lastDeliveriesPanel, JObject source)
         {
             StudyCode = studyCode;
             ConfigVersion = configVersion;
             _assistants = assistants.ToDictionary(a => a.Name);
             Training = training;
             Phases = phases;
+            LastDeliveriesPanel = lastDeliveriesPanel;
             Source = source;
         }
 

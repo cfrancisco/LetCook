@@ -113,7 +113,7 @@ namespace Undercooked.Protocol
             var configVersion = root.Integer("configVersion", 0);
 
             var assistants = ReadAssistants(root);
-            ReadLastDeliveriesPanel(root);
+            int? lastDeliveriesPanel = ReadLastDeliveriesPanel(root);
 
             var trainingSection = root.Object("training");
             var training = ReadPhase(trainingSection, "Treino", warnings);
@@ -128,7 +128,8 @@ namespace Undercooked.Protocol
             }
 
             return problems.Count == 0
-                ? new ProtocolConfig(studyCode, configVersion, assistants, training, phases, source)
+                ? new ProtocolConfig(studyCode, configVersion, assistants, training, phases, lastDeliveriesPanel,
+                    source)
                 : null;
         }
 
@@ -153,12 +154,13 @@ namespace Undercooked.Protocol
             return assistants;
         }
 
-        private static void ReadLastDeliveriesPanel(Section root)
+        private static int? ReadLastDeliveriesPanel(Section root)
         {
             var panel = root.Object("lastDeliveriesPanel");
-            panel.OnlyAvailable("enabled", false, NotAvailable);
-            panel.Integer("size", 1);
+            bool enabled = panel.Boolean("enabled");
+            int size = panel.Integer("size", 1);
             panel.Finish();
+            return enabled ? size : (int?)null;
         }
 
         private static List<PhaseConfig> ReadPhases(Section root, List<string> problems, List<string> warnings)

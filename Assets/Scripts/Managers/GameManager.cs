@@ -120,6 +120,7 @@ namespace Undercooked.Managers
             //_startAtMenuAction = playerInput.currentActionMap["Start@Menu"];
             // _startAtMenuAction.performed += HandleStart;
             textPhaseName.text = levelData.levelName;
+            if (ProtocolSession.Config.LastDeliveriesPanel is int last) DeliveriesPanelUI.Show(textPhaseName, last);
 
             cameraManager.FocusFirstPlayer();
             Debug.Log($"[CamDebug] StartLevelAsync depois de FocusFirstPlayer t={Time.realtimeSinceStartup:F1}s");
