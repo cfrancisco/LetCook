@@ -107,7 +107,7 @@ namespace Undercooked.Managers
                 UI.DialogUI.Open(this.getCurrentLevel().levelName + ": sem ajudante",
                     "Nesta fase não há ajudante, você faz tudo.\n\nPasse pela abertura à esquerda para cortar os alimentos " +
                     (chefDelivery
-                        ? "na tábua. Os pratos prontos podem ser entregues no balcão de entrega do seu lado.\n\n"
+                        ? "na tábua. Os pratos prontos podem ser entregues do seu lado.\n\n"
                         : "na tábua e para levar os pratos prontos ao balcão de entrega.\n\n") +
                     "A tecla ESPAÇO também serve para cortar.",
                     "Começar", this.LoadGameScene);
