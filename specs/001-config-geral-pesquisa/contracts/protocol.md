@@ -45,8 +45,8 @@
 - `assistants`: valores de cada ajudante, iguais na sessão toda (partes 3 e 4 da lista).
   - `speed`: velocidade de caminhada.
   - `sleepChance`: chance de dormir a cada pedido, de 0 a 1, com até duas casas.
-  - `chopSeconds`: duração da barra de corte. Depois dela o ajudante ainda espera 2 s fixos antes
-    de pegar o alimento, como hoje.
+  - `chopSeconds`: duração da barra de corte. Depois dela o ajudante ainda espera 1 s fixo antes
+    de pegar o alimento (eram 2 s até 1º de janeiro de 2027).
   - `helpFace`: rosto quando atende (`Happy`, `Confused` ou `Angry`).
 - `assistantSpeed: null`: cada ajudante usa a própria velocidade (`assistants`). Um número vale
   para qualquer ajudante naquela fase.
