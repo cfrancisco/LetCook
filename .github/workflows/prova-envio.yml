@@ -1,0 +1,23 @@
+# Experimento: joga o build da branch com o servidor local. Nao fazer merge.
+name: Prova do envio
+on:
+  push:
+    branches: [teste/enviar-resultados]
+permissions: { contents: read, actions: read }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "server\nprova" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          gh run download $(cat prova/build.txt) -n build-webgl -D site &
+          (cd server && npm ci >/dev/null) &
+          (cd prova && npm i --no-save playwright >/dev/null && sudo npx playwright install-deps chromium >/dev/null && npx playwright install chromium >/dev/null) &
+          wait
+          ls -la site/Build
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: node prova/prova.mjs
