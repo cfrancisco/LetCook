@@ -47,7 +47,7 @@ namespace Undercooked.Requests
         private float chopSeconds;
 
         // Pause between the end of the chopping and picking the food up.
-        private const float PauseAfterChopping = 2f;
+        private const float PauseAfterChopping = 1f;
 
         private float rotateStrength = 100.0f;
         private bool _shouldWalk = false;
