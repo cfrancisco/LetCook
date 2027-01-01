@@ -1,0 +1,146 @@
+# Descartavel: gera o build desta branch e joga um rascunho no Chrome. Nunca juntar. Nao publica nada.
+name: Prova do rascunho
+on: { push: { branches: [teste/testar-rascunho] } }
+permissions: { contents: read }
+jobs:
+  build:
+    name: Build WebGL
+    # Roda ao mesmo tempo que os testes. Quem espera os dois é a publicação, lá embaixo.
+    runs-on: ubuntu-latest
+    concurrency:
+      # Um push novo cancela o build anterior da mesma branch, que já ficou velho
+      # (os testes já fazem isso, no ci.yml). A publicação nunca é cancelada no meio.
+      group: cd-build-${{ github.ref }}
+      cancel-in-progress: true
+    timeout-minutes: 90
+    steps:
+      - name: Conferir o espaço em disco
+        # A imagem do Unity com suporte a WebGL é grande: quase 8 GB para baixar.
+        # O runner costuma ter uns 86 GB livres, então a limpeza (de 1 a 3 minutos) só roda
+        # se um dia ele vier apertado.
+        id: disco
+        run: |
+          livre=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "Livre: $livre GB"
+          if [ "$livre" -lt 45 ]; then echo "apertado=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Liberar espaço em disco
+        if: steps.disco.outputs.apertado == 'true'
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Restaurar o cache da pasta Library
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-webgl-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-webgl-
+
+      - name: Numerar a versão
+        # Troca o "-dev" da versão do projeto pelo número desta execução do CD, que só cresce:
+        # 0.4.1-dev vira 0.4.1.18. Builds de outra branch ganham "-teste" no fim.
+        # Fica depois do cache porque a chave dele inclui ProjectSettings.
+        id: versao
+        run: |
+          set -euo pipefail
+          arquivo="ProjectSettings/ProjectSettings.asset"
+          base="$(sed -n 's/^  bundleVersion: //p' "$arquivo" | tr -d '\r')"
+          base="${base%-dev}"
+          if ! [[ "$base" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::Versão inesperada em $arquivo: '$base'. O formato é 0.4.1-dev."
+            exit 1
+          fi
+          versao="$base.$GITHUB_RUN_NUMBER"
+          [ "$GITHUB_REF" = "refs/heads/master" ] || versao="$versao-teste"
+          sed -i "s/^  bundleVersion: .*/  bundleVersion: $versao/" "$arquivo"
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "Versão deste build: **v$versao** (commit ${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build WebGL
+        # v6 usa o game-ci CLI, que ativa a licença Personal só com e-mail e senha.
+        # A v4 exige UNITY_LICENSE ou UNITY_SERIAL antes mesmo de abrir o Unity.
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildName: LetsCook
+          # Usa a versão de Player Settings, já numerada no passo "Numerar a versão".
+          versioning: None
+
+      - name: Montar o site
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          set -euo pipefail
+          saida="build/WebGL/LetsCook"
+          if [ ! -f "$saida/index.html" ]; then
+            echo "::error::O build não gerou $saida/index.html"
+            find build -maxdepth 4 | head -50 || true
+            exit 1
+          fi
+          # O index.html traz a versão que o Unity gravou no build; ela tem de ser a deste build.
+          if ! grep -qF "productVersion: \"$VERSAO\"" "$saida/index.html"; then
+            echo "::error::O build não ficou com a versão $VERSAO"
+            grep -n "productVersion" "$saida/index.html" || true
+            exit 1
+          fi
+          mkdir -p _site
+          cp -R "$saida"/. _site/
+          touch _site/.nojekyll
+          # Mantém funcionando o endereço antigo .../BuildWeb/, que aponta para a pasta
+          # BuildWeb da master: ele passa a levar ao build novo, na raiz do site.
+          mkdir -p _site/BuildWeb
+          cat > _site/BuildWeb/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="pt-br">
+            <head>
+              <meta charset="utf-8">
+              <title>Let's Cook</title>
+              <meta http-equiv="refresh" content="0; url=../">
+              <script>location.replace("../" + location.search + location.hash);</script>
+            </head>
+            <body><a href="../">Abrir o Let's Cook</a></body>
+          </html>
+          HTML
+          echo "Arquivos publicados:"
+          ls -la _site _site/Build
+
+      - name: Guardar o build para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-webgl
+          path: _site
+          retention-days: 7
+
+  prova:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { roteiro: [telas, sessao] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: prova }
+      - uses: actions/checkout@v4
+        with: { repository: cfrancisco/letscook-configuracoes, ref: feat/testar-rascunho, path: pagina }
+      - uses: actions/download-artifact@v4
+        with: { name: build-webgl, path: jogo }
+      - run: |
+          mkdir /tmp/run /tmp/out && cp prova/*.mjs /tmp/run; export RAIZ="$PWD"; cd /tmp/run && npm init -y >/dev/null && npm i playwright-core@1.63.0 >/dev/null
+          timeout 4200 node ${{ matrix.roteiro }}.mjs 2>&1 | tee /tmp/out/log.txt
+      - if: always()
+        run: for f in /tmp/out/*; do base64 -w 60000 "$f" | while read -r l; do echo "ARQ $(basename "$f") $l"; done; done
