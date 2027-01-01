@@ -2,6 +2,8 @@
 name: CI (testes Unity)
 on:
   workflow_dispatch:
+    inputs:
+      teste: { type: string, default: FotosNovos }
 permissions:
   contents: read
   checks: write
@@ -24,7 +26,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           testMode: PlayMode
-          customParameters: -testFilter FotosNovos
+          customParameters: -testFilter ${{ inputs.teste }}
           artifactsPath: artifacts
       - name: Mostrar as fotos
         if: always()

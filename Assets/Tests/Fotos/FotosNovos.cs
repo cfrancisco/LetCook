@@ -166,4 +166,17 @@ public class FotosNovos
         yield return PedirCorte("breno-perfeito", 30f);
         DatabaseToCsv.GetInstance().setCurrentLevel(5); Say("  csv: " + DatabaseToCsv.GetInstance().getAssistantModel());
     }
+
+    static void Comprido(JObject j) { foreach (var k in new[] { "assistants", "gamesPerAssistant" }) { var v = j[k]["Fábio"]; ((JObject)j[k]).Property("Fábio").Replace(new JProperty("Guilhermina", v)); } }
+    [UnityTest, Timeout(600000), Order(5)]
+    public IEnumerator NomesCompridos()
+    {
+        Say("== nomes compridos");
+        yield return Abrir(1, 5, j => Comprido(j), "SelectAssistant");
+        var s = Object.FindAnyObjectByType<CharacterSelection>();
+        for (int i = 0; i < 5; i++) { s.NextCharacter(); yield return null; }
+        yield return new WaitForSeconds(0.5f); Foto("5-escolha-guilhermina");
+        s.NextCharacter(); yield return new WaitForSeconds(0.5f); Foto("5-escolha-maria-clara");
+        yield return Abrir(1, 6, j => Comprido(j)); Foto("6-maria-clara-na-cozinha");
+    }
 }
