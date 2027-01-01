@@ -29,10 +29,15 @@ namespace Undercooked.UI
                 _text = FindAnyObjectByType<NotificationUI>()?.GetComponentInChildren<TextMeshProUGUI>(true);
             }
 
-            _text.text = textToDisplay;
-            _text.outlineColor = outlineColor;
+            // The player left the phase: the other scene has nowhere to show the message. In the
+            // browser, using the missing text would stop the whole game.
+            if (_text == null) return;
+
+            var text = _text;
+            text.text = textToDisplay;
+            text.outlineColor = outlineColor;
             await Awaitable.WaitForSecondsAsync(timeToDisplayInSeconds);
-            _text.text = string.Empty;
+            if (text != null) text.text = string.Empty;
         }
     }
     
