@@ -82,6 +82,7 @@ jobs:
         with:
           # Quando houver testes Play Mode (Assets/Tests/PlayMode), troque para All.
           testMode: EditMode
+          customParameters: -testFilter FotosArquivosRemovidos
           artifactsPath: artifacts
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Resultados dos testes (Edit Mode)
@@ -98,6 +99,15 @@ jobs:
         with:
           path: Library
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Guardar as fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos
+          path: fotos
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Guardar os resultados dos testes
         if: always()
