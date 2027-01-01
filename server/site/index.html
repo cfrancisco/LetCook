@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados do Let's Cook</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Let's Cook</h1>
+    <p>Resultados da pesquisa</p>
+  </header>
+
+  <main>
+    <noscript><p class="notice">Esta página precisa de JavaScript para funcionar.</p></noscript>
+
+    <section class="login" id="login" aria-labelledby="login-title">
+      <h2 id="login-title">Entrar</h2>
+      <form class="row" id="login-form">
+        <label class="field grow">Sua senha
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="button strong">Entrar</button>
+      </form>
+      <p class="hint">Cada pesquisador recebe a sua por e-mail. Ao recarregar a página, é preciso digitar de novo.</p>
+      <p class="notice" id="login-error" role="alert" hidden></p>
+    </section>
+
+    <div id="results" hidden>
+      <section aria-labelledby="sessions-title">
+        <div class="heading">
+          <h2 id="sessions-title">Sessões</h2>
+          <p class="who"><span id="who"></span> <button class="text" type="button" id="leave">Sair</button></p>
+        </div>
+
+        <div class="tabs" role="group" aria-label="Quais sessões">
+          <button type="button" id="tab-study" aria-pressed="true"></button>
+          <button type="button" id="tab-test" aria-pressed="false"></button>
+        </div>
+        <p class="hint" id="tab-hint"></p>
+
+        <div class="row">
+          <label class="field grow">Configuração
+            <select id="config-filter"></select>
+          </label>
+          <button class="button" type="button" id="refresh">Atualizar</button>
+          <button class="button strong" type="button" id="download"></button>
+        </div>
+        <p class="status" id="download-status" role="status"></p>
+
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="sessions-title"><table>
+          <thead><tr>
+            <th scope="col">Código</th><th scope="col">Configuração</th><th scope="col">Início</th>
+            <th scope="col">Fim</th><th scope="col">Última fase</th><th scope="col">Situação</th>
+            <th scope="col" class="owner"><span class="unseen">Apagar</span></th>
+          </tr></thead>
+          <tbody id="sessions"></tbody>
+        </table></div>
+        <p class="empty" id="empty" hidden></p>
+        <p class="hint">Os horários são os do computador do participante. Uma sessão incompleta pode estar em andamento.</p>
+      </section>
+
+      <section class="owner" id="researchers-section" aria-labelledby="researchers-title">
+        <h2 id="researchers-title">Pesquisadores</h2>
+        <p class="hint">Só você vê esta parte. Cada pessoa entra com a própria senha e baixa todas as sessões.</p>
+        <form class="row" id="new-researcher">
+          <label class="field grow">Nome
+            <input id="researcher-name" type="text" maxlength="60" autocomplete="off" required>
+          </label>
+          <button class="button strong">Criar senha</button>
+        </form>
+        <p class="notice" id="researcher-error" role="alert" hidden></p>
+
+        <div class="new-password" id="new-password" role="status" hidden>
+          <p>Senha de <b id="new-password-name"></b>. Ela só aparece agora:</p>
+          <p class="password" id="new-password-value"></p>
+          <div class="row">
+            <button class="button" type="button" id="copy-message">Copiar o texto do e-mail</button>
+            <button class="button" type="button" id="hide-password">Já enviei, esconder</button>
+          </div>
+        </div>
+
+        <ul class="people" id="researchers"></ul>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button class="button" value="no" autofocus>Cancelar</button>
+        <button class="button danger" value="yes" id="confirm-yes"></button>
+      </div>
+    </form>
+  </dialog>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>

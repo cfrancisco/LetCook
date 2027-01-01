@@ -1,7 +1,7 @@
 # Contrato: servidor de resultados (entrega 3)
 
-Especificação de 01/01/2027. Nada foi criado ainda: nem código, nem conta. Substitui o antigo
-`api.md`.
+Especificação de 01/01/2027. O servidor e a página estão em `server/`; o jogo ainda não envia nada.
+Substitui o antigo `api.md`.
 
 O jogo envia os resultados ao servidor no fim de cada fase. Cada pesquisador entra em uma página
 com a senha dele e baixa tudo. O download no navegador do participante continua igual.
@@ -22,9 +22,12 @@ do primeiro questionário, do treino e de cada fase, e no fim. São 13 envios em
 PUT /api/sessoes/{sessionId}
 {
   "levels": "level;nickname;...",
-  "config": { "sessionId": "...", "participantCode": "K7M4QX", "startedAt": "...", "endedAt": null, ... }
+  "config": "{\n  \"sessionId\": \"...\", \"participantCode\": \"K7M4QX\", \"startedAt\": \"...\", ..."
 }
 ```
+
+- Os dois arquivos vão como **texto**, e o servidor guarda e devolve o texto como chegou. Assim, o que
+  o pesquisador baixa é igual, letra por letra, ao arquivo baixado no navegador do participante.
 
 - `sessionId` já existe no `_config.json` e identifica a sessão.
 - O `_config.json` ganha três campos: `participantCode`, `startedAt` e `endedAt`. **O CSV não muda.**
@@ -36,7 +39,7 @@ PUT /api/sessoes/{sessionId}
 |---|---|---|
 | 200 | Gravou, ou já tinha um envio igual ou mais novo | Marca como enviado |
 | 400 | Arquivo que não é do jogo, ou `sessionId` diferente do endereço | Não repete; vale o download |
-| 409 | O CSV não continua o que já está guardado | Não repete; vale o download |
+| 409 | O CSV não continua o que já está guardado, a sessão já terminou, ou o código, a hora de início ou o `test` são de outra sessão | Não repete; vale o download |
 | 413 | Mais de 1 MB | Não repete; vale o download |
 | Sem resposta, 429 ou 5xx | Internet ou servidor fora | Tenta de novo |
 
@@ -125,10 +128,11 @@ código, configuração, início, fim, última fase e se terminou.
 - O responsável cria o pesquisador pelo nome. A página sorteia uma senha de 20 letras e números e a
   mostra **uma única vez**, para ele enviar do próprio e-mail junto com o endereço.
 - O servidor guarda só o hash (SHA-256). Perdeu a senha: o responsável gera outra, e a antiga para
-  de valer na hora. Saiu do projeto: desliga.
+  de valer na hora. Saiu do projeto: desliga. Gerar outra senha para alguém desligado religa a pessoa.
 - A senha fica só na memória da página. Recarregar pede de novo.
-- O responsável entra com uma senha própria, guardada como segredo na Cloudflare. Só ele vê a parte
-  de pesquisadores e o botão de apagar uma sessão.
+- O responsável entra com uma senha própria, de pelo menos 16 caracteres, guardada como segredo na
+  Cloudflare (`SENHA_RESPONSAVEL`). Sem ela, ou com uma mais curta, ninguém entra como responsável.
+  Só ele vê a parte de pesquisadores e o botão de apagar uma sessão.
 
 Por que sorteada: uma senha inventada exige um hash lento de propósito, que não cabe nos 10 ms de
 processamento do plano grátis. Com 20 caracteres sorteados, o hash rápido é seguro.
@@ -165,6 +169,9 @@ Limites lidos nas páginas da Cloudflare em 01/01/2027:
 | 100 mil linhas gravadas por dia | menos de 20 | mais de 5 mil sessões por dia |
 | 500 MB por banco | cerca de 30 KB | mais de 10 mil sessões |
 
+- Os limites por dia são da **conta inteira**, divididos com os outros projetos que estiverem nela. Os
+  500 MB são deste banco, dentro de 5 GB por conta. A folga acima supõe que os outros usam pouco.
+- Abrir a página não conta como requisição. **Baixar tudo** conta uma por sessão.
 - Ao passar de um limite diário, o servidor devolve erro até as 21h de Brasília. Os envios ficam
   pendentes no jogo, como em uma queda de internet.
 - A página do produto diz que não precisa de cartão para começar. Se o cadastro pedir, paramos ali.
@@ -186,15 +193,14 @@ Fontes: [Workers](https://developers.cloudflare.com/workers/platform/limits/),
   limite do dia ou o espaço do banco, sem gerar cobrança.
 
 ## Só o responsável pode fazer
-1. Abrir a conta na Cloudflare, no plano grátis, e escolher o nome que entra no endereço
-   (`letscook.<nome>.workers.dev`).
-2. Criar uma chave de acesso limitada a Workers e D1 e salvá-la nos segredos do GitHub, para a
-   publicação ser automática como a do jogo.
+1. Dizer sim à criação do banco e do servidor na conta da Cloudflare.
+2. Criar uma chave de acesso que só alcança o servidor `letscook` e salvá-la nos segredos do GitHub,
+   para a publicação ser automática como a do jogo.
 3. Definir a própria senha de responsável na Cloudflare.
 4. Mandar a senha de cada pesquisador.
 5. Criar o questionário no Google Forms, com as perguntas do código e da hora de início.
 
-Os itens 1 a 3 ganham um passo a passo no PR do servidor.
+O passo a passo dos itens 2 e 3 está em `server/README.md`.
 
 ## Pronto quando
 1. Uma sessão jogada no link de participante aparece completa em **Coleta**, com o mesmo conteúdo

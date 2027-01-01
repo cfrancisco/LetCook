@@ -5,6 +5,10 @@ name: CI (testes Unity)
 
 on:
   pull_request:
+    # O servidor de resultados não usa o Unity e tem os próprios testes (servidor.yml).
+    paths-ignore:
+      - 'server/**'
+      - '.github/workflows/servidor.yml'
   workflow_dispatch:
   workflow_call:
 

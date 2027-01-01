@@ -1,0 +1,182 @@
+/* Same look as the configuration page (letscook-configuracoes): colours, type and buttons of the game. */
+@font-face { font-family: "Boogaloo"; src: url("fontes/boogaloo.ttf"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fontes/atkinson-400.woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fontes/atkinson-700.woff2"); font-weight: 700; font-display: swap; }
+
+/* The colours are the ones of the game's own screens: terracotta walls, wooden counter, tiled floor,
+   amber buttons with a rust rim, and the dark panel of the start screen. */
+:root {
+  color-scheme: light;
+  --ink: #2b2420;
+  --muted: #655849;
+  --tile: #cad6cf;
+  --tile-light: #f0e6d5;
+  --paper: #fffcf6;
+  --line: #e2d6c3;
+  --field: #94826c;
+  --wall: #a24527;
+  --rust: #983813;
+  --rust-deep: #6b2710;
+  --amber: #ffc966;
+  --amber-light: #ffd98f;
+  --wood: #f2b962;
+  --wood-edge: #d6933d;
+  --night: #22302f;
+  --cream: #fff7e6;
+  --leaf: #2f6b14;
+  --tomato: #b3261a;
+  --tomato-pale: #fdebe6;
+  --yolk: #ffe17a;
+  --focus: #0a6a86;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.5 "Atkinson", "Segoe UI", sans-serif;
+  background: repeating-conic-gradient(var(--tile) 0 25%, var(--tile-light) 0 50%) 0 0 / 112px 112px;
+}
+
+/* The kitchen: a terracotta wall, and a wooden counter with today's order on it. */
+.top {
+  --counter: 26px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  padding: 20px max(24px, calc((100vw - 1440px) / 2 + 24px)) calc(var(--counter) + 18px);
+  color: #fff;
+  background:
+    linear-gradient(var(--wood) 0 12px, var(--wood-edge) 12px 15px, var(--rust-deep) 15px) bottom / 100% var(--counter) no-repeat,
+    radial-gradient(circle at 12px 18px, #ffffff24 1.5px, transparent 2px) 0 0 / 74px 58px,
+    radial-gradient(circle at 50px 44px, #5a1d0a40 1.5px, transparent 2px) 0 0 / 92px 70px,
+    var(--wall);
+}
+.top::after {
+  content: "";
+  position: absolute;
+  right: max(28px, calc((100vw - 1440px) / 2 + 28px));
+  bottom: calc(var(--counter) - 8px);
+  width: 222px;
+  height: 78px;
+  background:
+    url("imagens/tomate.webp") 0 100% / 46px auto no-repeat,
+    url("imagens/tomate.webp") 52px 100% / 46px auto no-repeat,
+    url("imagens/sopa.webp") 100% 100% / auto 78px no-repeat;
+}
+h1, h2, .ticket-name { margin: 0; }
+h1 {
+  font: 400 54px/1 "Boogaloo", sans-serif;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 7px var(--rust-deep);
+  paint-order: stroke fill;
+  transform: rotate(-2deg);
+}
+.top p { margin: 0; font-size: 19px; color: var(--cream); }
+h2 { font: 400 31px/1.1 "Boogaloo", sans-serif; letter-spacing: .3px; color: var(--rust); }
+
+main { display: grid; gap: 18px; max-width: 1120px; margin: 0 auto; padding: 24px; }
+#results { display: grid; gap: 18px; min-width: 0; }
+section { min-width: 0; padding: 20px 24px 22px; background: var(--paper); border-radius: 16px; box-shadow: 0 3px 0 #6b27102e; }
+.login { --focus: var(--amber); width: min(100%, 560px); margin: 5vh auto; color: var(--cream); background: var(--night); }
+.login h2 { color: var(--amber); }
+.login .hint { color: #d9d3c4; }
+.login input { color: var(--ink); }
+
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
+.who { margin: 0; color: var(--muted); }
+.row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.field { display: grid; gap: 4px; font-weight: 700; font-size: 15px; }
+.field.grow { flex: 1 1 230px; }
+.hint { margin: 10px 0 0; max-width: 78ch; font-size: 15px; color: var(--muted); }
+.status { margin: 10px 0 0; font-weight: 700; }
+.status:empty { display: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+input, select, button { font: inherit; color: inherit; }
+input, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1.5px solid var(--field);
+  border-radius: 8px;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+/* The buttons of the game: amber, with a rust rim above and below. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 4px 18px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: solid var(--wood-edge);
+  border-width: 3px 1.5px 5px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform .12s, background-color .12s;
+}
+.button:hover { background: #fff0d2; }
+.button.strong { background: var(--amber); border: solid var(--rust); border-width: 4px 0 6px; }
+.button.strong:hover { background: var(--amber-light); transform: rotate(-1deg) scale(1.02); }
+.button:active, .button.strong:active { transform: translateY(2px); }
+.button:disabled, .button.strong:disabled { color: #655849; background: #ece3d5; border-color: #cbbda8; transform: none; cursor: not-allowed; }
+.button.danger { color: #fff; background: var(--tomato); border-color: #7d1810; }
+.button.danger:hover { background: #c6382b; }
+.text { padding: 4px 6px; color: var(--rust); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+.notice { margin: 14px 0 0; padding: 10px 14px; color: var(--tomato); background: var(--tomato-pale); border-radius: 8px; }
+
+/* Study and test never mix: two separate tabs, and the test one is taped off like the test link. */
+.tabs { display: flex; gap: 6px; margin-top: 14px; border-bottom: 3px solid var(--leaf); }
+.tabs:has(#tab-test[aria-pressed="true"]) { border-image: repeating-linear-gradient(-45deg, var(--yolk) 0 10px, var(--night) 10px 20px) 3; }
+.tabs button { min-height: 46px; padding: 4px 20px; font-weight: 700; color: var(--muted); background: #f3eadb; border: 0; border-radius: 12px 12px 0 0; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: #fff; background: var(--leaf); }
+.tabs #tab-test[aria-pressed="true"] { color: var(--yolk); background: var(--night); }
+
+.scroll { position: relative; margin-top: 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 9px 14px 9px 0; text-align: left; white-space: nowrap; }
+thead th { font-size: 14px; vertical-align: bottom; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody th { font-size: 17px; letter-spacing: 1px; }
+.time { font-variant-numeric: tabular-nums; }
+.complete { color: var(--leaf); font-weight: 700; }
+.incomplete { padding: 2px 8px; font-weight: 700; background: var(--yolk); border-radius: 6px; }
+.empty { margin: 14px 0; padding: 24px; text-align: center; background: #f8f1e4; border-radius: 10px; }
+
+.new-password { margin-top: 16px; padding: 14px 18px 18px; background: #fdeed2; border: 2px solid var(--wood-edge); border-radius: 12px; }
+.new-password p { margin: 0; }
+.new-password .password { margin: 8px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; overflow-wrap: anywhere; }
+.people { margin: 16px 0 0; padding: 0; list-style: none; }
+.people li { display: flex; align-items: center; gap: 2px 12px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line); }
+.people .name { flex: 1 1 200px; font-weight: 700; }
+.people .off .name { color: var(--muted); font-weight: 400; }
+
+dialog { width: min(92vw, 480px); padding: 22px 24px 24px; color: var(--ink); background: var(--paper); border: 0; border-top: 12px solid var(--tomato); border-radius: 12px; }
+dialog::backdrop { background: #22302fb3; }
+dialog p { margin: 10px 0 0; }
+dialog .row { justify-content: flex-end; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; z-index: 5; padding: 10px 18px; color: var(--cream); background: var(--night); border-radius: 10px; transform: translateX(-50%); }
+
+@media (max-width: 700px) {
+  main { padding: 14px; gap: 14px; }
+  #results { gap: 14px; }
+  section { padding: 16px; }
+  .tabs button { flex: 1; padding-inline: 8px; }
+  .row .button { flex: 1 1 auto; }
+  .top { padding-inline: 16px; }
+  .top::after { right: 16px; width: 66px; height: 54px; background: url("imagens/sopa.webp") 100% 100% / auto 54px no-repeat; }
+  h1 { font-size: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } .button.strong:hover { transform: none; } }
