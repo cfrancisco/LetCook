@@ -90,11 +90,7 @@ public class AssistentModel : ScriptableObject
         var model = CreateInstance<AssistentModel>();
         model.Nickname = added.Name;
         model.AssistentIndex = index;
-        // The opposite of FaceOfPersonality: the personality column of the CSV follows the same rule
-        // for every helper.
-        model.personality = added.HelpFace == ResponseType.Happy ? PersonalityType.Good
-            : added.HelpFace == ResponseType.Confused ? PersonalityType.Neutral
-            : PersonalityType.Bad;
+        model.personality = added.Personality;
         return model;
     }
 
