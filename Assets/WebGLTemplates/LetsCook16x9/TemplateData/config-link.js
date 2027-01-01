@@ -48,5 +48,16 @@
       .finally(function () { clearTimeout(timer); });
   }
 
-  root.letsCookConfigLink = { nameIn: nameIn, load: load };
+  // Shown under the progress bar while the game opens. Empty without a configuration in the link;
+  // a wrong name is explained by load.
+  function loadingMessage(search) {
+    try {
+      var name = nameIn(search);
+      return name === null ? "" : "Carregando a configuração " + name.replace(/^configuracao-/, "") + "…";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  root.letsCookConfigLink = { nameIn: nameIn, load: load, loadingMessage: loadingMessage };
 })(typeof window !== "undefined" ? window : globalThis);

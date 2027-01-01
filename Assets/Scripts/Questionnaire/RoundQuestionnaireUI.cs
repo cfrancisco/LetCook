@@ -334,7 +334,7 @@ namespace Undercooked.Questionnaire
         /// Gives target the shape, colors and outline of one of the game's own buttons. The label
         /// keeps the questionnaire's font, because the game's button font has no accents ("Próxima").
         /// </summary>
-        private static void CopyButtonLook(Button model, Button target, TextMeshProUGUI label)
+        internal static void CopyButtonLook(Button model, Button target, TextMeshProUGUI label)
         {
             var image = target.GetComponent<Image>();
             var modelImage = model.GetComponent<Image>();
@@ -346,13 +346,7 @@ namespace Undercooked.Questionnaire
                 image.color = modelImage.color;
             }
 
-            // The game's disabled color looks like an enabled button; here the button starts
-            // disabled, so it is the normal color, faded.
-            var colors = model.colors;
-            var disabled = colors.normalColor;
-            disabled.a = DisabledButtonAlpha / colors.colorMultiplier;
-            colors.disabledColor = disabled;
-            target.colors = colors;
+            target.colors = WithFadedDisabledColor(model.colors);
 
             var modelOutline = model.GetComponent<Outline>();
             if (modelOutline != null)
@@ -370,6 +364,18 @@ namespace Undercooked.Questionnaire
             {
                 label.color = modelLabel.color;
             }
+        }
+
+        /// <summary>
+        /// The game's disabled color looks like an enabled button. For the buttons that start
+        /// disabled, this makes it the normal color, faded.
+        /// </summary>
+        internal static ColorBlock WithFadedDisabledColor(ColorBlock colors)
+        {
+            var disabled = colors.normalColor;
+            disabled.a = DisabledButtonAlpha / colors.colorMultiplier;
+            colors.disabledColor = disabled;
+            return colors;
         }
 
         // ------------------------------------------------------------------

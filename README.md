@@ -127,10 +127,16 @@ values of each assistant (speed, chance of sleeping, chopping time, face) are in
   `https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1`. The files, and the page
   where researchers make them, are in
   [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes).
+* The start screen shows the name of the configuration in the link, so give it a neutral name.
+* To try a configuration, add `&teste=1` to its link. The start screen then has **Iniciar fase
+  aleatória**, which goes straight to one of its phases with a random helper. The link of the
+  participants does not have this button; the game without any configuration does.
 * The game reads the configuration when it opens. If anything is invalid, or the one in the link
   can't be loaded, it says what is wrong and does not start.
 * Each session also writes `*_config.json` next to `*_levels.csv`, with the configuration and the
   values used in each phase played.
+* Files that start with `teste_` come from **Iniciar fase aleatória**. Files that start with
+  `incompleta_` come from a session the person left with **Sair** before the end.
 
 ## Display and Self-Report Data
 
@@ -144,7 +150,8 @@ window or the screen, with black bars on the sides, including in fullscreen.
   `0` is the center, `-50` the left/bottom edge, `50` the right/top edge.
 * The value does not depend on the screen resolution: the mouse is converted to the
   1920x1080 design space in which the grid area was measured (`DesignSpaceInput.cs`).
-* `NA` means the participant did not click the grid in that round.
+* `NA` means there was no click on the grid. Now the round can only be sent after a click, so `NA`
+  appears only in older results.
 * Results recorded before this change used `-141` (X) and `-83` (Y) for "no click", and could
   repeat the previous round's answer when the grid was not clicked.
 

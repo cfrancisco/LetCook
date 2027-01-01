@@ -37,7 +37,8 @@ namespace Undercooked
             return folder;
         }
 
-        public static void DownloadFile(string path)
+        /// <summary>downloadName is the name the researcher receives; null keeps the name of the file.</summary>
+        public static void DownloadFile(string path, string downloadName = null)
         {
             if (!File.Exists(path))
             {
@@ -45,9 +46,10 @@ namespace Undercooked
                 return;
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
-            DownloadTextFile(Path.GetFileName(path), File.ReadAllText(path));
+            DownloadTextFile(downloadName ?? Path.GetFileName(path), File.ReadAllText(path));
 #else
-            Debug.Log("[DataExport] Download skipped outside WebGL: " + path);
+            Debug.Log("[DataExport] Download skipped outside WebGL: " + path +
+                (downloadName != null ? " as " + downloadName : ""));
 #endif
         }
     }

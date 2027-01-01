@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import "../../Assets/WebGLTemplates/LetsCook16x9/TemplateData/config-link.js";
 
-const { load } = globalThis.letsCookConfigLink;
+const { load, loadingMessage } = globalThis.letsCookConfigLink;
 const response = (status, body = "") => ({ ok: status === 200, status, text: async () => body });
 const never = () => assert.fail("nothing to download");
 
@@ -19,6 +19,16 @@ test("downloads the file named in the link", async () => {
   const chosen = await load("?config=configuracao-adriana-1", async (url) => { asked = url; return response(200, "{}"); });
   assert.equal(asked, "https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-adriana-1.json");
   assert.deepEqual(chosen, { name: "configuracao-adriana-1", text: "{}" });
+});
+
+test("the link of a test phase loads the same configuration", async () => {
+  const chosen = await load("?config=configuracao-adriana-1&teste=1", async () => response(200, "{}"));
+  assert.equal(chosen.name, "configuracao-adriana-1");
+});
+
+test("says which configuration is being loaded", () => {
+  assert.equal(loadingMessage("?config=configuracao-adriana-1"), "Carregando a configuração adriana-1…");
+  for (const search of ["", "?teste=1", "?config=../x"]) assert.equal(loadingMessage(search), "", search);
 });
 
 test("refuses a name that is not a file of the repository", async () => {

@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DaltonLima.Core;
@@ -24,6 +25,12 @@ namespace Undercooked.Managers
 
         /// <summary>Index of the last phase of the session, set by the configuration.</summary>
         public static int LastLevelIndex => ProtocolSession.Config.Phases.Count;
+
+        /// <summary>
+        /// True while a phase started by "Iniciar fase aleatória" is being played. It is one phase
+        /// only, and its files are marked as a test.
+        /// </summary>
+        public static bool IsTestPhase { get; private set; }
 
         public static int currentLevelIndex = 0;
         public static LevelData currentLevel;
@@ -181,23 +188,63 @@ namespace Undercooked.Managers
         /// </summary>
         public static bool IsSessionOver(int levelIndex)
         {
-            return levelIndex > LastLevelIndex;
+            return IsTestPhase || levelIndex > LastLevelIndex;
+        }
+
+        /// <summary>
+        /// Button "Iniciar fase aleatória": plays one phase of the session's configuration, chosen
+        /// at random with a random helper, without the questionnaire, the written tutorial and the
+        /// training that come before the phases.
+        /// </summary>
+        public void StartTestPhase()
+        {
+            PrepareNextSession();
+            LevelManager.IsTestPhase = true;
+            this.goToLevelN(Random.Range(1, LastLevelIndex + 1));
+
+            var helpers = Resources.LoadAll<AssistentModel>("Assistant").Where(h => h.getGameAvailable() > 0).ToArray();
+            var helper = helpers[Random.Range(0, helpers.Length)];
+            PlayerPrefs.SetInt("selectedCharacter", helper.AssistentIndex); // read by LoadCharacter
+            DatabaseToCsv.GetInstance().setAssistant(helper);
+
+            this.LoadGameScene();
         }
 
         /// <summary>
         /// End of the session: downloads the results, shows the credits and, when the
-        /// participant closes them, goes back to the menu ready for a new session.
+        /// participant closes them, goes back to the menu ready for a new session. A test phase
+        /// has a message in the place of the credits.
         /// </summary>
         public void goToEndGame()
         {
             Debug.Log("[Level Manager] End of the session.");
             DatabaseToCsv.GetInstance().DownloadResults();
-            Credits.CreditsUI.Open(() =>
+            if (IsTestPhase)
             {
-                Time.timeScale = 1f;
-                LevelManager.PrepareNextSession();
-                this.LoadMenuScene();
-            });
+                UI.DialogUI.Open("Fim da fase de teste",
+                    "Os arquivos desta fase foram baixados com \"" + DatabaseToCsv.TestPrefix.TrimEnd('_') +
+                    "\" no nome, para não se misturarem com os dados da pesquisa.",
+                    "Voltar ao início", this.GoBackToMenu);
+                return;
+            }
+            Credits.CreditsUI.Open(this.GoBackToMenu);
+        }
+
+        /// <summary>
+        /// The participant left before the end: downloads what was recorded so far, marked as
+        /// incomplete.
+        /// </summary>
+        public void DownloadIncompleteSession()
+        {
+            if (DatabaseToCsv.HasRecords) DatabaseToCsv.GetInstance().DownloadResults(complete: false);
+        }
+
+        /// <summary>Forgets this session and opens the menu, ready for the next participant.</summary>
+        public void GoBackToMenu()
+        {
+            Time.timeScale = 1f;
+            LevelManager.PrepareNextSession();
+            this.LoadMenuScene();
         }
 
         /// <summary>
@@ -207,6 +254,7 @@ namespace Undercooked.Managers
         private static void PrepareNextSession()
         {
             LevelManager.currentLevelIndex = 0;
+            LevelManager.IsTestPhase = false;
             DatabaseToCsv.EndSession();
             MainDatabase.LifeManager.EndSession();
             GameManager.ResetScore();

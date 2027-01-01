@@ -103,6 +103,7 @@ namespace Undercooked.Managers
             // MenuPanelUI.InitialMenuSetActive(true);
             Debug.Log($"[CamDebug] GameLoop antes do Task.Delay(3000) t={Time.realtimeSinceStartup:F1}s");
             await Awaitable.WaitForSecondsAsync(3f);
+            if (this == null) return; // the player left the scene while this waited
             Debug.Log($"[CamDebug] GameLoop depois do Task.Delay(3000) t={Time.realtimeSinceStartup:F1}s");
             //await StartMainMenuAsync();  // maybe move this out to Start()
             LevelData currentLevel = LevelManager.GetInstance().getCurrentLevel();
@@ -130,6 +131,7 @@ namespace Undercooked.Managers
             notificationBox.SetActive(true);
 
             await DisplayInitialNotifications();
+            if (this == null) return;
             notificationBox.SetActive(false);
 
             orderManager.Init(levelData, _phase);
@@ -257,11 +259,13 @@ namespace Undercooked.Managers
         private async void EndPhase(string message)
         {
             _isPhaseOver = true;
-            // Take control from player
-            // inputController.DisableAllPlayerControllers();
+            // From here on the keys do nothing: the chef stays still and can't ask for help or pause
+            // while the message and the questionnaire are on the screen.
+            FindObjectOfType<PlayerController>()?.DeactivatePlayer();
             notificationBox.SetActive(true);
 
             await NotificationUI.DisplayCenterNotificationAsync(message, new Color(.66f, .367f, .15f), 3f);
+            if (this == null) return;
             notificationBox.SetActive(false);
 
             inputController.OnStartPressedAtMenu -= HandlePausePressed;

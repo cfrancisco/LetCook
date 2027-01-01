@@ -17308,11 +17308,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8956471199036872814, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_fontSize
-      value: 50
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 8956471199036872814, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_fontSizeBase
-      value: 50
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 8956471199036872814, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'

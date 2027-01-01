@@ -43,20 +43,40 @@ public class DatabaseToCsv : ScriptableObject
     private FileManager _fileConfig;
     private ProtocolRecord _protocolRecord;
 
+    // Added to the names of the files, so nobody mixes them with the data of the study.
+    public const string TestPrefix = "teste_";
+    public const string IncompletePrefix = "incompleta_";
+
+    private bool _hasRecords;
+
     public static DatabaseToCsv _instance;
 
     private void Awake()
     {
         this._timestamp = this.GetTimestamp(DateTime.Now);
-        this._basepath = DataExport.ResultsFolder() + this._timestamp;
+        bool isTest = LevelManager.IsTestPhase;
+        this._basepath = UnusedPath(DataExport.ResultsFolder() + (isTest ? TestPrefix : "") + this._timestamp);
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
 
         this._fileConfig = new FileManager(this._basepath + "_config.json");
-        this._protocolRecord = new ProtocolRecord(ProtocolSession.Config);
+        this._protocolRecord = new ProtocolRecord(ProtocolSession.Config, isTest);
 
         this._assistant = CreateInstance<AssistentModel>();
     }
 
+    // Two sessions can start in the same minute, and each one needs its own file.
+    private static string UnusedPath(string path)
+    {
+        string unused = path;
+        for (int i = 2; File.Exists(unused + "_levels.csv"); i++) unused = path + "_" + i;
+        return unused;
+    }
+
+    /// <summary>True from the first questionnaire until the session ends.</summary>
+    public static bool IsSessionOpen => _instance;
+
+    /// <summary>True once something was written in the file of the session.</summary>
+    public static bool HasRecords => _instance && _instance._hasRecords;
 
     public static DatabaseToCsv GetInstance()
     {
@@ -169,7 +189,8 @@ public class DatabaseToCsv : ScriptableObject
 
     public string getAssistantModel()
     {
-        if (this._assistant != null)
+        // Before the first helper is chosen the columns stay empty.
+        if (this._assistant != null && !string.IsNullOrEmpty(this._assistant.Nickname))
         {
 
             Debug.Log("[getAssistantModel] @getAssistantModel " + this._assistant.getMyData());
@@ -192,11 +213,23 @@ public class DatabaseToCsv : ScriptableObject
         this._fileConfig.FlushToStorage();
     }
 
-    // Offers this session's files for download. Called at the end of the session.
-    public void DownloadResults()
+    // Offers this session's files for download. Called when the session ends (complete) or when
+    // the participant leaves before that.
+    public void DownloadResults(bool complete = true)
     {
-        DataExport.DownloadFile(this.fileRecord.FilePath);
-        DataExport.DownloadFile(this._fileConfig.FilePath);
+        if (complete)
+        {
+            this._protocolRecord.MarkComplete();
+            this._fileConfig.replaceContent(this._protocolRecord.ToJson());
+            this._fileConfig.FlushToStorage();
+        }
+        this.Download(this.fileRecord, complete);
+        this.Download(this._fileConfig, complete);
+    }
+
+    private void Download(FileManager file, bool complete)
+    {
+        DataExport.DownloadFile(file.FilePath, complete ? null : IncompletePrefix + Path.GetFileName(file.FilePath));
     }
 
     // Writers
@@ -249,7 +282,8 @@ public class DatabaseToCsv : ScriptableObject
 
     public void writeCSV()
     {
-        this.writeHeader();
+        if (!this._hasRecords) this.writeHeader();
+        this._hasRecords = true;
         this.writeLines();
         this.writeConfig();
         // Each round is kept in browser storage (WebGL) right away.
@@ -318,6 +352,12 @@ public class DatabaseToCsv : ScriptableObject
         this.hasEmojiGridAnswer = true;
     }
 
+
+    // Each time the grid opens the participant has to click it again.
+    public void clearEmojiGridAnswer()
+    {
+        this.hasEmojiGridAnswer = false;
+    }
 
     public void setRoundAnswers(RoundAnswers answers)
     {
