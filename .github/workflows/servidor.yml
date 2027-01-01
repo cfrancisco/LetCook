@@ -75,3 +75,19 @@ jobs:
         run: npm ci
       - if: steps.pronto.outputs.sim
         run: npx wrangler deploy
+      - name: Conferir se está no ar
+        if: steps.pronto.outputs.sim
+        env:
+          SERVIDOR: https://letscook.francisco-a-cabelo.workers.dev
+        run: |
+          # A lista de configurações passa pelo banco, então confere os dois de uma vez.
+          for tentativa in 1 2 3 4 5 6; do
+            if curl -fsS "$SERVIDOR/" | grep -q "Resultados da pesquisa" &&
+               curl -fsS "$SERVIDOR/api/configuracoes" | grep -q '"configs"'; then
+              echo "::notice::No ar: $SERVIDOR"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::O servidor foi publicado, mas não respondeu como devia em $SERVIDOR"
+          exit 1
