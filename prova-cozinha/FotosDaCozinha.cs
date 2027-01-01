@@ -9,6 +9,7 @@ namespace Undercooked.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             Directory.CreateDirectory("fotos");
+            ShaderUtil.allowAsyncCompilation = false;
             var log = new System.Text.StringBuilder();
             foreach (var cena in EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path))
             {
@@ -20,7 +21,8 @@ namespace Undercooked.Tests
                     var rt = new RenderTexture(960, 540, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                     var cams = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
                     var cam = cams.FirstOrDefault(c => c.CompareTag("MainCamera")) ?? cams.First();
-                    cam.targetTexture = rt; cam.Render();
+                    cam.targetTexture = rt;
+                    for (int i = 0; i < 5; i++) { cam.Render(); while (ShaderUtil.anythingCompiling) System.Threading.Thread.Sleep(50); }
                     var tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
                     RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); tex.Apply(); RenderTexture.active = null;
                     File.WriteAllBytes("fotos/" + nome + ".jpg", tex.EncodeToJPG(85));
