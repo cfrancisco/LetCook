@@ -9,7 +9,11 @@ jobs:
   fotos:
     name: Fotos
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        teste: [Desligado, SoPainel, Alface]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -24,7 +28,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           testMode: PlayMode
-          customParameters: -testFilter FotosDoJogo
+          customParameters: -testFilter FotosDoJogo.${{ matrix.teste }}
           artifactsPath: artifacts
       - name: Mostrar as fotos
         if: always()

@@ -91,6 +91,55 @@ public class FotosDoJogo
         yield return null; cam.Render(); cam.Render(); Salvar(Ler(rt).GetPixels(), 1200, 560, "modelo");
     }
 
+    IEnumerator GarantirPedido(IngredientType prato)
+    {
+        var om = Object.FindAnyObjectByType<OrderManager>();
+        var lista = (List<Order>)typeof(OrderManager).GetField("_orders", P).GetValue(om);
+        for (int t = 0; t < 40 && lista.All(o => o.Dish != prato); t++)
+        {
+            if (lista.Count > 2) { typeof(OrderManager).GetMethod("DeactivateSendBackToPool", P).Invoke(om, new object[] { lista[0] }); Object.FindAnyObjectByType<OrdersPanelUI>().RegroupPanelsLeft(); }
+            yield return new WaitForSeconds(2f);
+        }
+        Say("pedidos: " + string.Join(",", lista.Select(o => o.Dish)));
+    }
+
+    IEnumerator Entregar(int pontos, IngredientType prato)
+    {
+        yield return Ir(0f, -0.95f, 0); yield return Espaco("prato no meio"); Assert.IsNull(Mao);
+        int antes = GameManager.Score, contagem = RecentDeliveries.CountOf(prato, 30);
+        yield return Espaco("pede ao ajudante");
+        float limite = Time.time + 60f;
+        while (GameManager.Score == antes && Time.time < limite) yield return null;
+        yield return new WaitForSeconds(1f);
+        Say("pontos " + GameManager.Score + ", " + prato + " no painel " + Object.FindAnyObjectByType<DeliveriesPanelUI>().TextOf(prato));
+        Assert.AreEqual(antes + pontos, GameManager.Score);
+        Assert.AreEqual((contagem + 1).ToString(), Object.FindAnyObjectByType<DeliveriesPanelUI>().TextOf(prato));
+    }
+
+    // Uma sopa de tomate inteira, com o ajudante cortando e entregando.
+    IEnumerator Sopa()
+    {
+        yield return GarantirPedido(IngredientType.Tomato);
+        for (int i = 0; i < 2; i++)
+        {
+            yield return Ir(2f, -3.1f, 180); yield return Espaco("caixa de tomate"); Assert.IsNotNull(Mao as Ingredient);
+            var tomate = (Ingredient)Mao;
+            yield return Ir(0f, -0.95f, 0); yield return Espaco("tomate no meio"); Assert.IsNull(Mao);
+            yield return Espaco("pede para cortar");
+            float limite = Time.time + 60f; Vector3 antes = Vector3.one * 99;
+            while (Time.time < limite && !(tomate.Status == IngredientStatus.Processed && Mathf.Abs(tomate.transform.position.z) < 0.3f && tomate.transform.position == antes)) { antes = tomate.transform.position; yield return new WaitForSeconds(0.5f); }
+            Say("tomate cortado em " + tomate.transform.position + " status " + tomate.Status);
+            yield return Ir(tomate.transform.position.x, -0.95f, 0); yield return Espaco("pega o cortado"); Assert.AreSame(tomate, Mao);
+            yield return Ir(3f, -3.1f, 180); yield return Espaco("panela"); Assert.IsNull(Mao);
+        }
+        var panela = Object.FindObjectsByType<CookingPot>(FindObjectsSortMode.None).First(p => p.Ingredients.Count == 2);
+        float fim = Time.time + 60f; while (!panela.IsCookFinished && Time.time < fim) yield return new WaitForSeconds(0.5f);
+        yield return Ir(1f, -3.1f, 180); yield return Espaco("pega o prato"); Assert.IsNotNull(Mao as Plate);
+        yield return Ir(3f, -3.1f, 180); yield return Espaco("serve a sopa"); Assert.AreEqual(2, ((Plate)Mao).Ingredients.Count);
+        yield return GarantirPedido(IngredientType.Tomato);
+        yield return Entregar(20, IngredientType.Tomato);
+    }
+
     [UnityTest, Timeout(600000), Order(2)]
     public IEnumerator Desligado() { yield return Abrir(false, false); Foto("desligado"); Say("caixa alface ativa? " + Object.FindObjectsByType<IngredientCrate>(FindObjectsSortMode.None).Length); }
 
@@ -101,6 +150,7 @@ public class FotosDoJogo
         for (int i = 0; i < 20; i++) RecentDeliveries.Add(i % 2 == 0 ? IngredientType.Onion : IngredientType.Tomato);
         for (int i = 0; i < 10; i++) RecentDeliveries.Add(IngredientType.Onion);
         yield return new WaitForSeconds(0.5f); Foto("painel");
+        RecentDeliveries.Clear(); yield return Sopa(); yield return Ir(0f, -2.57f, 180); yield return new WaitForSeconds(0.5f); Foto("painel-apos-sopa");
     }
 
     [UnityTest, Timeout(900000), Order(4)]
@@ -108,19 +158,7 @@ public class FotosDoJogo
     {
         yield return Abrir(true, true);
         for (int i = 0; i < 9; i++) RecentDeliveries.Add(i % 3 == 0 ? IngredientType.Onion : IngredientType.Tomato);
-        var om = Object.FindAnyObjectByType<OrderManager>();
-        var lista = (List<Order>)typeof(OrderManager).GetField("_orders", P).GetValue(om);
-        Say("pedidos: " + string.Join(",", lista.Select(o => o.Dish)));
-        if (lista.All(o => o.Dish != IngredientType.Lettuce))
-        {
-            // Sorte sem alface: troca o primeiro pedido, entregando-o de verdade.
-            for (int t = 0; t < 30 && lista.All(o => o.Dish != IngredientType.Lettuce); t++)
-            {
-                if (lista.Count > 0) { var o = lista[0]; typeof(OrderManager).GetMethod("DeactivateSendBackToPool", P).Invoke(om, new object[] { o }); Object.FindAnyObjectByType<OrdersPanelUI>().RegroupPanelsLeft(); }
-                yield return new WaitForSeconds(2.5f);
-            }
-            Say("pedidos: " + string.Join(",", lista.Select(o => o.Dish)));
-        }
+        yield return GarantirPedido(IngredientType.Lettuce);
         yield return new WaitForSeconds(2f);
         yield return Ir(4f, -3.1f, 180); Foto("alface-1-caixa");
         yield return Espaco("caixa"); Assert.AreEqual("Lettuce(Clone)", (Mao as MonoBehaviour)?.name); Assert.AreEqual(IngredientStatus.Processed, (Mao as Ingredient).Status);
@@ -138,17 +176,12 @@ public class FotosDoJogo
         // a terceira vai para um balcao livre, para as maos ficarem vazias
         yield return Ir(5f, -3.1f, 180); yield return Espaco("balcao livre"); Assert.IsNull(Mao);
         yield return Ir(1f, -3.1f, 180); yield return Espaco("pega o prato"); Assert.IsNotNull(Mao as Plate);
-        yield return Ir(0f, -0.95f, 0); yield return Espaco("prato no meio"); Assert.IsNull(Mao);
-        yield return Espaco("pede ao ajudante");
-        yield return new WaitForSeconds(1.5f); Foto("alface-4-pedido-ao-ajudante");
-        int antes = GameManager.Score; float limite = Time.time + 60f;
-        while (GameManager.Score == antes && Time.time < limite) yield return null;
-        yield return new WaitForSeconds(1.5f);
-        Say("pontos " + GameManager.Score + " alfaces no painel " + RecentDeliveries.CountOf(IngredientType.Lettuce, 30));
+        yield return GarantirPedido(IngredientType.Lettuce);
+        yield return Entregar(15, IngredientType.Lettuce);
         yield return Ir(2.4f, -2.6f, 180); yield return new WaitForSeconds(1f); Foto("alface-5-entregue");
-        Assert.AreEqual(15, GameManager.Score); Assert.AreEqual(1, RecentDeliveries.CountOf(IngredientType.Lettuce, 30));
-        var painel = Object.FindAnyObjectByType<DeliveriesPanelUI>(); Assert.AreEqual("1", painel.TextOf(IngredientType.Lettuce));
         Assert.IsEmpty(Object.FindObjectsByType<Plate>(FindObjectsSortMode.None).Where(p => p.HasLettuce));
         yield return new WaitForSeconds(3f); Say("alfaces soltas: " + Object.FindObjectsByType<Ingredient>(FindObjectsSortMode.None).Count(i => i.Type == IngredientType.Lettuce));
+        for (int i = 0; i < 30; i++) RecentDeliveries.Add((IngredientType)new[] { IngredientType.Tomato, IngredientType.Onion, IngredientType.Lettuce }[i % 3]);
+        yield return new WaitForSeconds(6f); Foto("alface-6-cheio");
     }
 }
