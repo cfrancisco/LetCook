@@ -20,6 +20,7 @@ namespace Undercooked.Managers
         private readonly List<Order> _orders = new List<Order>();
         private readonly Queue<Order> _poolOrders = new Queue<Order>();
 
+        private readonly List<OrderData> _dishes = new List<OrderData>();
         private PhaseConfig _phase;
         private WaitForSeconds _intervalBetweenDropsWait;
         private bool _isGeneratorActive;
@@ -44,6 +45,9 @@ namespace Undercooked.Managers
             currentLevel = levelData;
             _phase = phase;
             _orders.Clear();
+            _dishes.Clear();
+            _dishes.AddRange(levelData.orders);
+            if (phase.HasLettuce) _dishes.Add(Resources.Load<OrderData>("OrderData_LettuceSalad"));
             _intervalBetweenDropsWait = new WaitForSeconds(phase.OrderIntervalSeconds);
             _isGeneratorActive = true;
             _generatorCoroutine = StartCoroutine(OrderGeneratorCoroutine());
@@ -148,8 +152,9 @@ namespace Undercooked.Managers
 
         private OrderData GetRandomOrderData()
         {
-            var randomIndex = Random.Range(0, currentLevel.orders.Count);
-            return Instantiate(currentLevel.orders[randomIndex]);
+            // Every dish has the same chance.
+            var randomIndex = Random.Range(0, _dishes.Count);
+            return Instantiate(_dishes[randomIndex]);
         }
 
         private OrderData GetFirstOrderData()

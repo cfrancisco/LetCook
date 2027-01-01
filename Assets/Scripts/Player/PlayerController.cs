@@ -253,6 +253,11 @@ namespace Undercooked.Player
             if (getCountertop && getCountertop.isMiddle)
                 isMiddle = true;
 
+            // The helper does nothing with the lettuce, so there is no request to make: the chef
+            // takes it back from the middle counter as from any other.
+            if (interactable.CurrentPickable is Ingredient { Type: IngredientType.Lettuce })
+                isMiddle = false;
+
             if (isMiddle)
             {
                 Debug.Log("[Player] Chef interacting with element in the Middle Countertop: " + getCountertop?.isMiddle);

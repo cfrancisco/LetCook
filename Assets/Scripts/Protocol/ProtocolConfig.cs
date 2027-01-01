@@ -105,11 +105,17 @@ namespace Undercooked.Protocol
         public int PointsPerPlate { get; }
         public bool SpeedBonus { get; }
 
+        /// <summary>Points of the lettuce dish. Null when the phase doesn't have lettuce.</summary>
+        public int? LettucePoints { get; }
+
+        public bool HasLettuce => LettucePoints.HasValue;
+
         /// <summary>The phase as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
         public PhaseConfig(PhaseEnd end, float chefSpeed, float? assistantSpeed, float orderIntervalSeconds,
-            int maxConcurrentOrders, OrderExpiration expiration, int pointsPerPlate, bool speedBonus, JObject source)
+            int maxConcurrentOrders, OrderExpiration expiration, int pointsPerPlate, bool speedBonus,
+            int? lettucePoints, JObject source)
         {
             End = end;
             ChefSpeed = chefSpeed;
@@ -119,7 +125,14 @@ namespace Undercooked.Protocol
             Expiration = expiration;
             PointsPerPlate = pointsPerPlate;
             SpeedBonus = speedBonus;
+            LettucePoints = lettucePoints;
             Source = source;
+        }
+
+        /// <summary>Points for delivering this dish, without the bonus.</summary>
+        public int PointsFor(IngredientType dish)
+        {
+            return dish == IngredientType.Lettuce && LettucePoints.HasValue ? LettucePoints.Value : PointsPerPlate;
         }
 
         /// <summary>Extra points for a fast delivery: 0, 2, 4 or 6, by how much of the order's time is left.</summary>

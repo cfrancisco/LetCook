@@ -163,13 +163,43 @@ namespace Undercooked.Tests
         [TestCase("phases[4].hasAssistant", false, "Fase 5 > hasAssistant")]
         [TestCase("phases[4].perfectAssistant", true, "Fase 5 > perfectAssistant")]
         [TestCase("phases[4].openPassage", true, "Fase 5 > openPassage")]
-        [TestCase("phases[4].lettuce", true, "Fase 5 > lettuce")]
-        [TestCase("training.lettuce", true, "training.lettuce")]
         public void FeatureThatDoesNotExistYetIsRefused(string path, bool value, string expectedField)
         {
             Set(path, value);
 
             AssertRefused(expectedField + ": ainda não existe");
+        }
+
+        [Test]
+        public void LettuceComesWithItsPoints()
+        {
+            Set("phases[4].lettuce", true);
+            Set("phases[4].lettucePoints", 15);
+
+            var config = ReadValid();
+
+            Assert.AreEqual(15, config.PhaseAt(5).LettucePoints);
+            Assert.AreEqual(15, config.PhaseAt(5).PointsFor(IngredientType.Lettuce));
+            Assert.AreEqual(20, config.PhaseAt(5).PointsFor(IngredientType.Tomato));
+            Assert.IsFalse(config.PhaseAt(4).HasLettuce);
+        }
+
+        [Test]
+        public void LettuceWithoutPointsIsRefused()
+        {
+            Set("phases[4].lettuce", true);
+            AssertRefused("Fase 5 > lettucePoints: campo faltando");
+
+            Set("phases[4].lettucePoints", 0);
+            AssertRefused("Fase 5 > lettucePoints: ");
+        }
+
+        [Test]
+        public void PointsOfALettuceThatIsOffAreRefused()
+        {
+            Set("training.lettucePoints", 15);
+
+            AssertRefused("training.lettucePoints: só existe com a alface ligada");
         }
 
         [Test]
@@ -258,6 +288,20 @@ namespace Undercooked.Tests
 
             Assert.IsTrue(result.IsValid);
             StringAssert.StartsWith("Fase 2: ", result.Warnings.Single());
+        }
+
+        [TestCase(15, 1)]
+        [TestCase(20, 0)]
+        public void ScoreTargetWithLettuceIsAllowedWithAWarningWhenItsPointsAreOther(int points, int warnings)
+        {
+            Phase(2)["end"] = new JObject { ["type"] = "score", ["targetScore"] = 60 };
+            Set("phases[1].lettuce", true);
+            Set("phases[1].lettucePoints", points);
+
+            var result = Read();
+
+            Assert.IsTrue(result.IsValid);
+            Assert.AreEqual(warnings, result.Warnings.Count);
         }
 
         // ------------------------------------------------------------------

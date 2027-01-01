@@ -46,6 +46,13 @@
   é 0.
 - `expiration.seconds`: tempo fixo, o mesmo para todo pedido e depois de cada expiração.
 - `expiration.penalty`: pontos perdidos a cada expiração (número positivo).
+- `lettuce`: a alface nesta fase (o treino tem o seu). Ligada, exige `lettucePoints`, os pontos do
+  prato de alface; desligada, esse campo não pode aparecer. Por isso os arquivos antigos continuam
+  valendo. Com ela:
+  - a caixa de alface ocupa o balcão à direita da panela vermelha, e a alface já sai cortada;
+  - o prato leva 2 alfaces, sem panela, e não mistura com sopa;
+  - o pedido de alface tem a mesma chance dos outros (1 em 3);
+  - o ajudante não prepara alface. Ele entrega o prato quando recebe o pedido, como as sopas.
 - O padrão tem 10 fases como a do exemplo.
 - `lastDeliveriesPanel`: com `enabled`, a tela mostra, no canto superior direito, quantas das últimas
   `size` entregas foram de cada prato, só com o símbolo e o número. Vale para a sessão toda: conta
@@ -79,9 +86,11 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 - soma de `gamesPerAssistant` diferente do número de fases;
 - `index` fora de ordem (1, 2, 3...);
 - `speedBonus` ligado com `expiration` desligada;
-- `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`.
+- `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`;
+- `lettuce` ligada sem `lettucePoints` maior que zero, ou `lettucePoints` com ela desligada.
 
-Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados; expiração que
+Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados, ou com
+alface que vale outra quantidade de pontos; expiração que
 não cabe no tempo da fase.
 
 ### Ainda não implementado
@@ -92,7 +101,6 @@ Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é
 | `hasAssistant` | `true` | 5 |
 | `perfectAssistant` | `false` | 5 |
 | `openPassage` | `false` | 5 |
-| `lettuce` | `false` | 7 |
 
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a

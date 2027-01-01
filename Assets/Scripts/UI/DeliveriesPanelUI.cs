@@ -29,16 +29,19 @@ namespace Undercooked.UI
         private static readonly Color CardColor = Color.white; // the icons have a white circle behind them
         private static readonly Color NumberColor = new Color32(150, 45, 20, 255);
 
-        private static readonly IngredientType[] Dishes = { IngredientType.Tomato, IngredientType.Onion };
-
         private readonly Dictionary<IngredientType, TextMeshProUGUI> _numbers =
             new Dictionary<IngredientType, TextMeshProUGUI>();
 
         private int _last;
+        private List<IngredientType> _dishes;
 
-        /// <summary>Puts the panel in the corner, and the name of the phase right under it.</summary>
+        /// <summary>
+        /// Puts the panel in the corner, and the name of the phase right under it. The lettuce also
+        /// appears in a phase without it while one is still among the last deliveries.
+        /// </summary>
         /// <param name="font">Needs "Ú", which the font of the phase name does not have.</param>
-        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, TMP_FontAsset font, int last)
+        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, TMP_FontAsset font, int last,
+            bool hasLettuce)
         {
             var root = CreateRect("DeliveriesPanel", phaseName.transform.parent);
             // Right after the name, so that whatever covers the name covers the panel too.
@@ -46,6 +49,11 @@ namespace Undercooked.UI
 
             var panel = root.gameObject.AddComponent<DeliveriesPanelUI>();
             panel._last = last;
+            panel._dishes = new List<IngredientType> { IngredientType.Tomato, IngredientType.Onion };
+            if (hasLettuce || RecentDeliveries.CountOf(IngredientType.Lettuce, last) > 0)
+            {
+                panel._dishes.Add(IngredientType.Lettuce);
+            }
             panel.Build(root, font);
             PutUnder(root, phaseName);
             panel.Refresh();
@@ -78,7 +86,7 @@ namespace Undercooked.UI
         private void Build(RectTransform root, TMP_FontAsset font)
         {
             root.anchorMin = root.anchorMax = root.pivot = Vector2.one;
-            root.sizeDelta = new Vector2(SidePadding * 2f + DishWidth * Dishes.Length, TitleHeight + DishesHeight);
+            root.sizeDelta = new Vector2(SidePadding * 2f + DishWidth * _dishes.Count, TitleHeight + DishesHeight);
             root.anchoredPosition = new Vector2(-ScreenMargin, -ScreenMargin);
 
             CreateImage("Card", root, 0f, 0f, root.sizeDelta.x, root.sizeDelta.y).color = CardColor;
@@ -94,22 +102,22 @@ namespace Undercooked.UI
             // The outline of this font is made for the big letters of the HUD: here it covers them.
             title.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
 
-            for (int i = 0; i < Dishes.Length; i++)
+            for (int i = 0; i < _dishes.Count; i++)
             {
                 float left = SidePadding + DishWidth * i;
-                var icon = CreateImage("Icon" + Dishes[i], root, left, TitleHeight + (DishesHeight - IconSize) / 2f,
+                var icon = CreateImage("Icon" + _dishes[i], root, left, TitleHeight + (DishesHeight - IconSize) / 2f,
                     IconSize, IconSize);
-                icon.sprite = Resources.Load<IngredientData>("IngredientData_" + Dishes[i]).sprite;
+                icon.sprite = Resources.Load<IngredientData>("IngredientData_" + _dishes[i]).sprite;
                 icon.preserveAspect = true;
 
-                var number = CreateText("Number" + Dishes[i], root, font, left + IconSize + 6f, TitleHeight,
+                var number = CreateText("Number" + _dishes[i], root, font, left + IconSize + 6f, TitleHeight,
                     DishWidth - IconSize - 8f, DishesHeight);
                 number.alignment = TextAlignmentOptions.Left;
                 number.color = NumberColor;
                 number.enableAutoSizing = true;
                 number.fontSizeMin = 20f;
                 number.fontSizeMax = 46f;
-                _numbers[Dishes[i]] = number;
+                _numbers[_dishes[i]] = number;
             }
         }
 

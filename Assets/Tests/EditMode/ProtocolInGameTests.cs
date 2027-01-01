@@ -271,7 +271,9 @@ namespace Undercooked.Tests
             int before = GameManager.Score;
             try
             {
-                Call(game, "HandleOrderDelivered", null, 2);
+                var order = CreateOrder();
+                order.Setup(Resources.Load<OrderData>("OrderData_TomatoSoup"), ProtocolSession.Config.PhaseAt(1).Expiration);
+                Call(game, "HandleOrderDelivered", order, 2);
                 Assert.AreEqual(before + 17, GameManager.Score, "15 points and 2 of bonus");
                 Call(game, "HandleOrderExpired", new object[] { null });
                 Assert.AreEqual(before + 13, GameManager.Score);

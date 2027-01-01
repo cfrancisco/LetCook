@@ -58,7 +58,7 @@ namespace Undercooked.Tests
         public void NumbersFollowTheDeliveries()
         {
             Deliver(IngredientType.Onion, 1); // in a phase before this one
-            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 3);
+            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 3, false);
             Call(panel, "OnEnable"); // Unity only calls it in Play Mode
             AssertNumbers(panel, tomato: 0, onion: 1);
 
@@ -102,7 +102,7 @@ namespace Undercooked.Tests
         [Test]
         public void HasOnlyTheTitleTheIconsAndTheNumbers()
         {
-            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30);
+            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30, false);
 
             CollectionAssert.AreEquivalent(new[] { "Últimas 30 entregas", "0", "0" },
                 panel.GetComponentsInChildren<TextMeshProUGUI>().Select(t => t.text).ToArray());
@@ -112,11 +112,32 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void LettuceHasItsOwnNumber()
+        {
+            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30, true);
+
+            Assert.AreEqual("0", panel.TextOf(IngredientType.Lettuce));
+            CollectionAssert.AreEqual(new[] { "IconTomato", "IconOnion", "IconLettuce" },
+                panel.GetComponentsInChildren<Image>().Where(i => i.sprite != null).Select(i => i.sprite.name).ToArray());
+        }
+
+        [Test]
+        public void LettuceStaysInAPhaseWithoutItWhileItIsAmongTheLastDeliveries()
+        {
+            Deliver(IngredientType.Lettuce, 1);
+            Assert.AreEqual("1", DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 2, false).TextOf(IngredientType.Lettuce));
+
+            Deliver(IngredientType.Tomato, 2);
+            Assert.AreEqual(2, DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 2, false).GetComponentsInChildren<Image>()
+                .Count(i => i.sprite != null), "Only tomato and onion");
+        }
+
+        [Test]
         public void PanelIsInTheCornerAndThePhaseNameRightUnderIt()
         {
             ((RectTransform)_phaseName.transform.parent).sizeDelta = new Vector2(1920f, 1080f);
 
-            var panel = (RectTransform)DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30).transform;
+            var panel = (RectTransform)DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30, true).transform;
 
             var corners = new Vector3[4]; // from the bottom left one, clockwise
             panel.GetWorldCorners(corners);
