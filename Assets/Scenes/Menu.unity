@@ -16982,18 +16982,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: -12
       objectReference: {fileID: 0}
-    - target: {fileID: 1169938013629118869, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_fontSize
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 1169938013629118869, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_fontSizeBase
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 1169938013629118869, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
-      value: 1801810542
-      objectReference: {fileID: 0}
     - target: {fileID: 1709709956922333198, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -17001,22 +16989,6 @@ PrefabInstance:
     - target: {fileID: 2096007058989243833, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_IsActive
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2571478033857960165, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 450
-      objectReference: {fileID: 0}
-    - target: {fileID: 2571478033857960165, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 90
-      objectReference: {fileID: 0}
-    - target: {fileID: 2734922382321075747, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_EffectDistance.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2734922382321075747, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_EffectDistance.y
-      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 3556720214326457671, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -17277,10 +17249,6 @@ PrefabInstance:
     - target: {fileID: 7401459154728653251, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 455
-      objectReference: {fileID: 0}
-    - target: {fileID: 7455797965202960157, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8270191469104313122, guid: af82868860f0ab941a01ac1d2209301c, type: 3}
       propertyPath: m_EffectDistance.x

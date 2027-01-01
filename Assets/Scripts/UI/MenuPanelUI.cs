@@ -74,8 +74,6 @@ namespace Undercooked.UI
         public static ButtonPressed OnRestartButton;
         public static ButtonPressed OnQuitButton;
 
-        public static string tcleURL = "https://docs.google.com/forms/d/e/1FAIpQLSeMqLmTxSFulc4KPXU5il2pyfCibxn5x1h-YXgw9uVXLbWf0Q/viewform";
-
         private void Awake()
         {
             _initalMenuCanvasGroup = initialMenu.GetComponent<CanvasGroup>();
@@ -312,11 +310,6 @@ namespace Undercooked.UI
             LevelManager.GetInstance().LoadTutorialScene();
         }
 
-        public static void HandleOpenTCLE()
-        {
-            Debug.Log("[Clicked] Open TCLE Button was clicked.");
-            Application.OpenURL(tcleURL);
-        }
 
 
 
