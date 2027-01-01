@@ -1,6 +1,9 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UnityEngine;
+
+[assembly: InternalsVisibleTo("Undercooked.Tests.EditMode")]
 
 namespace Undercooked
 {
@@ -15,6 +18,10 @@ namespace Undercooked
         private static extern void DownloadTextFile(string fileName, string content);
 #endif
 
+        // Set only by the automated tests, so they write to a temporary folder and never to
+        // the folder with the research data. The game leaves it null.
+        internal static string FolderOverride;
+
         public static string ResultsFolder()
         {
 #if UNITY_EDITOR
@@ -22,11 +29,16 @@ namespace Undercooked
 #else
             string folder = Application.persistentDataPath + "/results/";
 #endif
+            if (FolderOverride != null)
+            {
+                folder = FolderOverride;
+            }
             Directory.CreateDirectory(folder);
             return folder;
         }
 
-        public static void DownloadFile(string path)
+        /// <summary>downloadName is the name the researcher receives; null keeps the name of the file.</summary>
+        public static void DownloadFile(string path, string downloadName = null)
         {
             if (!File.Exists(path))
             {
@@ -34,9 +46,10 @@ namespace Undercooked
                 return;
             }
 #if UNITY_WEBGL && !UNITY_EDITOR
-            DownloadTextFile(Path.GetFileName(path), File.ReadAllText(path));
+            DownloadTextFile(downloadName ?? Path.GetFileName(path), File.ReadAllText(path));
 #else
-            Debug.Log("[DataExport] Download skipped outside WebGL: " + path);
+            Debug.Log("[DataExport] Download skipped outside WebGL: " + path +
+                (downloadName != null ? " as " + downloadName : ""));
 #endif
         }
     }

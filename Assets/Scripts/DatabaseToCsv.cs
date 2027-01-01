@@ -6,6 +6,7 @@ using Undercooked.Requests;
 using Undercooked;
 using Undercooked.Managers;
 using Undercooked.Model;
+using Undercooked.Protocol;
 using Undercooked.Questionnaire;
 
 public class DatabaseToCsv : ScriptableObject
@@ -37,20 +38,45 @@ public class DatabaseToCsv : ScriptableObject
     public const string EmojiGridNoAnswer = EmojiGridMath.NoAnswer;
 
     [SerializeField] public FileManager fileRecord;
-    [SerializeField] public FileManager filePanas;
+
+    // The configuration used in the session (*_config.json).
+    private FileManager _fileConfig;
+    private ProtocolRecord _protocolRecord;
+
+    // Added to the names of the files, so nobody mixes them with the data of the study.
+    public const string TestPrefix = "teste_";
+    public const string IncompletePrefix = "incompleta_";
+
+    private bool _hasRecords;
 
     public static DatabaseToCsv _instance;
 
     private void Awake()
     {
         this._timestamp = this.GetTimestamp(DateTime.Now);
-        this._basepath = DataExport.ResultsFolder() + this._timestamp;
+        bool isTest = LevelManager.IsTestPhase;
+        this._basepath = UnusedPath(DataExport.ResultsFolder() + (isTest ? TestPrefix : "") + this._timestamp);
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
-        this.filePanas = new FileManager(this._basepath + "_panas.csv");
+
+        this._fileConfig = new FileManager(this._basepath + "_config.json");
+        this._protocolRecord = new ProtocolRecord(ProtocolSession.Config, isTest);
 
         this._assistant = CreateInstance<AssistentModel>();
     }
 
+    // Two sessions can start in the same minute, and each one needs its own file.
+    private static string UnusedPath(string path)
+    {
+        string unused = path;
+        for (int i = 2; File.Exists(unused + "_levels.csv"); i++) unused = path + "_" + i;
+        return unused;
+    }
+
+    /// <summary>True from the first questionnaire until the session ends.</summary>
+    public static bool IsSessionOpen => _instance;
+
+    /// <summary>True once something was written in the file of the session.</summary>
+    public static bool HasRecords => _instance && _instance._hasRecords;
 
     public static DatabaseToCsv GetInstance()
     {
@@ -67,6 +93,21 @@ public class DatabaseToCsv : ScriptableObject
             _instance.Start();
         }
         return _instance;
+    }
+
+    /// <summary>
+    /// Forgets this session. The next participant gets a new instance, with a new file, the next
+    /// time GetInstance is called. The files already written stay where they are.
+    /// </summary>
+    public static void EndSession()
+    {
+        if (_instance)
+        {
+            OrderManager.OnOrderDelivered -= _instance.HandleOrderDelivered;
+            // Immediate, because GetInstance would still find an instance waiting to be destroyed.
+            DestroyImmediate(_instance);
+        }
+        _instance = null;
     }
 
 
@@ -116,11 +157,6 @@ public class DatabaseToCsv : ScriptableObject
         return "timestamp Start;timestamp End;action Requested;faceShown;Was Realized;";
     }
 
-    public string getHeaderPanas()
-    {
-        return "Question 0; Answer 0; Question 1; Answer 1; Question 2; Answer 2; Question 3; Answer 3; Question 4; Answer 4;";
-    }
-
     public string getHeaderRoundQuestions()
     {
         return RoundAnswers.Header();
@@ -153,57 +189,47 @@ public class DatabaseToCsv : ScriptableObject
 
     public string getAssistantModel()
     {
-        if (this._assistant != null)
+        // Before the first helper is chosen the columns stay empty.
+        if (this._assistant != null && !string.IsNullOrEmpty(this._assistant.Nickname))
         {
 
             Debug.Log("[getAssistantModel] @getAssistantModel " + this._assistant.getMyData());
+            // _level and not the current level: the game has already moved on when this is written.
+            var effective = this._assistant.EffectiveIn(this._level);
             return this._assistant.Nickname + ";" +
-             this._assistant.movementSpeed + ";" +
-             (this._assistant.probalityToSleep * 100).ToString() + ";" +
+             // Always with a point: a phase can use 2.5, and a computer in Portuguese would write 2,5.
+             effective.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture) + ";" +
+             effective.SleepPercent + ";" +
              this._assistant.getGameAvailable() + ";" +
              this._assistant.personality.ToString() + ";";
         }
         return ";;;;;";
     }
 
-    public void writeHeaderPanas(int baseIndex)
-    {
-        var textHeader = this.getHeaderPanas();
-        this.filePanas.writeLine(textHeader);
-    }
-
-    public void writePanas(CurrentAnswer[] currentAnswers, int baseIndex)
-    {
-        Debug.Log("[DatabaseToCsv] Write 5 PANAS answers. ");
-        var textQuestion = "";
-
-
-        for (int i = 0; i < currentAnswers.Length; i++)
-        {
-            textQuestion += currentAnswers[i].question + ";" + currentAnswers[i].answerIndex + ";";
-        }
-        this.filePanas.writeLine(textQuestion);
-        this.Persist();
-    }
-
-    public void writeFooterPanas()
-    {
-        this.filePanas.writeLine(";;;;;;;;;;");
-        this.Persist();
-    }
-
     // Keeps the CSVs in browser storage (WebGL) right after each write.
     private void Persist()
     {
         this.fileRecord.FlushToStorage();
-        this.filePanas.FlushToStorage();
+        this._fileConfig.FlushToStorage();
     }
 
-    // Offers this session's CSVs for download. Called at the end of the session.
-    public void DownloadResults()
+    // Offers this session's files for download. Called when the session ends (complete) or when
+    // the participant leaves before that.
+    public void DownloadResults(bool complete = true)
     {
-        DataExport.DownloadFile(this.fileRecord.FilePath);
-        DataExport.DownloadFile(this.filePanas.FilePath);
+        if (complete)
+        {
+            this._protocolRecord.MarkComplete();
+            this._fileConfig.replaceContent(this._protocolRecord.ToJson());
+            this._fileConfig.FlushToStorage();
+        }
+        this.Download(this.fileRecord, complete);
+        this.Download(this._fileConfig, complete);
+    }
+
+    private void Download(FileManager file, bool complete)
+    {
+        DataExport.DownloadFile(file.FilePath, complete ? null : IncompletePrefix + Path.GetFileName(file.FilePath));
     }
 
     // Writers
@@ -256,11 +282,22 @@ public class DatabaseToCsv : ScriptableObject
 
     public void writeCSV()
     {
-        this.writeHeader();
+        if (!this._hasRecords) this.writeHeader();
+        this._hasRecords = true;
         this.writeLines();
+        this.writeConfig();
+        // Each round is kept in browser storage (WebGL) right away.
+        this.Persist();
         // The next round starts without answers, so a round without the questionnaire is
         // recorded as NA instead of repeating the previous round's answers.
         this._roundAnswers = null;
+    }
+
+    // Rewritten after each phase, so an interrupted session keeps the phases already played.
+    private void writeConfig()
+    {
+        this._protocolRecord.AddPlayed(ProtocolSession.Config, this._level, this._assistant?.Nickname);
+        this._fileConfig.replaceContent(this._protocolRecord.ToJson());
     }
 
     // Handlers
@@ -270,13 +307,7 @@ public class DatabaseToCsv : ScriptableObject
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > Current Score: " + GameManager.Score);
         this.numberOfDelivery += 1;
 
-        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.Nickname + ";" +
-            this._assistant.movementSpeed + ";" +
-            (this._assistant.probalityToSleep * 100).ToString() + ";" +
-            this._assistant.getGameAvailable() + ";" +
-            this._assistant.personality.ToString() + ";");
-
-
+        Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.getMyData());
     }
 
     // Setters
@@ -321,6 +352,12 @@ public class DatabaseToCsv : ScriptableObject
         this.hasEmojiGridAnswer = true;
     }
 
+
+    // Each time the grid opens the participant has to click it again.
+    public void clearEmojiGridAnswer()
+    {
+        this.hasEmojiGridAnswer = false;
+    }
 
     public void setRoundAnswers(RoundAnswers answers)
     {

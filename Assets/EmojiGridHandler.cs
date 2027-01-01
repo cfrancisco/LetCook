@@ -38,7 +38,9 @@ namespace Undercooked
             if (overGrid && Input.GetMouseButton(0))
             {
                 DesignSpaceInput.MoveToScreenPoint(this._joystickMood.transform, screenPoint);
+                bool firstClick = !DatabaseToCsv.GetInstance().hasEmojiGridAnswer;
                 DatabaseToCsv.GetInstance().setLastEmojiGrid(ToGridValue(designPoint));
+                if (firstClick) UI.MenuPanelUI.RefreshEmojiGridSendButton();
             }
         }
 

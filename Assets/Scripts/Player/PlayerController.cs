@@ -4,6 +4,8 @@ using Undercooked.Appliances;
 using Undercooked.Model;
 using Undercooked.Requests;
 using Undercooked.Data;
+using Undercooked.Managers;
+using Undercooked.Protocol;
 using Undercooked.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -92,6 +94,7 @@ namespace Undercooked.Player
 
         private void Start()
         {
+            movementSpeed = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex).ChefSpeed;
             this.ActivatePlayer();
         }
 
@@ -119,6 +122,8 @@ namespace Undercooked.Player
         {
             _isActive = false;
             UnsubscribeControllerEvents();
+            // Otherwise the chef keeps sliding with the last speed.
+            if (playerRigidbody) playerRigidbody.linearVelocity = Vector3.zero;
             animator.SetFloat(_velocityHash, 0f);
             selector.gameObject.SetActive(false);
         }
@@ -283,7 +288,6 @@ namespace Undercooked.Player
                 if (!isInMyHand)
                 {
 
-                    TutorialManager.isTomateCutting = true;
                     if (TutorialManager.isReady)
                         TutorialManager.isDelivering = true;
 

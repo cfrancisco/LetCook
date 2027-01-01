@@ -116,6 +116,28 @@ Behavioral parameters:
 
 ---
 
+## Session Configuration
+
+Number of phases, time or score that ends each phase, speeds, orders, expiration, points and the
+values of each assistant (speed, chance of sleeping, chopping time, face) are in
+`Assets/Resources/protocol-default.json`. The fields and rules are described in
+[`contracts/protocol.md`](specs/001-config-geral-pesquisa/contracts/protocol.md).
+
+* A link can open the game with another configuration, without a new build:
+  `https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1`. The files, and the page
+  where researchers make them, are in
+  [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes).
+* The start screen shows the name of the configuration in the link, so give it a neutral name.
+* To try a configuration, add `&teste=1` to its link. The start screen then has **Iniciar fase
+  aleatória**, which goes straight to one of its phases with a random helper. The link of the
+  participants does not have this button; the game without any configuration does.
+* The game reads the configuration when it opens. If anything is invalid, or the one in the link
+  can't be loaded, it says what is wrong and does not start.
+* Each session also writes `*_config.json` next to `*_levels.csv`, with the configuration and the
+  values used in each phase played.
+* Files that start with `teste_` come from **Iniciar fase aleatória**. Files that start with
+  `incompleta_` come from a session the person left with **Sair** before the end.
+
 ## Display and Self-Report Data
 
 **Screen proportion.** The WebGL build always runs at **16:9**. The page template
@@ -128,7 +150,8 @@ window or the screen, with black bars on the sides, including in fullscreen.
   `0` is the center, `-50` the left/bottom edge, `50` the right/top edge.
 * The value does not depend on the screen resolution: the mouse is converted to the
   1920x1080 design space in which the grid area was measured (`DesignSpaceInput.cs`).
-* `NA` means the participant did not click the grid in that round.
+* `NA` means there was no click on the grid. Now the round can only be sent after a click, so `NA`
+  appears only in older results.
 * Results recorded before this change used `-141` (X) and `-83` (Y) for "no click", and could
   repeat the previous round's answer when the grid was not clicked.
 
@@ -139,13 +162,22 @@ are unchanged, and `-1` still means "no click".
 
 * **CI** (`.github/workflows/ci.yml`): every pull request runs the Edit Mode tests in Unity
   (GameCI), and the results show up as a check on the PR.
-* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests, builds WebGL and,
-  once the repository variable `PAGES_VIA_ACTIONS` is `true`, publishes the build to GitHub Pages.
+* **CD** (`.github/workflows/cd.yml`): every push to `master` runs the tests and the WebGL build
+  side by side. Only when both succeed, and only from `master`, the build is published to GitHub
+  Pages (repository variable `PAGES_VIA_ACTIONS` set to `true`). A newer push cancels a build still
+  running, and a push that only touches docs or specs starts no build.
   The old `/BuildWeb/` address redirects to the new build.
+* **Game version**: the corner of the start screen shows it. Every CD build gets its own number,
+  the number of the workflow run: `v0.4.1.18` is build 18, and a higher last number is a newer
+  build. `v0.4.1.18-teste` was built from another branch. `v0.4.1-dev` is the Editor or a build
+  made on someone's computer, which has no number of its own. To change the `0.4.1` part, edit
+  Player Settings > Version and keep the `-dev` ending.
 * Both need the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD` (Unity Personal license,
   activated with the Unity account on each run).
 * The Unity version comes from `ProjectSettings/ProjectVersion.txt`. Packages referenced by a path
   on someone's own computer (`file:C:/...` in `Packages/manifest.json`) cannot be found in CI.
+* Only `master` saves the Unity `Library` cache; pull requests just read it. This keeps the caches
+  under GitHub's 10 GB limit, so builds don't have to import every asset again.
 * **AI review** (`.github/workflows/revisao-ia.yml`): Claude reviews every pull request opened
   from a branch of this repository and comments on it. Needs the Claude GitHub App installed and
   the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).

@@ -93,6 +93,8 @@ namespace Undercooked.UI
 
             orderImage.sprite = Order.OrderData.sprite;
             _initialRemainingTime = Order.InitialRemainingTime;
+            // The bar starts full, and stays full when orders don't expire.
+            HandleUpdatedCountdown(Order.RemainingTime);
             
             for (var i = 0; i < Order.OrderData.ingredients.Count; i++)
             {

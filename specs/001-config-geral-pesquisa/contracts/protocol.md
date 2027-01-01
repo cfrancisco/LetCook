@@ -6,8 +6,15 @@
   "studyCode": "padrao",
   "configVersion": 0,
   "gamesPerAssistant": { "Ana": 2, "Breno": 2, "Carlos": 2, "Danilo": 2, "Eva": 2 },
+  "assistants": {
+    "Ana": { "speed": 4, "sleepChance": 0.1, "chopSeconds": 3, "helpFace": "Happy" },
+    "Breno": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" },
+    "Carlos": { "speed": 2, "sleepChance": 0.2, "chopSeconds": 3, "helpFace": "Confused" },
+    "Danilo": { "speed": 3, "sleepChance": 0.3, "chopSeconds": 3, "helpFace": "Happy" },
+    "Eva": { "speed": 1, "sleepChance": 0.6, "chopSeconds": 3, "helpFace": "Angry" }
+  },
   "lastDeliveriesPanel": { "enabled": false, "size": 30 },
-  "training": { "...": "mesmos campos de uma fase; end.seconds = 120" },
+  "training": { "...": "mesmos campos de uma fase, sem index; end.seconds = 120" },
   "phases": [
     {
       "index": 1,
@@ -28,11 +35,71 @@
 ```
 
 - `end.type`: `time` (com `seconds`) ou `score` (com `targetScore`). Só um.
-- `assistantSpeed: null`: cada ajudante usa a própria velocidade. Com `perfectAssistant`, o
-  padrão é 4 e a chance de dormir é 0.
+- `assistants`: valores de cada ajudante, iguais na sessão toda (partes 3 e 4 da lista).
+  - `speed`: velocidade de caminhada.
+  - `sleepChance`: chance de dormir a cada pedido, de 0 a 1, com até duas casas.
+  - `chopSeconds`: duração da barra de corte. Depois dela o ajudante ainda espera 2 s fixos antes
+    de pegar o alimento, como hoje.
+  - `helpFace`: rosto quando atende (`Happy`, `Confused` ou `Angry`).
+- `assistantSpeed: null`: cada ajudante usa a própria velocidade (`assistants`). Um número vale
+  para qualquer ajudante naquela fase. Com `perfectAssistant`, o padrão é 4 e a chance de dormir
+  é 0.
+- `expiration.seconds`: tempo fixo, o mesmo para todo pedido e depois de cada expiração.
+- `expiration.penalty`: pontos perdidos a cada expiração (número positivo).
 - O padrão tem 10 fases como a do exemplo.
 - `schemaVersion` desconhecida: o jogo avisa e não começa.
 
+## Onde fica e quando é lido
+O jogo lê a configuração uma vez, ao abrir, e usa até o fim da sessão. O link do jogo diz qual:
+
+| Link | Configuração usada |
+|---|---|
+| `.../LetCook/` | O arquivo embutido, `Assets/Resources/protocol-default.json`. Mudou o arquivo, precisa gerar um build novo. |
+| `.../LetCook/?config=configuracao-adriana-1` | `configuracoes/configuracao-adriana-1.json`, publicado pelo repositório [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes). Não precisa de build novo. |
+| `.../LetCook/?config=configuracao-adriana-1&teste=1` | A mesma. Este é o link de teste: a tela inicial mostra o botão "Iniciar fase aleatória", que o link do participante não tem. |
+
+- A tela inicial mostra o nome da configuração do link. O participante também vê esse nome.
+- Antes, o jogo só lia o arquivo embutido.
+- A página do jogo baixa a configuração do link antes de abrir o jogo. Se o nome está errado, o
+  arquivo não existe ou a internet falha, ela avisa, oferece tentar de novo e o jogo não começa.
+  O padrão nunca entra no lugar.
+- O nome é formado por `studyCode` e `configVersion`: `configuracao-<studyCode>-<configVersion>`,
+  com letras minúsculas sem acento, números e hífen.
+- O endereço das configurações fica em `Assets/WebGLTemplates/LetsCook16x9/TemplateData/config-link.js`.
+
+## Validação
+O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e não começa:
+- campo faltando, desconhecido ou repetido;
+- tempo, velocidades, `chopSeconds`, intervalo ou pontos que não sejam maiores que zero;
+- `sleepChance` fora de 0 a 1; `maxConcurrent` fora de 1 a 5;
+- soma de `gamesPerAssistant` diferente do número de fases;
+- `index` fora de ordem (1, 2, 3...);
+- `speedBonus` ligado com `expiration` desligada;
+- `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`.
+
+Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados; expiração que
+não cabe no tempo da fase.
+
+### Ainda não implementado
+Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é recusado com aviso:
+
+| Campo | Único valor aceito | Entrega |
+|---|---|---|
+| `hasAssistant` | `true` | 5 |
+| `perfectAssistant` | `false` | 5 |
+| `openPassage` | `false` | 5 |
+| `lastDeliveriesPanel.enabled` | `false` | 6 |
+| `lettuce` | `false` | 7 |
+
 ## Registro da sessão (config.json)
-A configuração acima, mais `sessionId`, `gameVersion` e, em `played[]`, uma entrada por fase
-jogada: fase, ajudante, valores efetivos (velocidade e chance de dormir usadas).
+Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
+configuração acima, mais `sessionId`, `gameVersion`, `linkConfig` (o nome que veio no link, ou
+`null` se foi a embutida), `test` (`true` só na fase aleatória de teste), `complete` (`false` se a
+sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
+- `level`: o mesmo número do CSV (0 é o treino);
+- os campos da fase, como na configuração;
+- `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
+  `sleepChance`, `chopSeconds`, `helpFace`).
+
+Os dois arquivos de uma fase de teste começam com `teste_`. Os de uma sessão interrompida pelo botão
+"Sair" são baixados com `incompleta_` no começo do nome.

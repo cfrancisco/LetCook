@@ -32,28 +32,48 @@ namespace Undercooked.Tests
         }
 
         [Test]
-        public void EapbItemTextUsesTheMomentLeadIn()
+        public void EapbInstructionIsInThePresentTense()
         {
-            Assert.AreEqual("Em relação a este momento, o quanto você se sente feliz?",
-                RoundQuestionsConfig.EapbItems[0].Text);
+            Assert.AreEqual("Indique o quanto você sente cada emoção listada abaixo",
+                RoundQuestionsConfig.EapbInstruction);
         }
 
         [Test]
-        public void EapbScaleIsOneToFiveWithTheFiveAnchorsOfThePage()
+        public void EapbLeadInAppearsOnceAndEachItemContinuesIt()
         {
-            Assert.AreEqual(1, RoundQuestionsConfig.EapbMin);
-            Assert.AreEqual(5, RoundQuestionsConfig.EapbMax);
+            Assert.AreEqual("Em relação a este momento...", RoundQuestionsConfig.EapbLeadIn);
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    "o quanto você se sente feliz?",
+                    "o quanto você se sente encantado(a)?",
+                    "o quanto você se sente disposto(a)?",
+                    "o quanto você se sente bravo(a)?",
+                    "o quanto você se sente triste?",
+                    "o quanto você se sente ansioso(a)?",
+                    "o quanto você se sente aterrorizado(a)?",
+                    "o quanto você se sente humilhado(a)?",
+                    "o quanto você se sente sozinho(a)?",
+                },
+                RoundQuestionsConfig.EapbItems.Select(i => i.Text).ToArray());
+        }
+
+        [Test]
+        public void EapbScaleIsZeroToHundredWithTheFiveAnchorsOfThePage()
+        {
+            Assert.AreEqual(0, RoundQuestionsConfig.EapbMin);
+            Assert.AreEqual(100, RoundQuestionsConfig.EapbMax);
             CollectionAssert.AreEqual(
                 new[] { "Muito pouco ou nada", "Um pouco", "Moderadamente", "Bastante", "Extremamente" },
                 RoundQuestionsConfig.EapbAnchors);
         }
 
         [Test]
-        public void EapbLabelsSitOnEachValue()
+        public void EapbLabelsAreEvenlySpacedMarks()
         {
             var labels = RoundQuestionsConfig.EapbLabels();
 
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 }, labels.Select(l => l.Value).ToArray());
+            CollectionAssert.AreEqual(new[] { 0, 25, 50, 75, 100 }, labels.Select(l => l.Value).ToArray());
             CollectionAssert.AreEqual(RoundQuestionsConfig.EapbAnchors, labels.Select(l => l.Text).ToArray());
         }
 

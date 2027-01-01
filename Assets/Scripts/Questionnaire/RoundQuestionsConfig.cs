@@ -12,18 +12,25 @@ namespace Undercooked.Questionnaire
     public static class RoundQuestionsConfig
     {
         // ------------------------------------------------------------------
-        // EAPB (9 items, 1 to 5)
+        // EAPB (9 items)
         // ------------------------------------------------------------------
 
-        /// <summary>Instruction shown above the EAPB items (same text as the page).</summary>
-        public const string EapbInstruction = "Indique o quanto você sentiu de cada emoção listada abaixo";
+        /// <summary>
+        /// Instruction shown above the EAPB items. The page says "Indique o quanto você sentiu de
+        /// cada emoção listada abaixo"; here it is in the present tense, like the items (decided
+        /// Dec 29, 2026).
+        /// </summary>
+        public const string EapbInstruction = "Indique o quanto você sente cada emoção listada abaixo";
 
         /// <summary>
-        /// Text of each EAPB item; {0} is replaced by the emotion word.
+        /// Beginning of every EAPB item, shown once above the list; each item continues it.
         /// The page says "Durante a última semana, o quanto você se sentiu ...?"; after a round it
         /// asks about this moment, in the present tense (decided Dec 28, 2026).
         /// </summary>
-        public const string EapbItemTemplate = "Em relação a este momento, o quanto você se sente {0}?";
+        public const string EapbLeadIn = "Em relação a este momento...";
+
+        /// <summary>Rest of each EAPB item, after EapbLeadIn; {0} is replaced by the emotion word.</summary>
+        public const string EapbItemTemplate = "o quanto você se sente {0}?";
 
         /// <summary>
         /// EAPB items in the page's order. Column is the name of the results column.
@@ -44,11 +51,19 @@ namespace Undercooked.Questionnaire
             new EapbItem("EAPB_sozinho",      "sozinho(a)",      "afeto-negativo"),
         };
 
-        /// <summary>Slider values of the EAPB, as on the page (radio values 1 to 5).</summary>
-        public const int EapbMin = 1;
-        public const int EapbMax = 5;
+        /// <summary>
+        /// true: the EAPB sliders move freely and record 0 to 100, with the five anchors as
+        /// reference marks at 0, 25, 50, 75 and 100 (decided Dec 29, 2026).
+        /// false: they stop only at the five anchors and record 1 to 5, as on the page and as
+        /// every results file recorded before this change. To convert: 1 + value / 25.
+        /// </summary>
+        public const bool EapbContinuous = true;
 
-        /// <summary>One anchor per value, from EapbMin to EapbMax (same labels as the page).</summary>
+        /// <summary>Slider range of the EAPB; it follows EapbContinuous.</summary>
+        public const int EapbMin = EapbContinuous ? 0 : 1;
+        public const int EapbMax = EapbContinuous ? 100 : 5;
+
+        /// <summary>The five anchors, evenly spaced from EapbMin to EapbMax (same labels as the page).</summary>
         public static readonly string[] EapbAnchors =
         {
             "Muito pouco ou nada",
@@ -58,13 +73,14 @@ namespace Undercooked.Questionnaire
             "Extremamente",
         };
 
-        /// <summary>EAPB anchors as labels at their values (1 to 5).</summary>
+        /// <summary>EAPB anchors as labels at their values.</summary>
         public static ScaleLabel[] EapbLabels()
         {
             var labels = new ScaleLabel[EapbAnchors.Length];
             for (int i = 0; i < EapbAnchors.Length; i++)
             {
-                labels[i] = new ScaleLabel(EapbMin + i, EapbAnchors[i]);
+                int value = EapbMin + i * (EapbMax - EapbMin) / (EapbAnchors.Length - 1);
+                labels[i] = new ScaleLabel(value, EapbAnchors[i]);
             }
             return labels;
         }

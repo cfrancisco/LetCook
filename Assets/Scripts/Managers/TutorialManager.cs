@@ -15,7 +15,6 @@ public class TutorialManager : MonoBehaviour
     public float waitTime = 2f;
     static public bool isOrderShown = false;
     static public bool isTomateSettedOnTable = false;
-    static public bool isTomateCutting = false; 
     static public bool wasCutted = false;
     static public bool isCutting = false;
     static public int isCooking = 0;
@@ -47,7 +46,6 @@ public class TutorialManager : MonoBehaviour
     {
 
         TutorialManager.isTomateSettedOnTable = false;
-        TutorialManager.isTomateCutting = false; 
         TutorialManager.wasCutted = false;
         TutorialManager.isCutting = false;
         TutorialManager.isReady = false;
@@ -107,34 +105,32 @@ public class TutorialManager : MonoBehaviour
                 this.isTomateOverTable();
                 break;
             case 3:
-                this.isTomateBeingCutted();
-                break;  
-            case 4:
+                // The tip to ask for help stays until the tomato is cut, because the helper may refuse.
                 this.cutTomatoCutted();
                 break;
-            case 5:
+            case 4:
                 this.addSlicesToCook();
                 break;
-            case 6:
+            case 5:
                 this.doItAgain();
                 break;
-            case 7:
+            case 6:
                 this.waitingBeMealReady();
                 break;
-            case 8:
+            case 7:
                this.takeOffMealFromOven();
                 break;
-            case 9:
+            case 8:
                this.requestAssistantToDeliverMeal();
                 break;
-            case 10:
+            case 9:
                 this.waitingDelivery();
                 break;
-            case 11:
+            case 10:
                this.waitTime = 4f; // FIX THIS
                this.congratz();
                 break;
-            case 12:
+            case 11:
                this.letsPlay();
                 break;
             default:
@@ -158,14 +154,6 @@ public class TutorialManager : MonoBehaviour
     public void isTomateOverTable()
     {
         if (TutorialManager.isTomateSettedOnTable)
-        {
-            this.NextPopup();
-        }
-    }
-
-    public void isTomateBeingCutted()
-    {
-        if (TutorialManager.isTomateCutting)
         {
             this.NextPopup();
         }
@@ -277,7 +265,7 @@ public class TutorialManager : MonoBehaviour
     
         Debug.Log("[TutorialManager] Tutorial Next Step: "+ this.popUpIndex);
             
-        if (popUps[this.popUpIndex])
+        if (this.popUpIndex < popUps.Length)
             popUps[this.popUpIndex].SetActive(true);
     }
 

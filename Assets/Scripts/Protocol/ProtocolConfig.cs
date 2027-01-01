@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using Undercooked.Model;
+
+namespace Undercooked.Protocol
+{
+    /// <summary>
+    /// What a session plays, already read and validated by ProtocolReader. Read-only: it holds
+    /// from the start of the session to its end.
+    /// Contract: specs/001-config-geral-pesquisa/contracts/protocol.md.
+    /// </summary>
+    public sealed class ProtocolConfig
+    {
+        public const int SupportedSchemaVersion = 1;
+
+        /// <summary>The position of each name is the AssistentIndex of its asset.</summary>
+        public static readonly string[] AssistantNames = { "Ana", "Breno", "Carlos", "Danilo", "Eva" };
+
+        private readonly Dictionary<string, AssistantConfig> _assistants;
+
+        public string StudyCode { get; }
+        public int ConfigVersion { get; }
+        public PhaseConfig Training { get; }
+        public IReadOnlyList<PhaseConfig> Phases { get; }
+
+        /// <summary>The configuration as it was read, to be stored with the results.</summary>
+        public JObject Source { get; }
+
+        public ProtocolConfig(string studyCode, int configVersion, IEnumerable<AssistantConfig> assistants,
+            PhaseConfig training, IReadOnlyList<PhaseConfig> phases, JObject source)
+        {
+            StudyCode = studyCode;
+            ConfigVersion = configVersion;
+            _assistants = assistants.ToDictionary(a => a.Name);
+            Training = training;
+            Phases = phases;
+            Source = source;
+        }
+
+        /// <summary>Level 0 is the training, 1 is the first phase. Null when no phase is played.</summary>
+        public PhaseConfig PhaseAt(int levelIndex)
+        {
+            if (levelIndex == 0) return Training;
+            return levelIndex >= 1 && levelIndex <= Phases.Count ? Phases[levelIndex - 1] : null;
+        }
+
+        /// <summary>
+        /// The assistant with the values used in that level: its own, except the speed when the
+        /// phase sets one. Null if the configuration doesn't know the name.
+        /// </summary>
+        public AssistantConfig AssistantAt(string name, int levelIndex)
+        {
+            if (string.IsNullOrEmpty(name) || !_assistants.TryGetValue(name, out var assistant)) return null;
+            var phaseSpeed = PhaseAt(levelIndex)?.AssistantSpeed;
+            return phaseSpeed.HasValue ? assistant.WithSpeed(phaseSpeed.Value) : assistant;
+        }
+    }
+
+    public sealed class AssistantConfig
+    {
+        public string Name { get; }
+        public int Games { get; }
+        public float Speed { get; }
+        public float SleepChance { get; }
+        public float ChopSeconds { get; }
+        public ResponseType HelpFace { get; }
+
+        /// <summary>Whole percentage, as it is drawn and written to the CSV.</summary>
+        public int SleepPercent => (int)Math.Round(SleepChance * 100.0);
+
+        public AssistantConfig(string name, int games, float speed, float sleepChance, float chopSeconds,
+            ResponseType helpFace)
+        {
+            Name = name;
+            Games = games;
+            Speed = speed;
+            SleepChance = sleepChance;
+            ChopSeconds = chopSeconds;
+            HelpFace = helpFace;
+        }
+
+        public AssistantConfig WithSpeed(float speed)
+        {
+            return new AssistantConfig(Name, Games, speed, SleepChance, ChopSeconds, HelpFace);
+        }
+    }
+
+    public sealed class PhaseConfig
+    {
+        public PhaseEnd End { get; }
+        public float ChefSpeed { get; }
+
+        /// <summary>Null: each assistant uses its own speed.</summary>
+        public float? AssistantSpeed { get; }
+
+        public float OrderIntervalSeconds { get; }
+        public int MaxConcurrentOrders { get; }
+        public OrderExpiration Expiration { get; }
+        public int PointsPerPlate { get; }
+        public bool SpeedBonus { get; }
+
+        /// <summary>The phase as it was read, to be stored with the results.</summary>
+        public JObject Source { get; }
+
+        public PhaseConfig(PhaseEnd end, float chefSpeed, float? assistantSpeed, float orderIntervalSeconds,
+            int maxConcurrentOrders, OrderExpiration expiration, int pointsPerPlate, bool speedBonus, JObject source)
+        {
+            End = end;
+            ChefSpeed = chefSpeed;
+            AssistantSpeed = assistantSpeed;
+            OrderIntervalSeconds = orderIntervalSeconds;
+            MaxConcurrentOrders = maxConcurrentOrders;
+            Expiration = expiration;
+            PointsPerPlate = pointsPerPlate;
+            SpeedBonus = speedBonus;
+            Source = source;
+        }
+
+        /// <summary>Extra points for a fast delivery: 0, 2, 4 or 6, by how much of the order's time is left.</summary>
+        public int BonusFor(float remainingSeconds, float totalSeconds)
+        {
+            if (!SpeedBonus) return 0;
+            float ratio = remainingSeconds / totalSeconds;
+            if (ratio > 0.75f) return 6;
+            if (ratio > 0.5f) return 4;
+            return ratio > 0.25f ? 2 : 0;
+        }
+    }
+
+    /// <summary>A phase ends by time or by score, never by both.</summary>
+    public sealed class PhaseEnd
+    {
+        /// <summary>Null when the phase ends by score.</summary>
+        public int? Seconds { get; }
+
+        /// <summary>Null when the phase ends by time.</summary>
+        public int? TargetScore { get; }
+
+        public bool IsByScore => TargetScore.HasValue;
+
+        private PhaseEnd(int? seconds, int? targetScore)
+        {
+            Seconds = seconds;
+            TargetScore = targetScore;
+        }
+
+        public static PhaseEnd ByTime(int seconds) => new PhaseEnd(seconds, null);
+        public static PhaseEnd ByScore(int targetScore) => new PhaseEnd(null, targetScore);
+
+        /// <summary>Always false in a phase that ends by time.</summary>
+        public bool IsReachedBy(int score) => TargetScore.HasValue && score >= TargetScore.Value;
+    }
+
+    public sealed class OrderExpiration
+    {
+        public bool Enabled { get; }
+        public float Seconds { get; }
+
+        /// <summary>Points lost each time an order expires (positive number).</summary>
+        public int Penalty { get; }
+
+        public OrderExpiration(bool enabled, float seconds, int penalty)
+        {
+            Enabled = enabled;
+            Seconds = seconds;
+            Penalty = penalty;
+        }
+    }
+}

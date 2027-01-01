@@ -3,6 +3,7 @@ using Lean.Transition;
 using TMPro;
 using Undercooked.Data;
 using Undercooked.Managers;
+using Undercooked.Protocol;
 using Undercooked.Questionnaire;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -35,7 +36,6 @@ namespace Undercooked.UI
         [SerializeField] private GameObject pauseMenu;
         [SerializeField] private GameObject feedbackMenu;
         
-        [SerializeField] private GameObject bemMalLayer;
         [SerializeField] private GameObject feedbackDificultMenu;
         [SerializeField] private GameObject gameOverMenu;
         [SerializeField] private GameObject samLayer;
@@ -43,7 +43,6 @@ namespace Undercooked.UI
 
         private CanvasGroup _pauseMenuCanvasGroup;
 
-        [SerializeField] private GameObject PanasPanel;
 
         [Header("Buttons")]
         [SerializeField] private GameObject firstSelectedPauseMenu;
@@ -100,6 +99,8 @@ namespace Undercooked.UI
             Assert.IsNotNull(scoreText);
 #endif
 
+            SetUpStartScreen();
+
             // initialMenu.SetActive(false);
             //   pauseMenu.SetActive(false);
             //   gameOverMenu.SetActive(false);
@@ -107,6 +108,37 @@ namespace Undercooked.UI
             // _pauseMenuCanvasGroup.alpha = 0f;
             // _gameOverMenuCanvasGroup.alpha = 0f;
         }
+
+        /// <summary>
+        /// Shows the name of the configuration that came in the link, and hides the button of the
+        /// test phase in the link of the participants.
+        /// </summary>
+        public void SetUpStartScreen()
+        {
+            _ = ProtocolSession.Result; // the link is read together with the configuration
+
+            var testButton = (RectTransform)initialMenu.transform.Find("StartGameButton");
+            testButton.gameObject.SetActive(ProtocolSession.AllowsTestPhase);
+            if (!ProtocolSession.AllowsTestPhase)
+            {
+                // The last button takes the empty place.
+                var quitButton = (RectTransform)initialMenu.transform.Find("QuitButton");
+                quitButton.anchoredPosition = testButton.anchoredPosition;
+            }
+
+            if (ProtocolSession.LinkName != null)
+            {
+                string label = "Configuração: " + ProtocolSession.ShortName;
+                if (ProtocolSession.AllowsTestPhase) label += " (link de teste)";
+                var text = OverlayUI.CreateText("ConfigName", initialMenu.transform, label, 38f, FontStyles.Bold,
+                    TextAlignmentOptions.Center, new Vector2(0f, 125f), new Vector2(1400f, 60f));
+                text.color = OverlayUI.HintColor;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 18f;
+                text.fontSizeMax = 38f;
+            }
+        }
+
         public void AnimationUp()
         {
             Vector3 _inputDirection = new Vector3(0.5f, 0.5f, 0.5f);
@@ -149,10 +181,60 @@ namespace Undercooked.UI
             //OnRestartButton?.Invoke();
         }
 
+        /// <summary>
+        /// "Sair", in the start screen and in the pause. A game in the browser can't close itself
+        /// (Application.Quit only freezes it), so this ends the session and goes back to the start.
+        /// </summary>
         public static void HandleQuitButton()
         {
+            if (DatabaseToCsv.IsSessionOpen)
+            {
+                AskToLeaveSession(() => LevelManager.GetInstance().GoBackToMenu());
+                return;
+            }
+
+            if (Application.platform == RuntimePlatform.WebGLPlayer || Application.isEditor)
+            {
+                DialogUI.Open("Nenhuma sessão em andamento", "Para sair do jogo, feche esta aba do navegador.",
+                    "Voltar", null, null, FindSendEmojiGridButton());
+                return;
+            }
+
             Debug.Log("[MenuPanel] Closing Game.");
             Application.Quit();
+        }
+
+        /// <summary>
+        /// Warns that the session is not finished. If the person agrees, downloads what was
+        /// recorded so far and then runs onLeave.
+        /// </summary>
+        private static void AskToLeaveSession(System.Action onLeave)
+        {
+            bool hasRecords = DatabaseToCsv.HasRecords;
+            string message = hasRecords
+                ? "Os arquivos com as respostas dadas até aqui serão baixados com \"" +
+                  DatabaseToCsv.IncompletePrefix.TrimEnd('_') + "\" no nome. Uma fase em andamento não será salva."
+                : "Nenhuma resposta foi salva ainda, então não há nada para baixar.";
+
+            DialogUI.Open("A sessão ainda não terminou", message + "\n\nNão será possível continuar esta sessão depois.",
+                hasRecords ? "Baixar e sair" : "Sair",
+                () =>
+                {
+                    LevelManager.GetInstance().DownloadIncompleteSession();
+                    onLeave();
+                },
+                "Continuar na sessão", FindSendEmojiGridButton());
+        }
+
+        /// <summary>"Iniciar fase aleatória", for tests: goes straight to a phase.</summary>
+        public static void HandleStartTestPhaseButton()
+        {
+            if (DatabaseToCsv.IsSessionOpen)
+            {
+                AskToLeaveSession(() => LevelManager.GetInstance().StartTestPhase());
+                return;
+            }
+            LevelManager.GetInstance().StartTestPhase();
         }
 
         public static void OpenColectMoodBox()
@@ -171,7 +253,6 @@ namespace Undercooked.UI
         public static void SendBemMalToDatabase(float sliderBom, float sliderMal)
         {
             Instance.samLayer.SetActive(false); 
-            Instance.bemMalLayer.SetActive(false);
             Instance.feedbackMenu.SetActive(false);
 
         }
@@ -179,7 +260,6 @@ namespace Undercooked.UI
         public static void SendEmojigridToDatabase()
         {
             Instance.samLayer.SetActive(false); 
-            Instance.bemMalLayer.SetActive(false);
             Instance.feedbackMenu.SetActive(false);
             var currentLevelIndex = LevelManager.currentLevelIndex;
             Debug.Log("[MenuPanel] Going to level: " + currentLevelIndex);
@@ -190,6 +270,13 @@ namespace Undercooked.UI
 
             // Save data in CSV
             DatabaseToCsv.GetInstance().writeCSV();
+
+            // After the last level's questionnaire, the session ends here.
+            if (LevelManager.IsSessionOver(LevelManager.currentLevelIndex))
+            {
+                LevelManager.GetInstance().goToEndGame();
+                return;
+            }
             var  m_Scene = SceneManager.GetActiveScene();
             Debug.Log("[sceneName] Current scene: "+m_Scene.name);
             // Skip StarPainel if in Menu scene 
@@ -242,7 +329,6 @@ namespace Undercooked.UI
         public static void HandleGoToMenu()
         {
             Debug.Log("[Clicked] Go to Menu Button 2 was clicked.");
-            Instance.PanasPanel?.SetActive(false);
             SceneManager.LoadScene(LevelManager.MenuSceneName, LoadSceneMode.Single);
         }
 
@@ -278,7 +364,34 @@ namespace Undercooked.UI
             Instance.feedbackMenu.SetActive(true);
             Instance.emojiLayer.SetActive(true);
             Instance.samLayer.SetActive(false);
-            Instance.bemMalLayer.SetActive(false);
+            DatabaseToCsv.GetInstance().clearEmojiGridAnswer();
+            RefreshEmojiGridSendButton();
+        }
+
+        /// <summary>
+        /// The send button only works after a click on the grid, so no round is recorded without an
+        /// answer. Until then a hint under the button says what is missing.
+        /// </summary>
+        public static void RefreshEmojiGridSendButton()
+        {
+            Button button = FindSendEmojiGridButton();
+            if (button == null) return;
+
+            bool answered = DatabaseToCsv.GetInstance().hasEmojiGridAnswer;
+            button.colors = RoundQuestionnaireUI.WithFadedDisabledColor(button.colors);
+            button.interactable = answered;
+
+            const string hintName = "MissingAnswerHint";
+            Transform hint = Instance.emojiLayer.transform.Find(hintName);
+            if (hint == null)
+            {
+                var text = OverlayUI.CreateText(hintName, Instance.emojiLayer.transform,
+                    "Clique no quadro para marcar como você está se sentindo.", 28f, FontStyles.Italic,
+                    TextAlignmentOptions.Top, new Vector2(515f, -215f), new Vector2(460f, 110f));
+                text.color = OverlayUI.HintColor;
+                hint = text.transform;
+            }
+            hint.gameObject.SetActive(!answered);
         }
 
         // Called by the emojigrid's send button (SendEmojiGridButton in MenuPanelUI.prefab).
@@ -287,7 +400,7 @@ namespace Undercooked.UI
         public static void HandleGoToRoundQuestions()
         {
             Debug.Log("[Clicked] Open round questionnaire.");
-            if (RoundQuestionnaireUI.IsOpen)
+            if (RoundQuestionnaireUI.IsOpen || !DatabaseToCsv.GetInstance().hasEmojiGridAnswer)
             {
                 return;
             }
@@ -303,7 +416,14 @@ namespace Undercooked.UI
             {
                 DatabaseToCsv.GetInstance().setRoundAnswers(answers);
                 MenuPanelUI.SendEmojigridToDatabase();
-            });
+            }, FindSendEmojiGridButton());
+        }
+
+        // The questionnaire's button copies the look of the one the participant has just pressed.
+        private static Button FindSendEmojiGridButton()
+        {
+            Transform button = Instance.emojiLayer.transform.Find("SendEmojiGridButton");
+            return button != null ? button.GetComponent<Button>() : null;
         }
 
 

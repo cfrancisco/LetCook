@@ -20,13 +20,21 @@
           <div id="unity-progress-bar-empty">
             <div id="unity-progress-bar-full"></div>
           </div>
+          <p id="config-loading"></p>
         </div>
         <div id="unity-warning"> </div>
+        <div id="config-problem" role="alert">
+          <h1>A configuração deste link não abriu</h1>
+          <p id="config-problem-message"></p>
+          <p>O jogo não vai começar. Se tentar de novo não resolver, avise o pesquisador responsável.</p>
+          <button id="config-problem-retry" type="button">Tentar de novo</button>
+        </div>
       </div>
       <div id="unity-footer">
         <button id="unity-fullscreen-button" type="button" title="Fullscreen">&#x26F6;</button>
       </div>
     </div>
+    <script src="TemplateData/config-link.js"></script>
     <script>
       var ASPECT_RATIO = 16 / 9;
 
@@ -138,7 +146,19 @@
         });
       };
 
-      document.body.appendChild(script);
+      document.querySelector("#config-loading").textContent = letsCookConfigLink.loadingMessage(location.search);
+
+      // The configuration comes first: without it the game is not even downloaded.
+      letsCookConfigLink.load(location.search, window.fetch.bind(window)).then((chosen) => {
+        window.letsCookConfig = chosen; // read by ConfigFromPage.jslib
+        document.body.appendChild(script);
+      }).catch((error) => {
+        console.error("[Protocol] " + error.message);
+        loadingBar.style.display = "none";
+        document.querySelector("#config-problem-message").textContent = error.message;
+        document.querySelector("#config-problem-retry").onclick = () => location.reload();
+        document.querySelector("#config-problem").style.display = "block";
+      });
     </script>
   </body>
 </html>
