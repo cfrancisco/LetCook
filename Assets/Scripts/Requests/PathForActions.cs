@@ -515,6 +515,7 @@ namespace Undercooked.Requests
             // or simply it already have something on it
             //    Debug.Log($"[PlayerController] {_currentPickable.gameObject.name} trying to drop into {interactable.gameObject.name} ");
 
+            if (_currentPickable is Plate plate) plate.IsWithAssistant = true;
             bool dropSuccess = interactable.TryToDropIntoSlot(_currentPickable);
             if (!dropSuccess) return;
 

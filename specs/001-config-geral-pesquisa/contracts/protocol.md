@@ -130,7 +130,12 @@ sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
 - `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
-  `sleepChance`, `chopSeconds`, `helpFace`), ou `null` na fase sem ajudante.
+  `sleepChance`, `chopSeconds`, `helpFace`), ou `null` na fase sem ajudante;
+- `deliveries`: os pratos entregues na fase, na ordem. Cada um tem `dish` (`Tomato`, `Onion` ou
+  `Lettuce`) e `by`, quem colocou no balcão de entrega: `chef` ou `assistant`. Por exemplo,
+  `[{ "dish": "Tomato", "by": "assistant" }, { "dish": "Lettuce", "by": "chef" }]`. A quantidade é a
+  mesma de `numberOfDelivery` no CSV: um prato que não atende a nenhum pedido não entra. Sessões
+  gravadas antes desta versão não têm o campo.
 
 No CSV, a fase sem ajudante fica com as colunas do ajudante vazias e sem linhas de pedido a ele. A
 pergunta "trocar de ajudante" não aparece e a coluna `Vontade_TrocarAjudante` recebe `NA`.
