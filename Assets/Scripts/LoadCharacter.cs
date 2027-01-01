@@ -23,6 +23,7 @@ public class LoadCharacter : MonoBehaviour
 			return;
 		}
 
+		characterPrefabs = AddedAssistants.AddTo(characterPrefabs);
 		int selectedCharacter = PlayerPrefs.GetInt("selectedCharacter");
 		//GameObject prefab = characterPrefabs[selectedCharacter];
 	    //GameObject clone = Instantiate(prefab, spawnPoint.position, Quaternion.identity);

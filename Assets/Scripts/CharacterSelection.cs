@@ -27,6 +27,7 @@ public class CharacterSelection : MonoBehaviour
 		_moveAction = playerInput.currentActionMap["Move"];
 		_startAtPlayerAction = playerInput.currentActionMap["Start@Player"];
 
+		characters = AddedAssistants.AddTo(characters);
 		this.showAssistantData();
 		
 		_moveAction.performed += HandleMoveChar;

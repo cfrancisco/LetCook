@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using Undercooked.Model;
+using UnityEngine;
 
 namespace Undercooked.Protocol
 {
@@ -15,13 +16,22 @@ namespace Undercooked.Protocol
     {
         public const int SupportedSchemaVersion = 1;
 
-        /// <summary>The position of each name is the AssistentIndex of its asset.</summary>
+        /// <summary>
+        /// The helpers of the game, always in the configuration. The position of each name is the
+        /// AssistentIndex of its asset. The ones a researcher adds come after them.
+        /// </summary>
         public static readonly string[] AssistantNames = { "Ana", "Breno", "Carlos", "Danilo", "Eva" };
+
+        /// <summary>The helpers of the game and the ones added in the configuration.</summary>
+        public const int MaxAssistants = 10;
 
         private readonly Dictionary<string, AssistantConfig> _assistants;
 
         public string StudyCode { get; }
         public int ConfigVersion { get; }
+        /// <summary>In the order of the selection screen. The position of each one is its AssistentIndex.</summary>
+        public IReadOnlyList<AssistantConfig> Assistants { get; }
+
         public PhaseConfig Training { get; }
         public IReadOnlyList<PhaseConfig> Phases { get; }
 
@@ -31,11 +41,12 @@ namespace Undercooked.Protocol
         /// <summary>The configuration as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
-        public ProtocolConfig(string studyCode, int configVersion, IEnumerable<AssistantConfig> assistants,
+        public ProtocolConfig(string studyCode, int configVersion, IReadOnlyList<AssistantConfig> assistants,
             PhaseConfig training, IReadOnlyList<PhaseConfig> phases, int? lastDeliveriesPanel, JObject source)
         {
             StudyCode = studyCode;
             ConfigVersion = configVersion;
+            Assistants = assistants;
             _assistants = assistants.ToDictionary(a => a.Name);
             Training = training;
             Phases = phases;
@@ -86,11 +97,14 @@ namespace Undercooked.Protocol
         public float ChopSeconds { get; }
         public ResponseType HelpFace { get; }
 
+        /// <summary>Null for the helpers of the game, who have their own.</summary>
+        public AssistantOutfit Outfit { get; }
+
         /// <summary>Whole percentage, as it is drawn and written to the CSV.</summary>
         public int SleepPercent => (int)Math.Round(SleepChance * 100.0);
 
         public AssistantConfig(string name, int games, float speed, float sleepChance, float chopSeconds,
-            ResponseType helpFace)
+            ResponseType helpFace, AssistantOutfit outfit = null)
         {
             Name = name;
             Games = games;
@@ -98,11 +112,25 @@ namespace Undercooked.Protocol
             SleepChance = sleepChance;
             ChopSeconds = chopSeconds;
             HelpFace = helpFace;
+            Outfit = outfit;
         }
 
         public AssistantConfig With(float speed, float sleepChance)
         {
-            return new AssistantConfig(Name, Games, speed, sleepChance, ChopSeconds, HelpFace);
+            return new AssistantConfig(Name, Games, speed, sleepChance, ChopSeconds, HelpFace, Outfit);
+        }
+    }
+
+    /// <summary>Colors drawn by the page of configurations when the researcher adds a helper.</summary>
+    public sealed class AssistantOutfit
+    {
+        public Color Hat { get; }
+        public Color Clothes { get; }
+
+        public AssistantOutfit(Color hat, Color clothes)
+        {
+            Hat = hat;
+            Clothes = clothes;
         }
     }
 

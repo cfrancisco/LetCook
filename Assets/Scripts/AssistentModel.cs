@@ -84,6 +84,20 @@ public class AssistentModel : ScriptableObject
         return this.EffectiveIn(LevelManager.currentLevelIndex).HelpFace;
     }
 
+    /// <summary>The model of a helper added in the configuration, who has no asset.</summary>
+    public static AssistentModel Of(AssistantConfig added, int index)
+    {
+        var model = CreateInstance<AssistentModel>();
+        model.Nickname = added.Name;
+        model.AssistentIndex = index;
+        // The opposite of FaceOfPersonality: the personality column of the CSV follows the same rule
+        // for every helper.
+        model.personality = added.HelpFace == ResponseType.Happy ? PersonalityType.Good
+            : added.HelpFace == ResponseType.Confused ? PersonalityType.Neutral
+            : PersonalityType.Bad;
+        return model;
+    }
+
     private ResponseType FaceOfPersonality()
     { 
         ResponseType response;

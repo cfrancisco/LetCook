@@ -218,7 +218,7 @@ namespace Undercooked.Managers
 
             if (ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex))
             {
-                var helpers = Resources.LoadAll<AssistentModel>("Assistant").Where(h => h.getGameAvailable() > 0).ToArray();
+                var helpers = AddedAssistants.AllModels().Where(h => h.getGameAvailable() > 0).ToArray();
                 var helper = helpers[Random.Range(0, helpers.Length)];
                 PlayerPrefs.SetInt("selectedCharacter", helper.AssistentIndex); // read by LoadCharacter
                 DatabaseToCsv.GetInstance().setAssistant(helper);
