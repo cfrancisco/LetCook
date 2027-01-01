@@ -16,6 +16,9 @@ namespace Undercooked.Appliances
         public delegate void PlateMissing();
         public static event PlateMissing OnPlateMissing;
 
+        /// <summary>There may be two of them: only the one in use shows the message over it.</summary>
+        public static DeliverCountertop LastUsed { get; private set; }
+
         protected override void Awake()
         {
             base.Awake();
@@ -29,7 +32,8 @@ namespace Undercooked.Appliances
         public override bool TryToDropIntoSlot(IPickable pickableToDrop)
         {
             if (pickableToDrop == null) return false;
-            
+
+            LastUsed = this;
             switch (pickableToDrop)
             {
                 case Plate plate:
