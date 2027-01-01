@@ -499,6 +499,7 @@ namespace Undercooked.Player
             // or simply it already have something on it
             //Debug.Log($"[PlayerController] {_currentPickable.gameObject.name} trying to drop into {interactable.gameObject.name} ");
 
+            if (_currentPickable is Plate plate) plate.IsWithAssistant = false;
             bool dropSuccess = interactable.TryToDropIntoSlot(_currentPickable);
             if (!dropSuccess) return;
 

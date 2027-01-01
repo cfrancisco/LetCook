@@ -224,7 +224,7 @@ namespace Undercooked.Managers
 
         private void HandlePlateDropped(Plate plate)
         {
-            orderManager.CheckIngredientsMatchOrder(plate.Ingredients);
+            orderManager.CheckIngredientsMatchOrder(plate.Ingredients, plate.IsWithAssistant);
             plate.RemoveAllIngredients();
             StartCoroutine(ReturnPlateDirty(plate));
         }

@@ -24,6 +24,7 @@
       "assistantSpeed": null,
       "perfectAssistant": false,
       "openPassage": false,
+      "chefDelivery": false,
       "orders": { "intervalSeconds": 10, "maxConcurrent": 3 },
       "expiration": { "enabled": false, "seconds": 120, "penalty": 10 },
       "pointsPerPlate": 20,
@@ -39,6 +40,10 @@
   jogo, o chef corta na tábua e entrega. Exige `openPassage: true`, `assistantSpeed: null` e
   `perfectAssistant: false`. Vale
   também para o treino.
+- `chefDelivery`: com `true`, há um segundo balcão de entrega do lado do chef, na parede da esquerda,
+  no lugar de dois balcões comuns. Ele é igual ao do lado do ajudante, que continua lá, e vale o
+  mesmo. Combina com qualquer outra opção da fase. É o único campo que pode faltar: sem ele, `false`,
+  e os arquivos feitos antes dele continuam valendo.
 - `openPassage`: com `true`, saem os 2 balcões roxos mais à esquerda e o chef passa para o outro
   lado. Opcional nas fases com ajudante. O ajudante continua no lado dele.
 - `gamesPerAssistant`: quantas fases cada ajudante joga. A soma é o número de fases com ajudante.
@@ -136,7 +141,12 @@ sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
 - `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
-  `sleepChance`, `chopSeconds`, `helpFace`), ou `null` na fase sem ajudante.
+  `sleepChance`, `chopSeconds`, `helpFace`), ou `null` na fase sem ajudante;
+- `deliveries`: os pratos entregues na fase, na ordem. Cada um tem `dish` (`Tomato`, `Onion` ou
+  `Lettuce`) e `by`, quem colocou no balcão de entrega: `chef` ou `assistant`. Por exemplo,
+  `[{ "dish": "Tomato", "by": "assistant" }, { "dish": "Lettuce", "by": "chef" }]`. A quantidade é a
+  mesma de `numberOfDelivery` no CSV: um prato que não atende a nenhum pedido não entra. Sessões
+  gravadas antes desta versão não têm o campo.
 
 No CSV, a fase sem ajudante fica com as colunas do ajudante vazias e sem linhas de pedido a ele. A
 pergunta "trocar de ajudante" não aparece e a coluna `Vontade_TrocarAjudante` recebe `NA`.

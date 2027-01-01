@@ -258,6 +258,7 @@ namespace Undercooked.Protocol
             bool hasAssistant = phase.Boolean("hasAssistant", whenInvalid: true);
             bool perfectAssistant = phase.Boolean("perfectAssistant");
             bool openPassage = phase.Boolean("openPassage", whenInvalid: true);
+            bool chefDelivery = phase.OptionalBoolean("chefDelivery");
             float chefSpeed = phase.Positive("chefSpeed");
             float? assistantSpeed = phase.PositiveOrNull("assistantSpeed");
             if (!hasAssistant)
@@ -321,8 +322,8 @@ namespace Undercooked.Protocol
                              " s) não é menor que a fase (" + end.Seconds + " s).");
             }
 
-            return new PhaseConfig(hasAssistant, perfectAssistant, openPassage, end, chefSpeed, assistantSpeed, interval,
-                maxConcurrent, expiration, points, speedBonus, lettucePoints, phase.Source);
+            return new PhaseConfig(hasAssistant, perfectAssistant, openPassage, chefDelivery, end, chefSpeed, assistantSpeed,
+                interval, maxConcurrent, expiration, points, speedBonus, lettucePoints, phase.Source);
         }
 
         private static PhaseEnd ReadEnd(Section phase, int pointsPerPlate)
@@ -460,6 +461,12 @@ namespace Undercooked.Protocol
                 if (token.Type == JTokenType.Boolean) return (bool)token;
                 Problem(field, "precisa ser true ou false; veio " + Show(token));
                 return whenInvalid;
+            }
+
+            /// <summary>For a field newer than files already in use: without it, false.</summary>
+            public bool OptionalBoolean(string field)
+            {
+                return Source != null && Source.ContainsKey(field) && Boolean(field);
             }
 
             public int Integer(string field, int minimum)

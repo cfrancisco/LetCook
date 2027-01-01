@@ -29,6 +29,9 @@ namespace Undercooked.Appliances
         public bool IsClean { get; private set; } = true;
         public List<Ingredient> Ingredients => _ingredients;
         public bool IsEmpty() =>_ingredients.Count == 0;
+        /// <summary>Who put it on the delivery counter, for the record of the session.</summary>
+        public bool IsWithAssistant { get; set; }
+
         public bool HasLettuce => _ingredients.Exists(i => i.Type == IngredientType.Lettuce);
 
         protected override void Awake()

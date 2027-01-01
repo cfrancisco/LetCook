@@ -42,6 +42,8 @@ public class DatabaseToCsv : ScriptableObject
     // The configuration used in the session (*_config.json).
     private FileManager _fileConfig;
     private ProtocolRecord _protocolRecord;
+    // The plates of the phase, in the order they were delivered.
+    private readonly List<(IngredientType Dish, bool ByAssistant)> _deliveries = new List<(IngredientType, bool)>();
 
     // Added to the names of the files, so nobody mixes them with the data of the study.
     public const string TestPrefix = "teste_";
@@ -123,6 +125,7 @@ public class DatabaseToCsv : ScriptableObject
         Debug.Log("[DatabaseToCsv] Cleaning Level.");
         this.totalScore = 0;
         this.numberOfDelivery = 0;
+        this._deliveries.Clear();
         this._requestsMade.Clear();
     }
 
@@ -310,7 +313,7 @@ public class DatabaseToCsv : ScriptableObject
     // Rewritten after each phase, so an interrupted session keeps the phases already played.
     private void writeConfig()
     {
-        this._protocolRecord.AddPlayed(ProtocolSession.Config, this._level, this._assistant?.Nickname);
+        this._protocolRecord.AddPlayed(ProtocolSession.Config, this._level, this._assistant?.Nickname, this._deliveries);
         this._fileConfig.replaceContent(this._protocolRecord.ToJson());
     }
 
@@ -320,7 +323,11 @@ public class DatabaseToCsv : ScriptableObject
     {
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > Current Score: " + GameManager.Score);
         this.numberOfDelivery += 1;
-        if (order != null) RecentDeliveries.Add(order.Dish);
+        if (order != null)
+        {
+            RecentDeliveries.Add(order.Dish);
+            this._deliveries.Add((order.Dish, order.DeliveredByAssistant));
+        }
 
         Debug.Log("[DatabaseToCsv] HandleOrderDelivered > " + this._assistant.getMyData());
     }

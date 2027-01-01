@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Undercooked.Model;
 using UnityEngine;
 
 namespace Undercooked.Protocol
@@ -55,7 +58,8 @@ namespace Undercooked.Protocol
         }
 
         /// <summary>Level is the one in the CSV: 0 is the training. Does nothing when no phase was played.</summary>
-        public void AddPlayed(ProtocolConfig config, int level, string assistantName)
+        public void AddPlayed(ProtocolConfig config, int level, string assistantName,
+            IEnumerable<(IngredientType Dish, bool ByAssistant)> deliveries)
         {
             var phase = config.PhaseAt(level);
             if (phase == null) return;
@@ -76,6 +80,11 @@ namespace Undercooked.Protocol
                     ["chopSeconds"] = assistant.ChopSeconds,
                     ["helpFace"] = assistant.HelpFace.ToString()
                 };
+            entry["deliveries"] = new JArray(deliveries.Select(d => new JObject
+            {
+                ["dish"] = d.Dish.ToString(),
+                ["by"] = d.ByAssistant ? "assistant" : "chef"
+            }));
             _played.Add(entry);
         }
 
