@@ -87,8 +87,8 @@ lê.
 1. **Given** nenhuma configuração, **When** a sessão roda, **Then** valem os valores de hoje.
 2. **Given** um valor geral e outro para a fase 3, **When** a fase 3 começa, **Then** vale o da
    fase 3, e as demais usam o geral.
-3. **Given** uma fase sem ajudante, **When** ela começa, **Then** o ajudante não aparece nem
-   aceita pedidos.
+3. **Given** uma fase sem ajudante, **When** ela começa, **Then** ninguém é escolhido nem perde um
+   jogo, o ajudante não aparece e o chef corta e entrega sozinho, pela passagem aberta.
 4. **Given** uma fase com passagem aberta, **When** ela começa, **Then** o chef atravessa até o
    outro lado.
 5. **Given** uma fase com ajudante perfeito, **When** ele recebe um pedido possível, **Then** ele
@@ -200,7 +200,7 @@ próprios, configuráveis (15 por enquanto). Fica desligada por padrão.
 - **FR-012**: O jogo MUST poder incluir o prato de alface, já cortada na caixa, desligado por
   padrão.
 - **FR-013**: A passagem aberta MUST remover os 2 balcões roxos mais à esquerda. O ajudante não
-  atravessa.
+  atravessa. Na fase sem ajudante ela é obrigatória.
 - **FR-014**: As configurações MUST ficar em um servidor que comporte mais pesquisadores e
   estudos sem reescrita. Somente pesquisadores autorizados podem criá-las ou alterá-las.
 - **FR-015**: Se a configuração não puder ser obtida, o jogo MUST avisar e não começar, sem
@@ -247,9 +247,12 @@ Confirmadas em 2026-12-27:
 
 A confirmar:
 
+- Na fase sem ajudante, a pergunta "Quanto de vontade você tem de trocar de ajudante?" não aparece e
+  fica como `NA`.
+- O chef corta em 3 s, o tempo padrão dos ajudantes, com a mesma tecla ESPAÇO.
 - O ajudante entrega o prato de alface quando recebe o pedido, como as sopas. A ideia inicial era que
   não entregasse, mas o balcão de entrega fica do lado dele e o chef só chega lá com a passagem
-  aberta, que ainda não existe. Sem o ajudante, nenhum prato de alface seria entregue.
+  aberta. Sem o ajudante, nenhum prato de alface seria entregue nas outras fases.
 - "Quantidade de pedidos que chegam" abrange intervalo e máximo simultâneo.
 - Quando a expiração é ligada, o padrão é 120 s fixos.
 - Os arquivos de resultados atuais mantêm nomes e colunas.

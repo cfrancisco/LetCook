@@ -29986,6 +29986,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1623310841}
   - component: {fileID: 1623310842}
+  - component: {fileID: 1623310843}
   m_Layer: 0
   m_Name: Middle (OneCollider)
   m_TagString: Untagged
@@ -30019,6 +30020,18 @@ Transform:
   - {fileID: 1573650688}
   m_Father: {fileID: 256932624}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1623310843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623310840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80afb2f522984d31958e0976645a83ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!65 &1623310842
 BoxCollider:
   m_ObjectHideFlags: 0

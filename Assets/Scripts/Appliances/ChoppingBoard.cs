@@ -22,6 +22,10 @@ namespace Undercooked.Appliances
         public static event ChoppingStatus OnChoppingStart;
         public static event ChoppingStatus OnChoppingStop;
 
+        /// <summary>Something that can still be cut: the chef can't take it back before that.</summary>
+        public bool HasRawIngredient => CurrentPickable != null && _ingredient != null &&
+                                        _ingredient.Status == IngredientStatus.Raw;
+
         protected override void Awake()
         {
             #if UNITY_EDITOR
@@ -42,6 +46,7 @@ namespace Undercooked.Appliances
         /// <summary>The assistant chops at its own pace.</summary>
         public void Interact(float chopSeconds)
         {
+            LastPlayerControllerInteracting = null; // so the chef doesn't move as if chopping
             if (CurrentPickable == null ||
                 _ingredient == null ||
                 _ingredient.Status != IngredientStatus.Raw) return;
@@ -66,12 +71,9 @@ namespace Undercooked.Appliances
 
         public override void Interact(PlayerController playerController)
         {
-          //  LastPlayerControllerInteracting = playerController; 
-           // base.Interact(playerController);
-            if (CurrentPickable == null ||
-                _ingredient == null ||
-                _ingredient.Status != IngredientStatus.Raw) return;
-            
+            if (!HasRawIngredient || _isChopping) return;
+
+            base.Interact(playerController);
             if (_chopCoroutine == null)
             {
                 _finalProcessTime = _ingredient.ProcessTime;
@@ -104,7 +106,8 @@ namespace Undercooked.Appliances
         public override void ToggleHighlightOff()
         {
             base.ToggleHighlightOff();
-            StopChopCoroutine();
+            // The chef stops when walking away. The assistant doesn't, even if the chef passes by.
+            if (LastPlayerControllerInteracting != null) StopChopCoroutine();
         }
         
         private IEnumerator Chop()
@@ -123,6 +126,8 @@ namespace Undercooked.Appliances
             _isChopping = false;
             _chopCoroutine = null;
             OnChoppingStop?.Invoke(LastPlayerControllerInteracting);
+            if (LastPlayerControllerInteracting != null) TutorialManager.wasCutted = true;
+            LastPlayerControllerInteracting = null;
         }
         
         public override bool TryToDropIntoSlot(IPickable pickableToDrop)
@@ -157,6 +162,7 @@ namespace Undercooked.Appliances
             if (_ingredient == null) return false;
 
             _finalProcessTime = _ingredient.ProcessTime;
+            TutorialManager.isTomateSettedOnTable = true;
             
             CurrentPickable.gameObject.transform.SetParent(Slot);
             CurrentPickable.gameObject.transform.SetPositionAndRotation(Slot.position, Quaternion.identity);

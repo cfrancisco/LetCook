@@ -325,7 +325,14 @@ namespace Undercooked.Requests
         private void GoToSlicingTable()
         {
             Debug.Log("[Path] Going to slicing table.");
-            setTargetOnTable(_placeToSlice1.transform);
+            // With the open passage, the chef may be using the first board.
+            bool useSecond = IsBoardInUse(_placeToSlice1) && !IsBoardInUse(_placeToSlice2);
+            setTargetOnTable((useSecond ? _placeToSlice2 : _placeToSlice1).transform);
+        }
+
+        private static bool IsBoardInUse(GameObject board)
+        {
+            return board.GetComponent<ChoppingBoard>().CurrentPickable != null;
         }
 
         private void getElementFromSlot()
@@ -343,6 +350,16 @@ namespace Undercooked.Requests
             _shouldWalk = false;
             var choppingBoard = _currentTarget.gameObject;
             this.HandlePickUp(choppingBoard);
+            if (_currentPickable != null)
+            {
+                // The chef got there first: wait and look for a free board again.
+                this.WaitingFor(0.5f, () =>
+                {
+                    _currentStep = 3;
+                    this.GoToSlicingTable();
+                });
+                return;
+            }
             choppingBoard.GetComponent<ChoppingBoard>().Interact(this.chopSeconds);
             this.WaitingFor(this.chopSeconds + PauseAfterChopping, GoToNextStep);
         }
@@ -357,6 +374,12 @@ namespace Undercooked.Requests
             Debug.Log("[Path] Get sliced food.");
             var choppingBoard = _currentTarget.gameObject;
             this.HandlePickUp(choppingBoard);
+            if (_currentPickable == null)
+            {
+                // With the open passage, the chef can take the food before the helper does.
+                this.setIsCompleted();
+                return;
+            }
             this.NextStep();
         }
 
