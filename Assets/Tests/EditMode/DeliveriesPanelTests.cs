@@ -112,6 +112,23 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void PanelIsInTheCornerAndThePhaseNameRightUnderIt()
+        {
+            ((RectTransform)_phaseName.transform.parent).sizeDelta = new Vector2(1920f, 1080f);
+
+            var panel = (RectTransform)DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30).transform;
+
+            var corners = new Vector3[4]; // from the bottom left one, clockwise
+            panel.GetWorldCorners(corners);
+            Assert.Less(Vector2.Distance(new Vector2(960f - 16f, 540f - 16f), corners[2]), 0.1f);
+            Assert.Greater(corners[0].x, -960f + 5 * 190f, "Five order cards fit on the left");
+            float left = corners[0].x, bottom = corners[0].y;
+            _phaseName.rectTransform.GetWorldCorners(corners);
+            Assert.AreEqual(left, corners[0].x, 0.1f);
+            Assert.That(corners[1].y - bottom, Is.InRange(0f, 10f));
+        }
+
+        [Test]
         public void PanelIsOffByDefaultAndReadFromTheConfiguration()
         {
             var json = JObject.Parse(ProtocolReaderTests.EmbeddedText());

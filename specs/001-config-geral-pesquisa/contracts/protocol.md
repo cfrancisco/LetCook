@@ -47,7 +47,7 @@
 - `expiration.seconds`: tempo fixo, o mesmo para todo pedido e depois de cada expiração.
 - `expiration.penalty`: pontos perdidos a cada expiração (número positivo).
 - O padrão tem 10 fases como a do exemplo.
-- `lastDeliveriesPanel`: com `enabled`, a tela mostra, embaixo do nome da fase, quantas das últimas
+- `lastDeliveriesPanel`: com `enabled`, a tela mostra, no canto superior direito, quantas das últimas
   `size` entregas foram de cada prato, só com o símbolo e o número. Vale para a sessão toda: conta
   desde o treino, não zera entre as fases, e zera quando começa outro participante. Com menos de
   `size` entregas, conta as que existem.
