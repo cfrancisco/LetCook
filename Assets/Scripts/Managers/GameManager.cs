@@ -159,9 +159,10 @@ namespace Undercooked.Managers
         private bool _hasSubscribedPlayerActions;
         private bool _hasSubscribedMenuActions;
 
-        private static async Task DisplayInitialNotifications()
+        private async Task DisplayInitialNotifications()
         {
             await NotificationUI.DisplayCenterNotificationAsync("Pronto?", new Color(.66f, .367f, .15f), 2f);
+            if (this == null) return; // the player left during "Pronto?"
             await NotificationUI.DisplayCenterNotificationAsync("Vai!", new Color(.333f, .733f, .196f), 2f);
         }
 
