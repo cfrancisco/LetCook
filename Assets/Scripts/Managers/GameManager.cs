@@ -26,6 +26,7 @@ namespace Undercooked.Managers
         [SerializeField] private PlayerInput playerInput;
         [SerializeField] private GameObject notificationBox;
         [SerializeField] private TextMeshProUGUI textPhaseName;
+        [SerializeField] private TMP_FontAsset deliveriesPanelFont;
 
         // [SerializeField] private DatabaseToCsv databaseToCsv;
 
@@ -82,6 +83,7 @@ namespace Undercooked.Managers
             Assert.IsNotNull(cameraManager);
             Assert.IsNotNull(inputController);
             Assert.IsNotNull(textPhaseName);
+            Assert.IsNotNull(deliveriesPanelFont);
 #endif
         }
 
@@ -120,6 +122,7 @@ namespace Undercooked.Managers
             //_startAtMenuAction = playerInput.currentActionMap["Start@Menu"];
             // _startAtMenuAction.performed += HandleStart;
             textPhaseName.text = levelData.levelName;
+            if (ProtocolSession.Config.LastDeliveriesPanel is int last) DeliveriesPanelUI.Show(textPhaseName, deliveriesPanelFont, last);
 
             cameraManager.FocusFirstPlayer();
             Debug.Log($"[CamDebug] StartLevelAsync depois de FocusFirstPlayer t={Time.realtimeSinceStartup:F1}s");

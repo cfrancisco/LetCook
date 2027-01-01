@@ -19,6 +19,10 @@ namespace Undercooked.Model
 
         public OrderData OrderData => _orderData;
         public List<IngredientData> Ingredients => _orderData.ingredients;
+
+        /// <summary>What the dish is made of. Every dish of the game has a single type of ingredient.</summary>
+        public IngredientType Dish => _orderData.ingredients[0].type;
+
         public float TimeRemainingWhenDelivered { get; private set; }
 
         private bool _isCounting;

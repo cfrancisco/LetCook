@@ -258,6 +258,7 @@ namespace Undercooked.Managers
             DatabaseToCsv.EndSession();
             MainDatabase.LifeManager.EndSession();
             GameManager.ResetScore();
+            RecentDeliveries.Clear();
             TutorialManager.isOrderShown = false;
         }
     }
