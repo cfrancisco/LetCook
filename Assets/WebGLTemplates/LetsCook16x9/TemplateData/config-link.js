@@ -4,8 +4,8 @@
 // ConfigFromPage.jslib. Without a name in the link, the game uses the file embedded in the build.
 // A name that can't be loaded stops everything: it is never replaced by the default.
 (function (root) {
-  // Repository cfrancisco/letscook-configuracoes. Change here when the files move to a server.
-  var CONFIGS_URL = "https://cfrancisco.github.io/letscook-configuracoes/configuracoes/";
+  // The results server (server/), where the configuration page publishes.
+  var CONFIGS_URL = "https://letscook.francisco-a-cabelo.workers.dev/api/configuracoes/";
   var TIMEOUT_MS = 30000;
 
   // Same key as ProtocolLink.cs. Null when the link has no configuration.
@@ -35,7 +35,7 @@
     };
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, timeoutMs || TIMEOUT_MS);
-    return fetchFile(CONFIGS_URL + name + ".json", { cache: "no-cache", signal: controller.signal })
+    return fetchFile(CONFIGS_URL + name, { cache: "no-cache", signal: controller.signal })
       .then(function (response) {
         if (response.status === 404) throw new Error("A configuração " + name + " não foi encontrada.");
         if (!response.ok) throw new Error("O servidor não entregou a configuração " + name + " (erro " + response.status + ").");
