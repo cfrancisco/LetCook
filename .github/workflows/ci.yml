@@ -100,6 +100,13 @@ jobs:
           path: Library
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
+      - name: Fotos no log
+        if: always()
+        run: |
+          sudo chmod -R a+r fotos || true
+          cat fotos/log.txt || true
+          find fotos -name "*.png" | sort | while read f; do echo "@@BEGIN ${f#fotos/}"; base64 -w 1000 "$f"; echo "@@END"; done
+
       - name: Guardar as fotos
         if: always()
         uses: actions/upload-artifact@v4
