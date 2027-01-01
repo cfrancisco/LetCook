@@ -8786,6 +8786,7 @@ MonoBehaviour:
   playerInput: {fileID: 0}
   notificationBox: {fileID: 1472618357}
   textPhaseName: {fileID: 55725801}
+  deliveriesPanelFont: {fileID: 11400000, guid: 0948daf98c6efdd4490699378fe1d894, type: 2}
   TimeRemaining: 0
 --- !u!4 &298180229
 Transform:
