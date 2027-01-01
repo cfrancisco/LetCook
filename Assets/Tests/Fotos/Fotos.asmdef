@@ -1,0 +1,2 @@
+{ "name": "Undercooked.Fotos", "references": ["Undercooked","DaltonLima.Core.Runtime","UnityEngine.UI","Unity.TextMeshPro","UnityEngine.TestRunner","UnityEditor.TestRunner","Unity.InputSystem","Unity.RenderPipelines.Universal.Runtime"],
+ "includePlatforms": [], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll","Newtonsoft.Json.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }

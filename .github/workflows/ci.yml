@@ -1,109 +1,34 @@
-# CI: roda os testes Edit Mode do Unity em todo PR.
-# Também é chamado pelo workflow de CD (cd.yml) antes de cada build da master,
-# então um build só é publicado se os testes passarem.
+# Experimento: joga com painel e alface e tira fotos. Nao fazer merge.
 name: CI (testes Unity)
-
 on:
-  pull_request:
   workflow_dispatch:
-  workflow_call:
-
 permissions:
   contents: read
   checks: write
-
-concurrency:
-  # Um push novo no mesmo PR cancela a rodada anterior, que já ficou velha.
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  testes:
-    name: Testes Edit Mode
+  fotos:
+    name: Fotos
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Conferir os segredos da conta Unity
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        run: |
-          faltando=""
-          [ -n "$UNITY_EMAIL" ] || faltando="$faltando UNITY_EMAIL"
-          [ -n "$UNITY_PASSWORD" ] || faltando="$faltando UNITY_PASSWORD"
-          if [ -n "$faltando" ]; then
-            echo "::error::Segredos não configurados:$faltando. Veja Settings > Secrets and variables > Actions (passo a passo no PR que criou este workflow)."
-            exit 1
-          fi
-
-      - name: Conferir o espaço em disco
-        # A imagem do Unity ocupa bastante espaço.
-        # O runner costuma ter uns 86 GB livres, então a limpeza (de 1 a 3 minutos) só roda
-        # se um dia ele vier apertado.
-        id: disco
-        run: |
-          livre=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
-          echo "Livre: $livre GB"
-          if [ "$livre" -lt 45 ]; then echo "apertado=true" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Liberar espaço em disco
-        if: steps.disco.outputs.apertado == 'true'
-        uses: jlumbroso/free-disk-space@v1.3.1
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: true
-          swap-storage: true
-
       - uses: actions/checkout@v4
-        with:
-          lfs: false
-
-      - name: Restaurar o cache da pasta Library
-        id: cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: Library
-          key: Library-testes-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-testes-prova-${{ github.sha }}
           restore-keys: |
             Library-testes-
-
-      - name: Rodar os testes Edit Mode
-        id: testes
-        uses: game-ci/unity-test-runner@v4
+      - uses: game-ci/unity-test-runner@v4
         env:
-          # Licença Personal pela conta Unity. O UNITY_LICENSE (.ulf) não é usado:
-          # o arquivo fica preso ao computador onde foi gerado.
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          # Quando houver testes Play Mode (Assets/Tests/PlayMode), troque para All.
-          testMode: EditMode
+          testMode: PlayMode
+          customParameters: -testFilter FotosNovos
           artifactsPath: artifacts
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Resultados dos testes (Edit Mode)
-
-      - name: Guardar o cache da pasta Library
-        # Só a master guarda: o cache dela serve a todos os PRs. O de um PR ocupa 1 GB, só serve
-        # àquele PR e, passando dos 10 GB do repositório, expulsa os da master, o que faz o
-        # próximo build importar tudo de novo (uns 24 minutos).
-        # Exceção: se não havia cache nenhum, guarda para a próxima rodada não começar do zero.
-        if: >-
-          steps.cache.outputs.cache-hit != 'true' &&
-          (github.ref == 'refs/heads/master' || steps.cache.outputs.cache-matched-key == '')
-        uses: actions/cache/save@v4
-        with:
-          path: Library
-          key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Guardar os resultados dos testes
+      - name: Mostrar as fotos
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: resultados-testes
-          path: ${{ steps.testes.outputs.artifactsPath || 'artifacts' }}
-          if-no-files-found: ignore
-          retention-days: 14
+        run: |
+          cat fotos/log.txt || true
+          grep -rhoE 'message><!\[CDATA\[[^]]{0,1500}' artifacts/*.xml | head -40 || true
+          for f in fotos/*.jpg; do n=$(basename $f .jpg); base64 -w 60000 $f | while read -r l; do echo "FOTO $n $l"; done; done
