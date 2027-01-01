@@ -1,7 +1,7 @@
 # Testa o servidor de resultados (pasta server/) e, na master, publica na Cloudflare.
 #
-# A publicação só acontece com a chave de acesso salva no segredo CLOUDFLARE_API_TOKEN e com o banco
-# já criado (server/wrangler.jsonc). Sem os dois, o workflow só testa. Passo a passo: server/README.md
+# A publicação só acontece com a chave de acesso salva no segredo CLOUDFLARE_API_TOKEN. Sem ela, o
+# workflow só testa. Passo a passo: server/README.md
 name: Servidor de resultados
 
 on:
@@ -60,11 +60,8 @@ jobs:
       - name: Conferir se já dá para publicar
         id: pronto
         run: |
-          falta=""
-          [ -n "$CLOUDFLARE_API_TOKEN" ] || falta="a chave de acesso no segredo CLOUDFLARE_API_TOKEN"
-          grep -q '"database_id": "00000000-' wrangler.jsonc && falta="o banco da Cloudflare"
-          if [ -n "$falta" ]; then
-            echo "::notice::Nada foi publicado: falta $falta. Veja server/README.md."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Nada foi publicado: falta a chave de acesso no segredo CLOUDFLARE_API_TOKEN. Veja server/README.md."
           else
             echo "sim=true" >> "$GITHUB_OUTPUT"
           fi

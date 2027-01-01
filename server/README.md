@@ -17,7 +17,7 @@ Roda na Cloudflare, no plano grátis: um Worker e um banco D1, os dois chamados 
 | `tests/` | `npm test` roda o servidor de verdade no computador, com um banco vazio |
 
 ## Passo a passo do responsável
-Uma vez só, depois que o banco e o servidor `letscook` existirem na conta.
+Uma vez só. O banco e um servidor vazio já existem na conta, os dois com o nome `letscook`.
 
 ### 1. A sua senha
 1. No painel da Cloudflare, abra **Workers & Pages** e clique em **letscook**.
@@ -34,6 +34,8 @@ Uma vez só, depois que o banco e o servidor `letscook` existirem na conta.
 3. Crie e copie a chave. Ela só aparece uma vez.
 4. No GitHub, neste repositório, abra **Settings > Secrets and variables > Actions** e clique em
    **New repository secret**. Em **Name**, escreva `CLOUDFLARE_API_TOKEN`. Em **Secret**, cole a chave.
+5. Ainda no GitHub, abra **Actions > Servidor de resultados** e clique em **Run workflow**. Isso
+   publica pela primeira vez.
 
 Enquanto a chave não existir, nada é publicado: o GitHub só roda os testes. Depois dela, cada mudança
 em `server/` que entra na `master` vai ao ar sozinha, se os testes passarem.

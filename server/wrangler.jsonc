@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "letscook",
+  // This id and the one of the database only say where things are. They open nothing without the key.
+  "account_id": "d1bf4a383ea41682da18a6b126746ac2",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
@@ -15,8 +17,7 @@
     {
       "binding": "DB",
       "database_name": "letscook",
-      // Filled in when the database is created. Until then the server only runs on a computer.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f5127946-4856-4e43-b234-3d0cf15d8fbb",
       "migrations_dir": "migrations"
     }
   ],
