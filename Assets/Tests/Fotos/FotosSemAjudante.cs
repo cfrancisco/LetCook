@@ -124,7 +124,7 @@ public class FotosSemAjudante
     public IEnumerator FaseSemAjudante()
     {
         Say("== fase sem ajudante");
-        yield return Abrir(3, j => { Sem(j["phases"][2]); j["gamesPerAssistant"]["Eva"] = 1; });
+        yield return Abrir(3, j => { Sem(j["phases"][2]); j["gamesPerAssistant"]["Eva"] = 1; j["lastDeliveriesPanel"]["enabled"] = true; j["phases"][2]["lettuce"] = true; j["phases"][2]["lettucePoints"] = 15; });
         Foto("1-fase-sem-ajudante");
         Assert.AreEqual(0, Object.FindObjectsByType<AssistantController>(FindObjectsSortMode.None).Length);
         yield return SopaInteira(true);
