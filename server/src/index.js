@@ -23,6 +23,8 @@ const ROUTES = [
   ["DELETE", /^\/api\/pesquisadores\/([^/]+)$/, "responsavel", removeResearcher],
 ];
 
+export { PasswordGuard } from "./guard.js";
+
 export default {
   async fetch(request, env) {
     const response = await answer(request, env);
@@ -58,7 +60,9 @@ async function answer(request, env) {
 async function run(request, env, who, handler, rawParameter) {
   let user = null;
   if (who !== "todos") {
-    user = await identify(request, env);
+    const identified = await identify(request, env);
+    if (identified.wait) return tooManyPasswords(identified.wait);
+    user = identified.user;
     if (!user) return error(401, "Senha não reconhecida.", { ownerPasswordReady: ownerPasswordReady(env) });
     if (who === "responsavel" && user.role !== "responsavel") return error(403, "Só o responsável pode fazer isso.");
   }
@@ -145,6 +149,14 @@ async function readText(request) {
   if (Number(request.headers.get("Content-Length")) > MAX_BYTES) return null;
   const bytes = await request.arrayBuffer();
   return bytes.byteLength > MAX_BYTES ? null : new TextDecoder().decode(bytes);
+}
+
+function tooManyPasswords(seconds) {
+  const minutes = Math.ceil(seconds / 60);
+  const response = error(429, "Muitas senhas erradas nesta rede. Espere " + minutes +
+    (minutes === 1 ? " minuto" : " minutos") + " e tente de novo.");
+  response.headers.set("Retry-After", String(seconds));
+  return response;
 }
 
 const tooBig = () => error(413, "O envio passa de 1 MB.");

@@ -1,21 +1,34 @@
-// Who may read the results. The passwords are drawn here, never invented by a person: that is what
-// makes a fast hash safe. Only the hash is stored.
+// Who may read the results. The passwords of the researchers are drawn here, never invented by a
+// person: that is what makes a fast hash safe. Only the hash is stored.
+import { judge } from "./guard.js";
 
 const PASSWORD_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32, without 0, O, 1 and I
 const PASSWORD_LENGTH = 20;
-const MIN_OWNER_PASSWORD = 16;
+// The person chooses this one, so what protects it is the limit of wrong passwords (guard.js).
+const MIN_OWNER_PASSWORD = 9;
 
 export const ownerPasswordReady = (env) => (env.SENHA_RESPONSAVEL ?? "").length >= MIN_OWNER_PASSWORD;
 
-/** { role: "responsavel" }, { role: "pesquisador", name } or null. */
+/**
+ * { user }, which is { role: "responsavel" }, { role: "pesquisador", name } or null, or { wait },
+ * the seconds until this address may try again. While it waits, a right password isn't recognized
+ * either, and both checks always run, so not even the time of the answer tells them apart.
+ */
 export async function identify(request, env) {
   const password = readPassword(request);
-  if (!password) return null;
-  if (ownerPasswordReady(env) && await equal(password, env.SENHA_RESPONSAVEL)) return { role: "responsavel" };
+  if (!password) return { user: null };
 
-  const row = await env.DB.prepare("SELECT nome FROM pesquisadores WHERE senha_hash = ? AND desligada_em IS NULL")
-    .bind(await hash(normalize(password))).first();
-  return row && { role: "pesquisador", name: row.nome };
+  const [isOwner, row] = await Promise.all([
+    equal(password, env.SENHA_RESPONSAVEL ?? ""),
+    hash(normalize(password)).then((passwordHash) => env.DB.prepare(
+      "SELECT nome FROM pesquisadores WHERE senha_hash = ? AND desligada_em IS NULL",
+    ).bind(passwordHash).first()),
+  ]);
+  let user = row && { role: "pesquisador", name: row.nome };
+  if (ownerPasswordReady(env) && isOwner) user = { role: "responsavel" };
+
+  const wait = await judge(env, request, user !== null);
+  return wait ? { wait } : { user };
 }
 
 export async function listResearchers(db) {

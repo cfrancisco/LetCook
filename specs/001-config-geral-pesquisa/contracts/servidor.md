@@ -155,9 +155,23 @@ porque a configuração é baixada uma vez, no início.
 - O servidor guarda só o hash (SHA-256). Perdeu a senha: o responsável gera outra, e a antiga para
   de valer na hora. Saiu do projeto: desliga. Gerar outra senha para alguém desligado religa a pessoa.
 - A senha fica só na memória da página. Recarregar pede de novo.
-- O responsável entra com uma senha própria, de pelo menos 16 caracteres, guardada como segredo na
+- O responsável entra com uma senha própria, de pelo menos 9 caracteres, guardada como segredo na
   Cloudflare (`SENHA_RESPONSAVEL`). Sem ela, ou com uma mais curta, ninguém entra como responsável.
   Só ele vê a parte de pesquisadores e o botão de apagar uma sessão.
+
+- **Limite de tentativas:** 10 senhas erradas do mesmo endereço de internet em 10 minutos, e aquele
+  endereço espera até completar os 10 minutos (429), mesmo com a senha certa. Vale para toda rota que
+  pede senha, também a de publicar. Os envios do jogo não pedem senha e ficam de fora. Quem está em outra
+  rede entra normalmente.
+
+Por que 9 caracteres bastam: o responsável escolheu a senha dele em 01/01/2027, e quem a protege é o
+limite. De um mesmo endereço cabem poucas tentativas por minuto, e de muitos endereços juntos o plano
+grátis para em 100 mil requisições por dia. Uma senha curta mas comum continua sendo fraca.
+
+Onde fica a contagem: na memória de um Durable Object, que atende uma chamada por vez, então a conta é
+exata no mundo todo. Nada vai para o banco, porque o servidor não grava o endereço IP: 10 minutos depois
+da última senha errada a contagem some. Publicar uma versão nova do servidor também zera. O limitador pronto da Cloudflare
+(`ratelimits`) não serve aqui: conta por cidade, de forma aproximada, e não separa senha certa de errada.
 
 Por que sorteada: uma senha inventada exige um hash lento de propósito, que não cabe nos 10 ms de
 processamento do plano grátis. Com 20 caracteres sorteados, o hash rápido é seguro.
@@ -199,6 +213,7 @@ Limites lidos nas páginas da Cloudflare em 01/01/2027:
 
 - Os limites por dia são da **conta inteira**, divididos com os outros projetos que estiverem nela. Os
   500 MB são deste banco, dentro de 5 GB por conta. A folga acima supõe que os outros usam pouco.
+- Cada pedido com senha também chama uma vez o contador de tentativas, que tem os próprios 100 mil por dia.
 - Abrir a página não conta como requisição. **Baixar tudo** conta uma por sessão.
 - Ao passar de um limite diário, o servidor devolve erro até as 21h de Brasília. Os envios ficam
   pendentes no jogo, como em uma queda de internet.
@@ -210,6 +225,8 @@ Fontes: [Workers](https://developers.cloudflare.com/workers/platform/limits/),
 [D1](https://developers.cloudflare.com/d1/platform/limits/),
 [preços do D1](https://developers.cloudflare.com/d1/platform/pricing/),
 [cartão](https://www.cloudflare.com/products/workers/),
+[limites de Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/),
+[limitador pronto](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/),
 [região](https://developers.cloudflare.com/d1/configuration/data-location/),
 [e-mail](https://developers.cloudflare.com/changelog/post/2026-11-24-email-sending-workers-free/).
 

@@ -11,11 +11,12 @@ const canRead = async (password) => (await server.call("GET", "/api/sessoes", { 
 
 test("without a valid password nothing is shown", async () => {
   const { id } = session();
+  let address = 0; // another one each time: attempts.test.mjs is about the limit
   for (const password of [undefined, "", "errada", "AAAAA-AAAAA-AAAAA-AAAAA"]) {
     for (const [method, path] of [["GET", "/api/sessoes"], ["GET", "/api/sessoes/" + id], ["DELETE", "/api/sessoes/" + id],
       ["GET", "/api/pesquisadores"], ["POST", "/api/pesquisadores"], ["POST", "/api/pesquisadores/Ana/senha"],
       ["DELETE", "/api/pesquisadores/Ana"]]) {
-      const answer = await server.call(method, path, { password });
+      const answer = await server.call(method, path, { password, ip: "198.51.100." + address++ });
       assert.equal(answer.status, 401, method + " " + path);
       assert.deepEqual(Object.keys(answer.body), ["erro", "ownerPasswordReady"]);
     }

@@ -14,8 +14,8 @@ export async function startServer({ ownerPassword = OWNER_PASSWORD } = {}) {
   const worker = server.getWorker();
   await worker.applyD1Migrations("DB");
 
-  async function call(method, path, { password, body, raw } = {}) {
-    const headers = {};
+  async function call(method, path, { password, body, raw, ip } = {}) {
+    const headers = ip ? { "CF-Connecting-IP": ip } : {};
     if (password !== undefined) headers.Authorization = "Bearer " + encodeURIComponent(password);
     const response = await server.fetch(path, {
       method, headers, body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
