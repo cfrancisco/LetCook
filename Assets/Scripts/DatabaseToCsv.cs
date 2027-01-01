@@ -206,11 +206,25 @@ public class DatabaseToCsv : ScriptableObject
         return ";;;;;";
     }
 
-    // Keeps the CSVs in browser storage (WebGL) right after each write.
+    // Keeps the files in browser storage (WebGL) right after each write, and then sends them whole
+    // to the results server.
     private void Persist()
     {
         this.fileRecord.FlushToStorage();
         this._fileConfig.FlushToStorage();
+        if (this._hasRecords) ResultsUpload.Send(File.ReadAllText(this.fileRecord.FilePath), File.ReadAllText(this._fileConfig.FilePath));
+    }
+
+    /// <summary>Shows the code of the participant, before the first questionnaire.</summary>
+    public void ShowParticipantCode()
+    {
+        ResultsUpload.ShowCode(this._protocolRecord.ParticipantCode);
+    }
+
+    /// <summary>Shows whether the answers arrived and, at the end, the button of the questionnaire.</summary>
+    public void ShowEndPanel(bool finished)
+    {
+        ResultsUpload.ShowEnd(this._protocolRecord.ToJson(), finished);
     }
 
     // Offers this session's files for download. Called when the session ends (complete) or when
@@ -221,7 +235,7 @@ public class DatabaseToCsv : ScriptableObject
         {
             this._protocolRecord.MarkComplete();
             this._fileConfig.replaceContent(this._protocolRecord.ToJson());
-            this._fileConfig.FlushToStorage();
+            this.Persist();
         }
         this.Download(this.fileRecord, complete);
         this.Download(this._fileConfig, complete);

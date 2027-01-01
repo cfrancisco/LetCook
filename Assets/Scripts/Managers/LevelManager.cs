@@ -240,6 +240,8 @@ namespace Undercooked.Managers
         {
             Debug.Log("[Level Manager] End of the session.");
             DatabaseToCsv.GetInstance().DownloadResults();
+            // Over the screen opened below, until the participant closes it.
+            DatabaseToCsv.GetInstance().ShowEndPanel(finished: true);
             if (IsTestPhase)
             {
                 UI.DialogUI.Open("Fim da fase de teste",
