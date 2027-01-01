@@ -49,7 +49,7 @@ public class FotosDoJogo
         var cam = Camera.main; cam.Render();
         var fundo = Ler(_rt).GetPixels();
         var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.isActiveAndEnabled).OrderBy(c => c.sortingOrder).ToList();
-        if (_ui == null) { _ui = new GameObject("UI cam").AddComponent<Camera>(); _ui.transform.position = new Vector3(0, 5000, 0); _ui.clearFlags = CameraClearFlags.SolidColor; _ui.farClipPlane = 50; _ui.enabled = false; }
+        if (_ui == null) { _ui = new GameObject("UI cam").AddComponent<Camera>(); _ui.transform.position = new Vector3(0, 5000, 0); _ui.clearFlags = CameraClearFlags.SolidColor; _ui.farClipPlane = 50; _ui.enabled = false; _ui.orthographic = true; _ui.orthographicSize = 5; }
         var uirt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); _ui.targetTexture = uirt;
         foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = _ui; c.planeDistance = 10; }
         Canvas.ForceUpdateCanvases();
@@ -68,7 +68,7 @@ public class FotosDoJogo
     static object Mao => typeof(PlayerController).GetField("_currentPickable", P).GetValue(Chef);
     static Interactable Alvo => ((InteractableController)typeof(PlayerController).GetField("_interactableController", P).GetValue(Chef)).CurrentInteractable;
 
-    IEnumerator Ir(float x, float z, float olhar) { var rb = Chef.GetComponent<Rigidbody>(); var p = new Vector3(x, Chef.transform.position.y, z); rb.position = p; Chef.transform.SetPositionAndRotation(p, Quaternion.Euler(0, olhar, 0)); yield return new WaitForSeconds(0.6f); }
+    IEnumerator Ir(float x, float z, float olhar) { var rb = Chef.GetComponent<Rigidbody>(); var p = new Vector3(x, Chef.transform.position.y, z); rb.position = p; Chef.transform.SetPositionAndRotation(p, Quaternion.Euler(0, olhar, 0)); yield return new WaitForSeconds(0.6f); for (int i = 0; i < 100 && Alvo == null; i++) yield return new WaitForFixedUpdate(); if (Alvo == null) Say("nada por perto em " + Chef.transform.position); }
     IEnumerator Espaco(string o) { var alvo = Alvo; typeof(PlayerController).GetMethod("HandleChoices", P).Invoke(Chef, new object[] { default(InputAction.CallbackContext) }); yield return new WaitForSeconds(0.3f); Say(o + ": alvo=" + (alvo ? alvo.name + "@" + alvo.transform.position : "nada") + " mao=" + ((Mao as MonoBehaviour)?.name ?? "vazia") + " pontos=" + GameManager.Score); }
 
     [UnityTest, Timeout(600000), Order(1)]
@@ -77,16 +77,16 @@ public class FotosDoJogo
         yield return Abrir(false, false);
         Time.timeScale = 1;
         var nomes = new[] { "Tomato", "Lettuce", "Onion" };
-        var fundo = GameObject.CreatePrimitive(PrimitiveType.Cube); fundo.transform.position = new Vector3(0, -50.05f, 0); fundo.transform.localScale = new Vector3(6, 0.1f, 6);
+        var fundo = GameObject.CreatePrimitive(PrimitiveType.Cube); fundo.transform.position = new Vector3(0, 199.95f, 0); fundo.transform.localScale = new Vector3(6, 0.1f, 6);
         var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); mat.color = new Color(.80f, .62f, .42f); fundo.GetComponent<Renderer>().material = mat;
         for (int i = 0; i < 3; i++)
         {
 #if UNITY_EDITOR
             var pf = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Ingredients/" + nomes[i] + ".prefab");
-            var g = Object.Instantiate(pf, new Vector3((i - 1) * 1.05f, -50f, 0), Quaternion.Euler(0, 20, 0)); g.GetComponent<Ingredient>().ChangeToProcessed();
+            var g = Object.Instantiate(pf, new Vector3((i - 1) * 1.05f, 200f, 0), Quaternion.Euler(0, 20, 0)); g.GetComponent<Ingredient>().ChangeToProcessed();
 #endif
         }
-        var cam = new GameObject("cam").AddComponent<Camera>(); cam.transform.position = new Vector3(0, -47.6f, -2.9f); cam.transform.LookAt(new Vector3(0, -49.68f, 0)); cam.fieldOfView = 38; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.80f, .62f, .42f);
+        var cam = new GameObject("cam").AddComponent<Camera>(); cam.transform.position = new Vector3(0, 202.4f, -2.9f); cam.transform.LookAt(new Vector3(0, 200.32f, 0)); cam.fieldOfView = 38; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.80f, .62f, .42f);
         var rt = new RenderTexture(1200, 560, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
         yield return null; cam.Render(); cam.Render(); Salvar(Ler(rt).GetPixels(), 1200, 560, "modelo");
     }
@@ -126,7 +126,7 @@ public class FotosDoJogo
         yield return Espaco("caixa"); Assert.AreEqual("Lettuce(Clone)", (Mao as MonoBehaviour)?.name); Assert.AreEqual(IngredientStatus.Processed, (Mao as Ingredient).Status);
         Foto("alface-2-na-mao");
         yield return Ir(3f, -3.1f, 180); yield return Espaco("panela recusa"); Assert.IsNotNull(Mao as Ingredient);
-        yield return Ir(0f, -1.9f, 0); yield return Espaco("bancada do meio"); Assert.IsNull(Mao);
+        yield return Ir(0f, -0.95f, 0); yield return Espaco("bancada do meio"); Assert.IsNull(Mao);
         yield return Espaco("pega de volta"); Assert.IsNotNull(Mao as Ingredient);
         yield return Ir(1f, -3.1f, 180); yield return Espaco("prato, 1a"); Assert.IsNull(Mao);
         yield return Ir(4f, -3.1f, 180); yield return Espaco("caixa"); 
@@ -138,7 +138,7 @@ public class FotosDoJogo
         // a terceira vai para um balcao livre, para as maos ficarem vazias
         yield return Ir(5f, -3.1f, 180); yield return Espaco("balcao livre"); Assert.IsNull(Mao);
         yield return Ir(1f, -3.1f, 180); yield return Espaco("pega o prato"); Assert.IsNotNull(Mao as Plate);
-        yield return Ir(0f, -1.9f, 0); yield return Espaco("prato no meio"); Assert.IsNull(Mao);
+        yield return Ir(0f, -0.95f, 0); yield return Espaco("prato no meio"); Assert.IsNull(Mao);
         yield return Espaco("pede ao ajudante");
         yield return new WaitForSeconds(1.5f); Foto("alface-4-pedido-ao-ajudante");
         int antes = GameManager.Score; float limite = Time.time + 60f;
