@@ -37,17 +37,24 @@ public class FotosSemAjudante
         SceneManager.LoadScene("LevelTraining");
         yield return null; yield return null;
         _rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-        Camera.main.targetTexture = _rt;
+        Camera.main.targetTexture = _rt; Time.captureDeltaTime = 1f / 40f; Leve(true);
         float limite = Time.realtimeSinceStartup + 60f;
         while (Object.FindObjectsByType<Order>(FindObjectsSortMode.None).Length == 0 && Time.realtimeSinceStartup < limite) yield return null;
         yield return new WaitForSeconds(8f);
+    }
+    // Entre as fotos a camera nao desenha a cozinha: os quadros ficam rapidos.
+    int _mascara;
+    void Leve(bool leve)
+    {
+        var cam = Camera.main; if (leve) _mascara = cam.cullingMask; cam.cullingMask = leve ? 0 : _mascara;
+        foreach (var c in cam.GetComponents<MonoBehaviour>()) c.GetType().GetProperty("renderPostProcessing")?.SetValue(c, !leve);
     }
     static void Sem(JToken f) { f["hasAssistant"] = false; f["openPassage"] = true; }
 
     Texture2D Ler(RenderTexture rt) { var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); RenderTexture.active = rt; t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = null; return t; }
     void Foto(string nome)
     {
-        var cam = Camera.main; cam.Render();
+        Leve(false); var cam = Camera.main; cam.Render(); Leve(true);
         var fundo = Ler(_rt).GetPixels();
         var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.isActiveAndEnabled).OrderBy(c => c.sortingOrder).ToList();
         if (_ui == null) { _ui = new GameObject("UI cam").AddComponent<Camera>(); _ui.transform.position = new Vector3(0, 5000, 0); _ui.clearFlags = CameraClearFlags.SolidColor; _ui.farClipPlane = 50; _ui.enabled = false; }
