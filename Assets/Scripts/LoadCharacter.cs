@@ -29,6 +29,7 @@ public class LoadCharacter : MonoBehaviour
 	    //GameObject clone = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
         characterPrefabs[selectedCharacter].SetActive(true);
         myCurrentAssistant = characterPrefabs[selectedCharacter];
+        label.textWrappingMode = TextWrappingModes.NoWrap; // "Maria Clara" in one line
         label.text = myCurrentAssistant.GetComponent<AssistantController>().model.Nickname;
 	}
 }
