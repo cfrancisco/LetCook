@@ -2,17 +2,19 @@
 
 ## Hospedagem
 - **Decisão**: o jogo continua no GitHub Pages. API e página dos pesquisadores em um Cloudflare
-  Worker, com banco D1. Acesso dos pesquisadores por Cloudflare Access (código por e-mail).
+  Worker, com banco D1. Atualização de 01/01/2027:
+  cada pesquisador entra com uma senha própria, sem o Cloudflare Access (ver
+  [servidor.md](./contracts/servidor.md)).
 - **Motivo**: o build tem 85 MB e o limite por arquivo estático do Workers é 25 MiB.
 - **Limites do plano grátis** (páginas oficiais, 27/12/2026): 100 mil requisições/dia, 10 ms de
   CPU por requisição; D1 com 5 milhões de linhas lidas e 100 mil escritas por dia, 5 GB no total.
-  Arquivos estáticos não contam. O Access grátis vai até 50 usuários.
+  Arquivos estáticos não contam.
   Ao estourar o limite diário, o D1 devolve erro até 00:00 UTC.
   Fontes: developers.cloudflare.com/workers/platform/{pricing,limits}, /d1/platform/pricing.
 - **Alternativas**: Firebase e Supabase atendem, mas não foram comparados a fundo; servidor
   próprio foi descartado pela manutenção.
-- **A verificar**: tamanho máximo de banco no D1 grátis (uma busca indicou 500 MB); ativação do
-  Access em endereço workers.dev; região do D1 e implicações de LGPD.
+- **Verificado em 01/01/2027**: cada banco do D1 grátis vai até 500 MB, e o D1 não funciona na
+  América do Sul. O responsável aceitou os dados fora do Brasil, porque não identificam ninguém.
 
 ## Configuração resolvida no servidor
 - **Decisão**: o pesquisador edita "geral + exceções por fase"; o servidor grava também a versão

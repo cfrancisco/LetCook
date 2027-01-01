@@ -1,23 +1,13 @@
 # Modelo de dados
 
-## Estudo
-`code` (aleatório, vai no link), `nome`, `donos` (e-mails), `versaoAtual`.
+## Resultados no servidor
+Sessões e pesquisadores: tabelas em [contracts/servidor.md](./contracts/servidor.md).
 
-## VersaoDeConfiguracao (imutável)
-`estudo`, `numero`, `autoria` (geral + exceções), `resolvida` (contrato em contracts/protocol.md),
-`publicadaPor`, `publicadaEm`.
+## Configurações
+Arquivos no repositório `letscook-configuracoes`, um por versão, no formato de
+[contracts/protocol.md](./contracts/protocol.md).
 
-## Sessao
-`id` (UUID), `estudo`, `versao`, `tokenDeEnvio`, `iniciadaEm`, `versaoDoJogo`. Sem nome real.
-
-## ArquivoDeSessao
-`sessao`, `nome` (levels.csv | config.json), `conteudo`, `atualizadoEm`.
-Chave: (sessao, nome). Uma atualização não pode encurtar o conteúdo já gravado.
-
-## Estados de envio no jogo
-pendente -> enviado. Falha mantém pendente.
-
-## Validação (no servidor ao publicar, e no jogo ao ler)
+## Validação (na página ao criar, e no jogo ao ler)
 - Tempo, velocidades, intervalo, máximo de pedidos e pontos: maiores que zero.
 - Máximo de pedidos simultâneos até 5 (limite do painel a confirmar).
 - Fases com ajudante = soma dos jogos por ajudante.
