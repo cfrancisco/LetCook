@@ -189,7 +189,7 @@ namespace Undercooked.UI
         {
             const float deltaX = 7f;
 
-            while (_shake)
+            while (_shake && this != null)
             {
                 basePanel
                     .anchoredPositionTransition_X(-deltaX, 0.15f)
@@ -201,7 +201,7 @@ namespace Undercooked.UI
                 await Awaitable.WaitForSecondsAsync(ShakeIntervalTimeMs / 1000f);
             }
 
-            basePanel.anchoredPositionTransition_X(0, 0.15f);
+            if (this != null) basePanel.anchoredPositionTransition_X(0, 0.15f);
         }
 
         private void StopShake() => _shake = false;
