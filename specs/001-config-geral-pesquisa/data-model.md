@@ -4,7 +4,7 @@
 Sessões e pesquisadores: tabelas em [contracts/servidor.md](./contracts/servidor.md).
 
 ## Configurações
-Arquivos no repositório `letscook-configuracoes`, um por versão, no formato de
+Guardadas no servidor (`contracts/servidor.md`), uma por versão, no formato de
 [contracts/protocol.md](./contracts/protocol.md).
 
 ## Validação (na página ao criar, e no jogo ao ler)

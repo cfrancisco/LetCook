@@ -17,7 +17,7 @@ test("a link without a name uses the embedded configuration", async () => {
 test("downloads the file named in the link", async () => {
   let asked;
   const chosen = await load("?config=configuracao-adriana-1", async (url) => { asked = url; return response(200, "{}"); });
-  assert.equal(asked, "https://cfrancisco.github.io/letscook-configuracoes/configuracoes/configuracao-adriana-1.json");
+  assert.equal(asked, "https://letscook.francisco-a-cabelo.workers.dev/api/configuracoes/configuracao-adriana-1");
   assert.deepEqual(chosen, { name: "configuracao-adriana-1", text: "{}" });
 });
 

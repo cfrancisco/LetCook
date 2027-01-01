@@ -124,9 +124,9 @@ values of each assistant (speed, chance of sleeping, chopping time, face) are in
 [`contracts/protocol.md`](specs/001-config-geral-pesquisa/contracts/protocol.md).
 
 * A link can open the game with another configuration, without a new build:
-  `https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1`. The files, and the page
-  where researchers make them, are in
-  [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes).
+  `https://cfrancisco.github.io/LetCook/?config=configuracao-exemplo-1`. Researchers make
+  and publish them in [this page](https://cfrancisco.github.io/letscook-configuracoes/), and the
+  results server (`server/`) keeps them.
 * The start screen shows the name of the configuration in the link, so give it a neutral name.
 * To try a configuration, add `&teste=1` to its link. The start screen then has **Iniciar fase
   aleatória**, which goes straight to one of its phases with a random helper. The link of the

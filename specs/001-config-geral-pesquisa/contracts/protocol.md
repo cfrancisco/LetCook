@@ -92,7 +92,7 @@ O jogo lê a configuração uma vez, ao abrir, e usa até o fim da sessão. O li
 | Link | Configuração usada |
 |---|---|
 | `.../LetCook/` | O arquivo embutido, `Assets/Resources/protocol-default.json`. Mudou o arquivo, precisa gerar um build novo. |
-| `.../LetCook/?config=configuracao-adriana-1` | `configuracoes/configuracao-adriana-1.json`, publicado pelo repositório [letscook-configuracoes](https://github.com/cfrancisco/letscook-configuracoes). Não precisa de build novo. |
+| `.../LetCook/?config=configuracao-adriana-1` | O arquivo com esse nome no servidor, publicado pela [página de configurações](https://cfrancisco.github.io/letscook-configuracoes/) ([`servidor.md`](servidor.md)). Não precisa de build novo. |
 | `.../LetCook/?config=configuracao-adriana-1&teste=1` | A mesma. Este é o link de teste: a tela inicial mostra o botão "Iniciar fase aleatória", que o link do participante não tem. |
 
 - A tela inicial mostra o nome da configuração do link. O participante também vê esse nome.
