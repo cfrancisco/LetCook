@@ -21,6 +21,11 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Counts wrong passwords, only in memory (src/guard.js).
+  "durable_objects": {
+    "bindings": [{ "name": "PASSWORD_GUARD", "class_name": "PasswordGuard" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordGuard"] }],
   "vars": {
     // Where the game and the configuration page are. No other site may call the server from a browser.
     "PAGES_ORIGIN": "https://cfrancisco.github.io"

@@ -40,7 +40,7 @@ $("login-form").addEventListener("submit", async (event) => {
   } catch (error) {
     password = "";
     const ownerHint = error.status === 401 && !error.answer.ownerPasswordReady
-      ? " A senha do responsável ainda não foi definida na Cloudflare, ou tem menos de 16 caracteres." : "";
+      ? " A senha do responsável ainda não foi definida na Cloudflare, ou tem menos de 9 caracteres." : "";
     showError("login-error", error.message + ownerHint);
     return;
   }
