@@ -16,7 +16,7 @@ namespace Undercooked.UI
     public class DeliveriesPanelUI : MonoBehaviour
     {
         // Design units of the HUD (1920x1080).
-        private const float DishWidth = 104f;
+        private const float DishWidth = 116f; // wide enough to keep each number closer to its own icon than to the next one
         private const float SidePadding = 12f;
         private const float TitleHeight = 36f;
         private const float DishesHeight = 64f;
@@ -110,8 +110,8 @@ namespace Undercooked.UI
                 icon.sprite = Resources.Load<IngredientData>("IngredientData_" + _dishes[i]).sprite;
                 icon.preserveAspect = true;
 
-                var number = CreateText("Number" + _dishes[i], root, font, left + IconSize + 6f, TitleHeight,
-                    DishWidth - IconSize - 8f, DishesHeight);
+                var number = CreateText("Number" + _dishes[i], root, font, left + IconSize + 2f, TitleHeight,
+                    DishWidth - IconSize - 18f, DishesHeight);
                 number.alignment = TextAlignmentOptions.Left;
                 number.color = NumberColor;
                 number.enableAutoSizing = true;
