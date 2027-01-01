@@ -26,6 +26,12 @@ namespace Undercooked.Protocol
             : LinkName;
 
         /// <summary>
+        /// True when the session plays what a researcher is still editing. Everything it records is
+        /// marked as test, from the first questionnaire to the end.
+        /// </summary>
+        public static bool IsDraft => LinkName == ProtocolLink.Draft;
+
+        /// <summary>
         /// False in the link of the participants, so nobody starts a test phase by mistake.
         /// </summary>
         public static bool AllowsTestPhase { get; private set; } = true;
@@ -42,7 +48,7 @@ namespace Undercooked.Protocol
         public static ProtocolReadResult ReadFor(string address, Func<string> textFromPage)
         {
             LinkName = ProtocolLink.NameIn(address);
-            AllowsTestPhase = LinkName == null || ProtocolLink.IsTestIn(address);
+            AllowsTestPhase = LinkName == null || IsDraft || ProtocolLink.IsTestIn(address);
             return LinkName == null ? ReadEmbedded() : ProtocolLink.Read(LinkName, textFromPage());
         }
 
@@ -57,7 +63,7 @@ namespace Undercooked.Protocol
         {
             _result = result;
             LinkName = linkName;
-            AllowsTestPhase = linkName == null || testLink;
+            AllowsTestPhase = linkName == null || IsDraft || testLink;
         }
 
         // Entering Play Mode without a domain reload keeps static fields.

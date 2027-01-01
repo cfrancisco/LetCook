@@ -17,7 +17,7 @@ namespace Undercooked.Protocol
         private readonly JObject _record;
         private readonly JArray _played = new JArray();
 
-        /// <summary>test: a phase started by "Iniciar fase aleatória", which is not research data.</summary>
+        /// <summary>test: a phase started by "Iniciar fase aleatória" or a session of a draft, which are not research data.</summary>
         public ProtocolRecord(ProtocolConfig config, bool test = false)
         {
             _record = (JObject)config.Source.DeepClone();

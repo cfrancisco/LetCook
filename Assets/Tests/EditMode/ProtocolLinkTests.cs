@@ -40,6 +40,7 @@ namespace Undercooked.Tests
         [TestCase("?teste=1", true)]
         [TestCase("?config=configuracao-adriana-1&teste=1", true)]
         [TestCase("?teste=1&config=configuracao-adriana-1", true)]
+        [TestCase("?config=rascunho", true)]
         [TestCase("?config=configuracao-adriana-1", false)]
         [TestCase("?config=configuracao-adriana-1&teste=0", false)]
         [TestCase("?config=configuracao-adriana-1&teste", false)]
@@ -83,6 +84,8 @@ namespace Undercooked.Tests
         [TestCase("?config=configuracao-adriana-1", "")]
         [TestCase("?config=configuracao-adriana-1", "{}")]
         [TestCase("?config=", null)]
+        [TestCase("?config=rascunho", "")]
+        [TestCase("?config=rascunho", "{}")]
         public void LinkThatFailsIsNeverReplacedByTheDefault(string query, string text)
         {
             var result = ProtocolSession.ReadFor(Game + query, () => text);

@@ -26,7 +26,31 @@ test("the link of a test phase loads the same configuration", async () => {
   assert.equal(chosen.name, "configuracao-adriana-1");
 });
 
+// What the configuration page leaves (site/draft.js, there).
+function withDraft(value, action) {
+  globalThis.localStorage = { getItem: (key) => key === "letscook-rascunho" ? value : null };
+  return Promise.resolve(action()).finally(() => { delete globalThis.localStorage; });
+}
+
+test("the draft comes from the browser, and never from the server", async () => {
+  const savedAt = new Date(2027, 0, 1, 21, 5).toISOString();
+  await withDraft(JSON.stringify({ savedAt, text: "{}" }), async () => {
+    assert.deepEqual(await load("?config=rascunho", never), { name: "rascunho", text: "{}", savedAt: "01/01 às 21:05" });
+  });
+  await withDraft(JSON.stringify({ text: "{}" }), async () => {
+    assert.equal((await load("?config=rascunho", never)).savedAt, "");
+  });
+});
+
+test("without a draft the game doesn't start, and says what to do", async () => {
+  for (const value of [null, "", "null", "{", "{}", '{"text":" "}', '{"text":1}']) {
+    await withDraft(value, () => assert.rejects(load("?config=rascunho", never), /Testar antes de publicar/, String(value)));
+  }
+  await assert.rejects(load("?config=rascunho", never), /Testar antes de publicar/, "storage blocked");
+});
+
 test("says which configuration is being loaded", () => {
+  assert.equal(loadingMessage("?config=rascunho"), "Carregando o rascunho…");
   assert.equal(loadingMessage("?config=configuracao-adriana-1"), "Carregando a configuração adriana-1…");
   for (const search of ["", "?teste=1", "?config=../x"]) assert.equal(loadingMessage(search), "", search);
 });

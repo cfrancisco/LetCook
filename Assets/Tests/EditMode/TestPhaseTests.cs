@@ -103,6 +103,28 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void WholeSessionOfADraftIsMarkedAsTest()
+        {
+            ProtocolSession.Use(ProtocolReader.Read(ProtocolReaderTests.EmbeddedText()), ProtocolLink.Draft);
+            DatabaseToCsv.EndSession();
+
+            // Not only the first participant in the same tab.
+            for (int i = 0; i < 2; i++)
+            {
+                var database = DatabaseToCsv.GetInstance();
+                string csv = database.fileRecord.FilePath;
+                database.writeCSV();
+
+                Assert.IsFalse(LevelManager.IsTestPhase, "All the phases are played");
+                StringAssert.StartsWith("teste_", Path.GetFileName(csv));
+                var record = JObject.Parse(File.ReadAllText(csv.Replace("_levels.csv", "_config.json")));
+                Assert.IsTrue((bool)record["test"]);
+                Assert.AreEqual("rascunho", (string)record["linkConfig"]);
+                OpensAnotherScene(_manager.GoBackToMenu);
+            }
+        }
+
+        [Test]
         public void NextSessionIsNotATest()
         {
             OpensAnotherScene(_manager.StartTestPhase);

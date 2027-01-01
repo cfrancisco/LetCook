@@ -118,8 +118,9 @@ A ligação é feita fora do servidor, com a planilha do Forms e o `sessoes.csv`
 Fica no endereço do próprio servidor. Um campo de senha e, depois dele, a lista das sessões:
 código, configuração, início, fim, última fase e se terminou.
 
-- **Coleta** é a aba que abre. **Testes** é outra aba, com as sessões de `test: true`. Nenhum
-  download junta as duas.
+- **Coleta** é a aba que abre. **Testes** é outra aba, com as sessões de `test: true`: as fases
+  aleatórias e as sessões de um rascunho, que aparecem com a configuração `rascunho`. Nenhum download
+  junta as duas.
 - Filtro por configuração.
 - **Baixar tudo** gera um `.zip` com os dois arquivos de cada sessão da aba e do filtro, mais o
   `sessoes.csv`. Cada arquivo se chama `<código>_<início>_levels.csv` ou `..._config.json`, com
@@ -136,6 +137,8 @@ difícil demais. A página de configurações (`letscook-configuracoes`) ganha o
 
 - **Publicada, não muda e não é apagada.** Para corrigir, copia-se com um número novo. Assim ninguém
   troca sem querer o jogo de uma coleta em andamento. Publicar de novo o mesmo conteúdo não dá erro.
+- Antes de publicar, **Testar antes de publicar** abre o jogo com o que está na tela, sem senha e sem
+  passar pelo servidor ([`protocol.md`](protocol.md)).
 - O nome continua `configuracao-<studyCode>-<configVersion>`, e o link do jogo continua igual.
 - O servidor guarda o texto como chegou. Ele confere a senha, o nome e o tamanho. As regras dos
   valores ficam na página, antes de publicar, e no jogo, que confere tudo de novo ao abrir.
