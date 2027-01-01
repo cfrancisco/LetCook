@@ -70,6 +70,9 @@ namespace Undercooked.Appliances
             }
             
             DisableSoup();
+            // The scene has two spare plates outside the kitchen whose icons come switched on. They
+            // showed up at the edge of the screen when the chef went to the right, to the lettuce box.
+            UpdateIconsUI();
         }
 
         public bool AddIngredients(List<Ingredient> ingredients)
