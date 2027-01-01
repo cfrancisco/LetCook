@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using TMPro;
+using Undercooked.Managers;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -133,6 +134,16 @@ namespace Undercooked.Tests
                 string letters = new string(text.text.Where(c => !char.IsControl(c)).ToArray());
                 Assert.IsTrue(text.font.HasCharacters(letters), $"{text.name}: {text.text}");
             }
+        }
+
+        [Test]
+        public void DeliveriesPanelHasAFontWithTheLettersOfItsTitle()
+        {
+            var manager = InScene<GameManager>(Kitchen).Single();
+
+            var font = (TMP_FontAsset)new SerializedObject(manager).FindProperty("deliveriesPanelFont").objectReferenceValue;
+
+            Assert.IsTrue(font.HasCharacters("Últimas entregas 0123456789"));
         }
 
         private IEnumerable<T> InScene<T>(string path) where T : Component

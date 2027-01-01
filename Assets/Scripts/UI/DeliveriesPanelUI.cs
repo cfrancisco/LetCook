@@ -16,7 +16,7 @@ namespace Undercooked.UI
     public class DeliveriesPanelUI : MonoBehaviour
     {
         // Design units of the HUD (1920x1080).
-        private const float DishWidth = 112f;
+        private const float DishWidth = 104f;
         private const float SidePadding = 12f;
         private const float TitleHeight = 36f;
         private const float DishesHeight = 64f;
@@ -35,10 +35,12 @@ namespace Undercooked.UI
         private List<IngredientType> _dishes;
 
         /// <summary>
-        /// Puts the panel under the name of the phase, with the same font. The lettuce also appears in
-        /// a phase without it while one is still among the last deliveries.
+        /// Puts the panel under the name of the phase. The lettuce also appears in a phase without it
+        /// while one is still among the last deliveries.
         /// </summary>
-        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, int last, bool hasLettuce)
+        /// <param name="font">Needs "Ú", which the font of the phase name does not have.</param>
+        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, TMP_FontAsset font, int last,
+            bool hasLettuce)
         {
             var root = CreateRect("DeliveriesPanel", phaseName.transform.parent);
             // Right after the name, so that whatever covers the name covers the panel too.
@@ -51,7 +53,7 @@ namespace Undercooked.UI
             {
                 panel._dishes.Add(IngredientType.Lettuce);
             }
-            panel.Build(root, phaseName);
+            panel.Build(root, phaseName.rectTransform, font);
             panel.Refresh();
             return panel;
         }
@@ -79,9 +81,8 @@ namespace Undercooked.UI
             }
         }
 
-        private void Build(RectTransform root, TextMeshProUGUI phaseName)
+        private void Build(RectTransform root, RectTransform name, TMP_FontAsset font)
         {
-            var name = phaseName.rectTransform;
             root.anchorMin = name.anchorMin;
             root.anchorMax = name.anchorMax;
             root.pivot = new Vector2(0f, 1f);
@@ -93,13 +94,15 @@ namespace Undercooked.UI
             CreateImage("Card", root, 0f, 0f, root.sizeDelta.x, root.sizeDelta.y).color = CardColor;
             CreateImage("TitleBand", root, 0f, 0f, root.sizeDelta.x, TitleHeight).color = TitleColor;
 
-            var title = CreateText("Title", root, phaseName.font, 6f, 0f, root.sizeDelta.x - 12f, TitleHeight);
+            var title = CreateText("Title", root, font, 6f, 0f, root.sizeDelta.x - 12f, TitleHeight);
             title.text = _last == 1 ? "Última entrega" : "Últimas " + _last + " entregas";
             title.alignment = TextAlignmentOptions.Center;
             title.color = Color.white;
             title.enableAutoSizing = true;
             title.fontSizeMin = 14f;
             title.fontSizeMax = 27f;
+            // The outline of this font is made for the big letters of the HUD: here it covers them.
+            title.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
 
             for (int i = 0; i < _dishes.Count; i++)
             {
@@ -109,7 +112,7 @@ namespace Undercooked.UI
                 icon.sprite = Resources.Load<IngredientData>("IngredientData_" + _dishes[i]).sprite;
                 icon.preserveAspect = true;
 
-                var number = CreateText("Number" + _dishes[i], root, phaseName.font, left + IconSize + 6f, TitleHeight,
+                var number = CreateText("Number" + _dishes[i], root, font, left + IconSize + 6f, TitleHeight,
                     DishWidth - IconSize - 8f, DishesHeight);
                 number.alignment = TextAlignmentOptions.Left;
                 number.color = NumberColor;
