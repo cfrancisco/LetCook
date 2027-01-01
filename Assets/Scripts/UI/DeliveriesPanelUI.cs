@@ -25,7 +25,7 @@ namespace Undercooked.UI
 
         // Same colors as the order cards.
         private static readonly Color TitleColor = new Color32(8, 90, 5, 255);
-        private static readonly Color CardColor = new Color32(255, 250, 240, 255);
+        private static readonly Color CardColor = Color.white; // the icons have a white circle behind them
         private static readonly Color NumberColor = new Color32(150, 45, 20, 255);
 
         private static readonly IngredientType[] Dishes = { IngredientType.Tomato, IngredientType.Onion };
