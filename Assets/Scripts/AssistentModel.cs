@@ -84,6 +84,16 @@ public class AssistentModel : ScriptableObject
         return this.EffectiveIn(LevelManager.currentLevelIndex).HelpFace;
     }
 
+    /// <summary>The model of a helper added in the configuration, who has no asset.</summary>
+    public static AssistentModel Of(AssistantConfig added, int index)
+    {
+        var model = CreateInstance<AssistentModel>();
+        model.Nickname = added.Name;
+        model.AssistentIndex = index;
+        model.personality = added.Personality;
+        return model;
+    }
+
     private ResponseType FaceOfPersonality()
     { 
         ResponseType response;

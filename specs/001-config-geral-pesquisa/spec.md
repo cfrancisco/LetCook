@@ -186,6 +186,9 @@ próprios, configuráveis (15 por enquanto). Fica desligada por padrão.
   critério de fim.
 - **FR-005**: O pesquisador MUST poder definir as fases de cada ajudante e as fases sem
   ajudante. O total de fases é a soma delas, além do treino.
+- **FR-005a**: O pesquisador MUST poder adicionar ajudantes com outros nomes, até 10 ao todo. A roupa
+  deles (cores do chapéu e da roupa) é sorteada uma vez, ao adicionar, e igual para todos os
+  participantes.
 - **FR-006**: Sem configuração, o jogo MUST usar os valores de hoje, com as exceções da tabela
   de mudanças declaradas.
 - **FR-007**: A configuração MUST poder ser criada por quem não programa, em uma tela que pode

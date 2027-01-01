@@ -27,6 +27,7 @@ public class CharacterSelection : MonoBehaviour
 		_moveAction = playerInput.currentActionMap["Move"];
 		_startAtPlayerAction = playerInput.currentActionMap["Start@Player"];
 
+		characters = AddedAssistants.AddTo(characters);
 		this.showAssistantData();
 		
 		_moveAction.performed += HandleMoveChar;
@@ -38,6 +39,7 @@ public class CharacterSelection : MonoBehaviour
 		characters[selectedCharacter].SetActive(true);
 
 		var assistentData = this.characters[selectedCharacter].GetComponent<AssistantController>().model;
+		textAssistentName.textWrappingMode = TextWrappingModes.NoWrap; // "Maria Clara" in one line
 		textAssistentName.text = assistentData.Nickname;
  		Debug.Log("[Select Assistant] Showing Nickname: "+assistentData.Nickname+ "  with Games available: "+assistentData.getGameAvailable());
 

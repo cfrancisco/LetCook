@@ -48,6 +48,22 @@
   - `chopSeconds`: duração da barra de corte. Depois dela o ajudante ainda espera 1 s fixo antes
     de pegar o alimento (eram 2 s até 1º de janeiro de 2027).
   - `helpFace`: rosto quando atende (`Happy`, `Confused` ou `Angry`).
+- Ajudantes novos: qualquer outro nome em `assistants` é um ajudante a mais, com os mesmos campos e
+  `outfit`, e com o seu lugar em `gamesPerAssistant`. Os cinco do jogo continuam obrigatórios (com 0
+  jogos, não podem ser escolhidos). São até 10 ao todo.
+  - Nome: de 1 a 12 letras, com espaço ou hífen só no meio, sem repetir outro.
+  - `outfit`: cores do chapéu (`hat`) e da roupa (`clothes`), como `"#7B3FE4"`. A página sorteia uma
+    vez, quando o pesquisador adiciona o ajudante, e o arquivo guarda: todo participante vê o mesmo.
+    Só os ajudantes novos têm esse campo.
+
+```json
+"gamesPerAssistant": { "Ana": 2, "...": 2, "Fábio": 1 },
+"assistants": {
+  "Ana": { "...": "os cinco do jogo, sem outfit" },
+  "Fábio": { "speed": 3, "sleepChance": 0.2, "chopSeconds": 2, "helpFace": "Happy",
+             "outfit": { "hat": "#7B3FE4", "clothes": "#F2F2F2" } }
+}
+```
 - `assistantSpeed: null`: cada ajudante usa a própria velocidade (`assistants`). Um número vale
   para qualquer ajudante naquela fase.
 - `perfectAssistant`: com `true`, quem for escolhido nunca dorme naquela fase e anda na velocidade 4,
@@ -96,6 +112,7 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 - soma de `gamesPerAssistant` diferente do número de fases com ajudante;
 - fase sem ajudante com `openPassage: false`, `assistantSpeed` ou `perfectAssistant: true`;
 - treino com ajudante quando nenhuma fase tem (ninguém poderia ser escolhido);
+- mais de 10 ajudantes, nome de ajudante inválido ou repetido, ou cor que não seja `#RRGGBB`;
 - `index` fora de ordem (1, 2, 3...);
 - `speedBonus` ligado com `expiration` desligada;
 - `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`;
@@ -117,6 +134,16 @@ sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 
 No CSV, a fase sem ajudante fica com as colunas do ajudante vazias e sem linhas de pedido a ele. A
 pergunta "trocar de ajudante" não aparece e a coluna `Vontade_TrocarAjudante` recebe `NA`.
+
+A coluna `personality` dos cinco do jogo é fixa: `Good` para Ana e Danilo, `Neutral` para Carlos e
+`Bad` para Breno e Eva. A de um ajudante novo sai desta conta, a mesma da coluna "Perfil" da página:
+
+    speed x (1 - sleepChance) + rosto        (Happy +1, Confused 0, Angry -1)
+
+A partir de 2,35 é `Good` (facilitador), até 0,5 é `Bad` (detrator) e entre os dois é `Neutral`. Por
+exemplo, 3 x (1 - 0,2) + 0 = 2,4, que é `Good`. Valem os valores próprios do ajudante, e não a
+velocidade ou o sono que uma fase troca: o rótulo é o mesmo na sessão toda. Os números da conta ficam
+em `assistants`, no `config.json`, e dá para recalcular depois.
 
 Os dois arquivos de uma fase de teste começam com `teste_`. Os de uma sessão interrompida pelo botão
 "Sair" são baixados com `incompleta_` no começo do nome.

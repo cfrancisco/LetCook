@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Undercooked.Model;
+using UnityEngine;
 
 namespace Undercooked.Protocol
 {
@@ -36,6 +38,10 @@ namespace Undercooked.Protocol
     {
         /// <summary>How many orders fit side by side in the orders panel.</summary>
         public const int MaxOrdersOnScreen = 5;
+
+        // Only letters that the fonts of the game have.
+        private const string Letter = "[A-Za-záàâãçéêíóôõúüÁÀÂÃÇÉÊÍÓÔÕÚÜ]";
+        private static readonly Regex NewName = new Regex("^(?=.{1,12}$)" + Letter + "+([ -]" + Letter + "+)*$");
 
         private static readonly ResponseType[] HelpFaces =
             { ResponseType.Happy, ResponseType.Confused, ResponseType.Angry };
@@ -144,18 +150,53 @@ namespace Undercooked.Protocol
             var assistants = new List<AssistantConfig>();
             foreach (var name in ProtocolConfig.AssistantNames)
             {
-                int count = games.Integer(name, 0);
-                var section = values.Object(name);
-                float speed = section.Positive("speed");
-                float sleepChance = section.Chance("sleepChance");
-                float chopSeconds = section.Positive("chopSeconds");
-                var face = section.Choice("helpFace", HelpFaces);
-                section.Finish();
-                assistants.Add(new AssistantConfig(name, count, speed, sleepChance, chopSeconds, face));
+                assistants.Add(ReadAssistant(name, games, values, isNew: false));
+            }
+            foreach (var name in values.FieldNames.Except(ProtocolConfig.AssistantNames).ToArray())
+            {
+                CheckNewName(name, assistants, values);
+                assistants.Add(ReadAssistant(name, games, values, isNew: true));
+            }
+            if (assistants.Count > ProtocolConfig.MaxAssistants)
+            {
+                root.Problem("assistants", "o máximo é " + ProtocolConfig.MaxAssistants + " ajudantes, contando os " +
+                                           ProtocolConfig.AssistantNames.Length + " do jogo; aqui são " + assistants.Count);
             }
             games.Finish();
             values.Finish();
             return assistants;
+        }
+
+        private static AssistantConfig ReadAssistant(string name, Section games, Section values, bool isNew)
+        {
+            int count = games.Integer(name, 0);
+            var section = values.Object(name);
+            float speed = section.Positive("speed");
+            float sleepChance = section.Chance("sleepChance");
+            float chopSeconds = section.Positive("chopSeconds");
+            var face = section.Choice("helpFace", HelpFaces);
+            AssistantOutfit outfit = null;
+            if (isNew)
+            {
+                var colors = section.Object("outfit");
+                outfit = new AssistantOutfit(colors.HexColor("hat"), colors.HexColor("clothes"));
+                colors.Finish();
+            }
+            section.Finish();
+            return new AssistantConfig(name, count, speed, sleepChance, chopSeconds, face, outfit);
+        }
+
+        /// <summary>The name goes to the screen and to the CSV, which is separated by ";".</summary>
+        private static void CheckNewName(string name, List<AssistantConfig> others, Section values)
+        {
+            if (!NewName.IsMatch(name))
+            {
+                values.Problem(name, "o nome precisa ter de 1 a 12 letras, com espaço ou hífen só no meio");
+            }
+            else if (others.Any(o => string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                values.Problem(name, "já existe um ajudante com este nome");
+            }
         }
 
         private static int? ReadLastDeliveriesPanel(Section root)
@@ -319,6 +360,10 @@ namespace Undercooked.Protocol
                 _problems = problems;
             }
 
+            /// <summary>Empty when the section is missing.</summary>
+            public IEnumerable<string> FieldNames =>
+                Source == null ? Enumerable.Empty<string>() : Source.Properties().Select(p => p.Name);
+
             public static Section From(JToken token, string prefix, string name, List<string> problems)
             {
                 var source = token as JObject;
@@ -448,6 +493,20 @@ namespace Undercooked.Protocol
                 }
                 Problem(field, "precisa ser um número de 0 a 1, com até duas casas (0.25 é 25%); veio " + Show(token));
                 return 0f;
+            }
+
+            /// <summary>As "#7B3FE4".</summary>
+            public Color HexColor(string field)
+            {
+                var token = Take(field);
+                if (token == null) return default;
+                if (token.Type == JTokenType.String && Regex.IsMatch((string)token, "^#[0-9A-Fa-f]{6}$") &&
+                    ColorUtility.TryParseHtmlString((string)token, out var color))
+                {
+                    return color;
+                }
+                Problem(field, "precisa ser uma cor como \"#7B3FE4\"; veio " + Show(token));
+                return default;
             }
 
             public T Choice<T>(string field, T[] options) where T : struct

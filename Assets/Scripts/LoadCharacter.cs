@@ -23,11 +23,13 @@ public class LoadCharacter : MonoBehaviour
 			return;
 		}
 
+		characterPrefabs = AddedAssistants.AddTo(characterPrefabs);
 		int selectedCharacter = PlayerPrefs.GetInt("selectedCharacter");
 		//GameObject prefab = characterPrefabs[selectedCharacter];
 	    //GameObject clone = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
         characterPrefabs[selectedCharacter].SetActive(true);
         myCurrentAssistant = characterPrefabs[selectedCharacter];
+        label.textWrappingMode = TextWrappingModes.NoWrap; // "Maria Clara" in one line
         label.text = myCurrentAssistant.GetComponent<AssistantController>().model.Nickname;
 	}
 }

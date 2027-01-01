@@ -218,7 +218,6 @@ namespace Undercooked.Tests
         [TestCase("phases[0]", "chefsSpeed")]
         [TestCase("phases[0].end", "minutes")]
         [TestCase("training.orders", "max")]
-        [TestCase("assistants", "Fabio")]
         [TestCase("assistants.Ana", "mood")]
         [TestCase("gamesPerAssistant", "Fabio")]
         public void UnknownFieldIsRefused(string parent, string field)

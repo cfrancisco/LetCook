@@ -1,3 +1,4 @@
+using System.Linq;
 using Undercooked.Protocol;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ namespace Undercooked
         {
 
             private static LifeManager _instance;
-            public int[] dataFromAassistants = new int[5];
+            public int[] dataFromAassistants;
 
             public static LifeManager GetInstance()
             {
@@ -29,11 +30,7 @@ namespace Undercooked
                 {
                     // NB: create the Singleton, and initialise its values
                     _instance = CreateInstance<LifeManager>();
-                    for (int i = 0; i < ProtocolConfig.AssistantNames.Length; i++)
-                    {
-                        _instance.dataFromAassistants[i] =
-                            ProtocolSession.Config.AssistantAt(ProtocolConfig.AssistantNames[i], 0).Games;
-                    }
+                    _instance.dataFromAassistants = ProtocolSession.Config.Assistants.Select(a => a.Games).ToArray();
                 }
                 return _instance;
             }
