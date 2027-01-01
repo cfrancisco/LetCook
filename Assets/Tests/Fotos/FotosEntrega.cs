@@ -111,7 +111,13 @@ public class FotosEntrega
     public IEnumerator ComAjudante()
     {
         Say("== com ajudante: o chef entrega a salada do lado dele e o ajudante entrega a sopa");
-        yield return Abrir(3, j => { j["phases"][2]["chefDelivery"] = true; j["phases"][2]["lettuce"] = true; j["phases"][2]["lettucePoints"] = 15; j["lastDeliveriesPanel"]["enabled"] = true; });
+        for (int k = 0; k < 6; k++)
+        {
+            UnityEngine.Random.InitState(k * 77 + 5);
+            yield return Abrir(3, j => { j["phases"][2]["chefDelivery"] = true; j["phases"][2]["lettuce"] = true; j["phases"][2]["lettucePoints"] = 15; j["lastDeliveriesPanel"]["enabled"] = true; });
+            var pedidos = Object.FindObjectsByType<Order>(FindObjectsSortMode.None).Where(o => o.isActiveAndEnabled).Select(o => o.Dish).ToList(); Say("  pedidos " + string.Join(",", pedidos));
+            if (pedidos.Contains(IngredientType.Lettuce) && pedidos.Contains(IngredientType.Tomato)) break;
+        }
         DatabaseToCsv.GetInstance().CleanLevel(); DatabaseToCsv.GetInstance().setCurrentLevel(3);
         Foto("1-cozinha"); float lim = Time.time + 60f; while (!Object.FindObjectsByType<Order>(FindObjectsSortMode.None).Any(o => o.isActiveAndEnabled && o.Dish == IngredientType.Lettuce) && Time.time < lim) yield return null;
         yield return Salada(-2.5f); Say("  " + Estado + " " + Registro(3)); Assert.AreEqual(15, GameManager.Score);
