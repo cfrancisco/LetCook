@@ -21,8 +21,8 @@
     }
   ],
   "vars": {
-    // The only site whose pages may send sessions.
-    "GAME_ORIGIN": "https://cfrancisco.github.io"
+    // Where the game and the configuration page are. No other site may call the server from a browser.
+    "PAGES_ORIGIN": "https://cfrancisco.github.io"
   },
   // The logs would keep the participants' IP addresses, and the contract says the server doesn't.
   "observability": { "enabled": false }

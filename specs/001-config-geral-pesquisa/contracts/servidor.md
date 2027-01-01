@@ -4,7 +4,8 @@ Especificação de 01/01/2027. O servidor e a página estão em `server/`; o jog
 Substitui o antigo `api.md`.
 
 O jogo envia os resultados ao servidor no fim de cada fase. Cada pesquisador entra em uma página
-com a senha dele e baixa tudo. O download no navegador do participante continua igual.
+com a senha dele e baixa tudo. Com a mesma senha, publica a configuração que montou, sem passar pelo
+GitHub. O download no navegador do participante continua igual.
 
 | Decidido pelo responsável | Proposto aqui |
 |---|---|
@@ -12,6 +13,7 @@ com a senha dele e baixa tudo. O download no navegador do participante continua 
 | Custo zero, na conta Cloudflare pessoal | Senha sorteada pela página, não inventada |
 | Senha enviada por e-mail | Uma por pesquisador, mandada da caixa do responsável |
 | Duas identificações: código, e dia com hora | Só liga sozinho quando as duas batem |
+| Publicar a configuração por um botão, sem GitHub | Uma configuração publicada nunca muda |
 | Dados fora do Brasil, porque não identificam ninguém | Servidor no leste da América do Norte |
 
 ## O que o jogo envia
@@ -124,7 +126,30 @@ código, configuração, início, fim, última fase e se terminou.
   `teste_` ou `incompleta_` na frente, como hoje.
 - Uma sessão incompleta aparece com a fase em que parou. Ela pode estar em andamento.
 
-### Senhas
+## Publicar uma configuração
+Decidido pelo responsável em 01/01/2027: pedir aos pesquisadores que subam um arquivo no GitHub é
+difícil demais. A página de configurações (`letscook-configuracoes`) ganha o botão **Publicar**:
+
+1. O pesquisador monta a configuração, como hoje. A página confere todas as regras.
+2. Clica em **Publicar** e digita a mesma senha que usa para baixar os resultados.
+3. A página mostra o link do participante e o de teste, prontos para copiar.
+
+- **Publicada, não muda e não é apagada.** Para corrigir, copia-se com um número novo. Assim ninguém
+  troca sem querer o jogo de uma coleta em andamento. Publicar de novo o mesmo conteúdo não dá erro.
+- O nome continua `configuracao-<studyCode>-<configVersion>`, e o link do jogo continua igual.
+- O servidor guarda o texto como chegou. Ele confere a senha, o nome e o tamanho. As regras dos
+  valores ficam na página, antes de publicar, e no jogo, que confere tudo de novo ao abrir.
+- A lista e o conteúdo são públicos, como hoje no GitHub: o jogo lê sem senha. Quem publicou fica
+  anotado só no banco.
+
+**Um lugar só.** O jogo e a página passam a ler as configurações do servidor. As que já estão no
+GitHub são copiadas para ele antes da troca, com o mesmo nome, e os links já enviados continuam valendo.
+
+**O porém:** se o servidor estiver fora, uma sessão nova não começa, e a tela do jogo avisa, como já
+faz quando não consegue baixar. Hoje essa dependência é do GitHub. Uma sessão em andamento não para,
+porque a configuração é baixada uma vez, no início.
+
+## Senhas
 - O responsável cria o pesquisador pelo nome. A página sorteia uma senha de 20 letras e números e a
   mostra **uma única vez**, para ele enviar do próprio e-mail junto com o endereço.
 - O servidor guarda só o hash (SHA-256). Perdeu a senha: o responsável gera outra, e a antiga para
@@ -145,17 +170,20 @@ verificados na própria conta.
 | `PUT /api/sessoes/{sessionId}` | jogo |
 | `GET /api/sessoes` (lista) e `GET /api/sessoes/{sessionId}` (os dois arquivos) | pesquisador |
 | `DELETE /api/sessoes/{sessionId}` | responsável |
+| `GET /api/configuracoes` (nomes) e `GET /api/configuracoes/{nome}` (o arquivo) | todos |
+| `POST /api/configuracoes` | pesquisador |
 | `GET` e `POST /api/pesquisadores`, `POST /api/pesquisadores/{nome}/senha`, `DELETE /api/pesquisadores/{nome}` | responsável |
 
 A senha vai no cabeçalho `Authorization`, nunca no endereço. Sem senha válida: 401.
 
 ## O que fica guardado
-Duas tabelas no D1:
+Três tabelas no D1:
 
 - `sessoes`: `session_id` (chave), `participant_code`, `link_config`, `game_version`, `test`,
   `complete`, `last_level`, `started_at`, `ended_at`, `levels_csv`, `config_json`, `criada_em`,
   `atualizada_em`. As duas últimas são a hora do servidor.
 - `pesquisadores`: `nome` (chave), `senha_hash`, `criada_em`, `desligada_em`.
+- `configuracoes`: `nome` (chave), `conteudo`, `publicada_por`, `publicada_em`.
 
 O código fica em `server/`, neste repositório, para o contrato e o jogo mudarem juntos. O
 repositório é público: senhas, chaves e resultados nunca entram nele.
@@ -218,7 +246,11 @@ O passo a passo dos itens 2 e 3 está em `server/README.md`.
 8. Um formulário com o código apagado e outro com o código trocado caem em **Conferir**, e nenhum é
    ligado sozinho.
 
+9. Uma configuração publicada pelo botão abre no jogo pelos dois links, sem ninguém mexer no GitHub.
+10. Tentar publicar outro conteúdo com um nome já usado é recusado, e o link continua abrindo o mesmo jogo.
+11. O link da `configuracao-exemplo-1`, publicada pelo GitHub, continua funcionando.
+
 ## Fora desta entrega
-- Configurações no servidor: continuam no `letscook-configuracoes`.
+- Esconder da lista as configurações antigas.
 - Continuar uma sessão depois de recarregar a página.
 - Gráficos, uma planilha única com todas as sessões e o registro de quem baixou o quê.

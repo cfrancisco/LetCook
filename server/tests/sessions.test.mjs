@@ -117,6 +117,7 @@ test("only the game's site may send from a browser", async () => {
   const asked = await server.call("OPTIONS", path);
   assert.equal(asked.status, 204);
   assert.equal(asked.headers.get("Access-Control-Allow-Origin"), "https://cfrancisco.github.io");
+  assert.equal(asked.headers.get("Access-Control-Allow-Methods"), "PUT");
   // The game needs to read the refusals too, to know that it shouldn't repeat.
   assert.equal((await server.call("PUT", path, { body: {} })).headers.get("Access-Control-Allow-Origin"),
     "https://cfrancisco.github.io");

@@ -1,6 +1,7 @@
 # Servidor de resultados do Let's Cook
 
-Recebe do jogo os resultados de cada fase e mostra aos pesquisadores uma página para baixar tudo.
+Recebe do jogo os resultados de cada fase, mostra aos pesquisadores uma página para baixar tudo e
+guarda as configurações que eles publicam.
 O contrato, com as decisões e os motivos, está em
 [`contracts/servidor.md`](../specs/001-config-geral-pesquisa/contracts/servidor.md).
 
@@ -10,7 +11,7 @@ Roda na Cloudflare, no plano grátis: um Worker e um banco D1, os dois chamados 
 
 | Pasta | O que é |
 |---|---|
-| `src/` | O servidor: `index.js` tem as rotas, `upload.js` confere o que o jogo manda, `sessions.js` grava sem duplicar e `researchers.js` cuida das senhas |
+| `src/` | O servidor: `index.js` tem as rotas, `upload.js` confere o que o jogo manda, `sessions.js` grava sem duplicar, `configs.js` guarda as configurações e `researchers.js` cuida das senhas |
 | `site/` | A página dos pesquisadores, com o visual da página de configurações |
 | `migrations/` | As tabelas do banco |
 | `tests/` | `npm test` roda o servidor de verdade no computador, com um banco vazio |

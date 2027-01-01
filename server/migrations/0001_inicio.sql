@@ -22,3 +22,10 @@ CREATE TABLE pesquisadores (
   criada_em TEXT NOT NULL,
   desligada_em TEXT
 );
+
+CREATE TABLE configuracoes (
+  nome TEXT PRIMARY KEY,        -- the one in the link: configuracao-adriana-1
+  conteudo TEXT NOT NULL,       -- the file, as the page wrote it
+  publicada_por TEXT NOT NULL,
+  publicada_em TEXT NOT NULL
+);
