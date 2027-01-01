@@ -11,7 +11,7 @@ pesquisadores uma página de formulário. Depois, painel de entregas e alface.
 ## Technical Context
 
 **Language/Version**: C# (Unity 6000.6.6f1); TypeScript no servidor; HTML e JS na página
-**Primary Dependencies**: Unity Input System e Test Framework; Cloudflare Workers, D1, Access
+**Primary Dependencies**: Unity Input System e Test Framework; Cloudflare Workers e D1
 **Storage**: D1; no jogo, `persistentDataPath` (IndexedDB) como fila de envio
 **Testing**: Unity EditMode (validação, grid, expiração); Vitest para o Worker; quickstart manual
 **Target Platform**: navegador de computador (WebGL); Editor para desenvolvimento
@@ -54,8 +54,8 @@ LetCook/
 |---|---|---|
 | 1 | 16:9 e emojigrid | nada |
 | 2 | Jogo lê a configuração (arquivo embutido): fases, tempo, velocidades, pedidos, expiração, pontos, fim | nada |
-| 3 | API, D1, envio de resultados e registro | 2; conta Cloudflare |
-| 4 | Página dos pesquisadores com Access | 3 |
+| 3 | Servidor de resultados: envio, senhas e download ([contrato](./contracts/servidor.md)) | 2; conta Cloudflare |
+| 4 | Página de configurações: feita fora do servidor, em `letscook-configuracoes` | nada |
 | 5 | Fase sem ajudante, ajudante perfeito, passagem aberta | 2 |
 | 6 | Painel de entregas | 2 |
 | 7 | Alface | 2; arte |
