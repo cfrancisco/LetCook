@@ -24,6 +24,7 @@
       "assistantSpeed": null,
       "perfectAssistant": false,
       "openPassage": false,
+      "chefDelivery": false,
       "orders": { "intervalSeconds": 10, "maxConcurrent": 3 },
       "expiration": { "enabled": false, "seconds": 120, "penalty": 10 },
       "pointsPerPlate": 20,
@@ -39,6 +40,10 @@
   jogo, o chef corta na tábua e entrega. Exige `openPassage: true`, `assistantSpeed: null` e
   `perfectAssistant: false`. Vale
   também para o treino.
+- `chefDelivery`: com `true`, há um segundo balcão de entrega do lado do chef, na parede da esquerda,
+  no lugar de dois balcões comuns. Ele é igual ao do lado do ajudante, que continua lá, e vale o
+  mesmo. Combina com qualquer outra opção da fase. É o único campo que pode faltar: sem ele, `false`,
+  e os arquivos feitos antes dele continuam valendo.
 - `openPassage`: com `true`, saem os 2 balcões roxos mais à esquerda e o chef passa para o outro
   lado. Opcional nas fases com ajudante. O ajudante continua no lado dele.
 - `gamesPerAssistant`: quantas fases cada ajudante joga. A soma é o número de fases com ajudante.

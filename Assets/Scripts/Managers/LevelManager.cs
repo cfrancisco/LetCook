@@ -103,9 +103,12 @@ namespace Undercooked.Managers
             if (!ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex))
             {
                 DatabaseToCsv.GetInstance().setNoAssistant();
+                bool chefDelivery = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex)?.ChefDelivery == true;
                 UI.DialogUI.Open(this.getCurrentLevel().levelName + ": sem ajudante",
                     "Nesta fase não há ajudante, você faz tudo.\n\nPasse pela abertura à esquerda para cortar os alimentos " +
-                    "na tábua e para levar os pratos prontos ao balcão de entrega.\n\n" +
+                    (chefDelivery
+                        ? "na tábua. Os pratos prontos podem ser entregues no balcão de entrega do seu lado.\n\n"
+                        : "na tábua e para levar os pratos prontos ao balcão de entrega.\n\n") +
                     "A tecla ESPAÇO também serve para cortar.",
                     "Começar", this.LoadGameScene);
                 return;
