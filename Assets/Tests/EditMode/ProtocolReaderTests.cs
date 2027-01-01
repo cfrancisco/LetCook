@@ -199,6 +199,7 @@ namespace Undercooked.Tests
         {
             var fields = _json.Descendants().OfType<JProperty>()
                 .Where(p => !p.Path.StartsWith("phases[") || p.Path.StartsWith("phases[9]"))
+                .Where(p => p.Name != "chefDelivery") // newer than files already in use
                 .Select(p => p.Path).ToArray();
             Assert.Greater(fields.Length, 50);
 
