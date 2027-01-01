@@ -28,15 +28,17 @@ namespace Undercooked.UI
         private static readonly Color CardColor = Color.white; // the icons have a white circle behind them
         private static readonly Color NumberColor = new Color32(150, 45, 20, 255);
 
-        private static readonly IngredientType[] Dishes = { IngredientType.Tomato, IngredientType.Onion };
-
         private readonly Dictionary<IngredientType, TextMeshProUGUI> _numbers =
             new Dictionary<IngredientType, TextMeshProUGUI>();
 
         private int _last;
+        private List<IngredientType> _dishes;
 
-        /// <summary>Puts the panel under the name of the phase, with the same font.</summary>
-        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, int last)
+        /// <summary>
+        /// Puts the panel under the name of the phase, with the same font. The lettuce also appears in
+        /// a phase without it while one is still among the last deliveries.
+        /// </summary>
+        public static DeliveriesPanelUI Show(TextMeshProUGUI phaseName, int last, bool hasLettuce)
         {
             var root = CreateRect("DeliveriesPanel", phaseName.transform.parent);
             // Right after the name, so that whatever covers the name covers the panel too.
@@ -44,6 +46,11 @@ namespace Undercooked.UI
 
             var panel = root.gameObject.AddComponent<DeliveriesPanelUI>();
             panel._last = last;
+            panel._dishes = new List<IngredientType> { IngredientType.Tomato, IngredientType.Onion };
+            if (hasLettuce || RecentDeliveries.CountOf(IngredientType.Lettuce, last) > 0)
+            {
+                panel._dishes.Add(IngredientType.Lettuce);
+            }
             panel.Build(root, phaseName);
             panel.Refresh();
             return panel;
@@ -78,7 +85,7 @@ namespace Undercooked.UI
             root.anchorMin = name.anchorMin;
             root.anchorMax = name.anchorMax;
             root.pivot = new Vector2(0f, 1f);
-            root.sizeDelta = new Vector2(SidePadding * 2f + DishWidth * Dishes.Length, TitleHeight + DishesHeight);
+            root.sizeDelta = new Vector2(SidePadding * 2f + DishWidth * _dishes.Count, TitleHeight + DishesHeight);
             root.anchoredPosition = name.anchoredPosition + new Vector2(
                 -name.rect.width * name.pivot.x,
                 -name.rect.height * name.pivot.y - GapUnderPhaseName);
@@ -94,22 +101,22 @@ namespace Undercooked.UI
             title.fontSizeMin = 14f;
             title.fontSizeMax = 27f;
 
-            for (int i = 0; i < Dishes.Length; i++)
+            for (int i = 0; i < _dishes.Count; i++)
             {
                 float left = SidePadding + DishWidth * i;
-                var icon = CreateImage("Icon" + Dishes[i], root, left, TitleHeight + (DishesHeight - IconSize) / 2f,
+                var icon = CreateImage("Icon" + _dishes[i], root, left, TitleHeight + (DishesHeight - IconSize) / 2f,
                     IconSize, IconSize);
-                icon.sprite = Resources.Load<IngredientData>("IngredientData_" + Dishes[i]).sprite;
+                icon.sprite = Resources.Load<IngredientData>("IngredientData_" + _dishes[i]).sprite;
                 icon.preserveAspect = true;
 
-                var number = CreateText("Number" + Dishes[i], root, phaseName.font, left + IconSize + 6f, TitleHeight,
+                var number = CreateText("Number" + _dishes[i], root, phaseName.font, left + IconSize + 6f, TitleHeight,
                     DishWidth - IconSize - 8f, DishesHeight);
                 number.alignment = TextAlignmentOptions.Left;
                 number.color = NumberColor;
                 number.enableAutoSizing = true;
                 number.fontSizeMin = 20f;
                 number.fontSizeMax = 46f;
-                _numbers[Dishes[i]] = number;
+                _numbers[_dishes[i]] = number;
             }
         }
 

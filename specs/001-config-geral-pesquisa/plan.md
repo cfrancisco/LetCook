@@ -77,7 +77,6 @@ Até 31/12 eu miraria 1 e 2. O restante depois, salvo se sobrar tempo.
 - Resolvido: o CEP aprovou o termo já prevendo os dados em servidor (informado pelo responsável).
 - Resolvido: conta Cloudflare pessoal do responsável. Prever exportação completa dos dados e
   poder mudar de conta.
-- Modelo 3D, ícone e caixa da alface.
 
 ## Complexity Tracking
 

@@ -18,6 +18,8 @@ namespace Undercooked.Appliances
         [SerializeField] private Transform soup;
         
         private const int MaxNumberIngredients = 3;
+        private const int LettucesInADish = 2;
+        private const float LettuceScale = 0.6f; // two of them side by side fill the plate
         
         private Material _soupMaterial;
         private Rigidbody _rigidbody;
@@ -27,6 +29,7 @@ namespace Undercooked.Appliances
         public bool IsClean { get; private set; } = true;
         public List<Ingredient> Ingredients => _ingredients;
         public bool IsEmpty() =>_ingredients.Count == 0;
+        public bool HasLettuce => _ingredients.Exists(i => i.Type == IngredientType.Lettuce);
 
         protected override void Awake()
         {
@@ -80,6 +83,7 @@ namespace Undercooked.Appliances
                 ingredient.transform.SetParent(Slot);
                 ingredient.transform.SetPositionAndRotation(Slot.transform.position, Quaternion.identity);
             }
+            ArrangeLettuces();
             UpdateIconsUI();
             
             if (CheckSoupIngredients(ingredients))
@@ -90,8 +94,42 @@ namespace Undercooked.Appliances
             return true;
         }
         
+        /// <summary>Lettuce goes straight to the plate, one at a time and with nothing else.</summary>
+        private bool TryAddLettuce(Ingredient ingredient)
+        {
+            if (ingredient.Type != IngredientType.Lettuce || ingredient.Status != IngredientStatus.Processed) return false;
+            if (!IsClean || _ingredients.Count >= LettucesInADish) return false;
+            if (_ingredients.Exists(i => i.Type != IngredientType.Lettuce)) return false;
+
+            _ingredients.Add(ingredient);
+            ingredient.transform.SetParent(Slot);
+            ArrangeLettuces();
+            UpdateIconsUI();
+            return true;
+        }
+
+        private void ArrangeLettuces()
+        {
+            for (int i = 0; i < _ingredients.Count; i++)
+            {
+                if (_ingredients[i].Type != IngredientType.Lettuce) continue;
+                var lettuce = _ingredients[i].transform;
+                lettuce.localScale = Vector3.one * LettuceScale;
+                lettuce.localPosition = new Vector3(i == 0 ? -0.15f : 0.15f, 0f, 0f);
+                lettuce.localRotation = Quaternion.Euler(0f, i == 0 ? 65f : 110f, 0f);
+            }
+        }
+
         public void RemoveAllIngredients()
         {
+            foreach (var ingredient in _ingredients)
+            {
+                // Unlike what is inside a soup, lettuce is visible. If it went to another plate, it stays.
+                if (ingredient.Type == IngredientType.Lettuce && ingredient.transform.parent == Slot)
+                {
+                    Destroy(ingredient.gameObject);
+                }
+            }
             DisableSoup();
             _ingredients.Clear();
             UpdateIconsUI();
@@ -201,8 +239,7 @@ namespace Undercooked.Appliances
                     }
                     break;
                 case Ingredient ingredient:
-                    Debug.Log("[Plate] Trying to dropping Ingredient into Plate! Not implemented");
-                    break;
+                    return TryAddLettuce(ingredient);
                 case Plate plate:
                     //Debug.Log("[Plate] Trying to drop something from a plate into other plate! We basically swap contents");
                     if (this.IsEmpty() == false || this.IsClean == false) return false;

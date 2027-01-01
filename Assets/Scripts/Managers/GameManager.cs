@@ -120,12 +120,15 @@ namespace Undercooked.Managers
             //_startAtMenuAction = playerInput.currentActionMap["Start@Menu"];
             // _startAtMenuAction.performed += HandleStart;
             textPhaseName.text = levelData.levelName;
-            if (ProtocolSession.Config.LastDeliveriesPanel is int last) DeliveriesPanelUI.Show(textPhaseName, last);
 
             cameraManager.FocusFirstPlayer();
             Debug.Log($"[CamDebug] StartLevelAsync depois de FocusFirstPlayer t={Time.realtimeSinceStartup:F1}s");
 
             _phase = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex);
+            if (ProtocolSession.Config.LastDeliveriesPanel is int last)
+            {
+                DeliveriesPanelUI.Show(textPhaseName, last, _phase.HasLettuce);
+            }
             _isPhaseOver = false;
             Score = 0;
             TimeRemaining = _phase.End.Seconds ?? 0;
@@ -189,7 +192,7 @@ namespace Undercooked.Managers
 
         private void HandleOrderDelivered(Order order, int tipCalculated)
         {
-            Score += _phase.PointsPerPlate + tipCalculated;
+            Score += _phase.PointsFor(order.Dish) + tipCalculated;
             if (!_isPhaseOver && _phase.End.IsReachedBy(Score))
             {
                 StopCoroutine(_countdownCoroutine);

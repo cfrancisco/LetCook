@@ -728,6 +728,7 @@ MonoBehaviour:
   - {fileID: 2076703652918036648}
   - {fileID: 2076703653035481514}
   - {fileID: 2076703653444071722}
+  panImage: {fileID: 2076703653707988375}
   popAudio: {fileID: 8300000, guid: 4fcab3afd8dae2c4aaa103f2f015b07c, type: 3}
   notificationAudio: {fileID: 8300000, guid: 6227f5c43581fca4c9fd3ccd9cb5d01f, type: 3}
   buzzerAudio: {fileID: 8300000, guid: 5dd55e6b474005d47aba444b6044da8e, type: 3}

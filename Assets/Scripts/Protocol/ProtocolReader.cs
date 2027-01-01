@@ -193,12 +193,15 @@ namespace Undercooked.Protocol
             phase.OnlyAvailable("hasAssistant", true, NotAvailable);
             phase.OnlyAvailable("perfectAssistant", false, NotAvailable);
             phase.OnlyAvailable("openPassage", false, NotAvailable);
-            phase.OnlyAvailable("lettuce", false, NotAvailable);
 
             float chefSpeed = phase.Positive("chefSpeed");
             float? assistantSpeed = phase.PositiveOrNull("assistantSpeed");
             int points = phase.Integer("pointsPerPlate", 1);
             bool speedBonus = phase.Boolean("speedBonus");
+
+            int? lettucePoints = null;
+            if (phase.Boolean("lettuce")) lettucePoints = phase.Integer("lettucePoints", 1);
+            else phase.Refuse("lettucePoints", "só existe com a alface ligada (lettuce); tire o campo");
 
             var orders = phase.Object("orders");
             float interval = orders.Positive("intervalSeconds");
@@ -227,6 +230,11 @@ namespace Undercooked.Protocol
                 warnings.Add(label + ": termina por pontuação com bônus ou expiração ligados; o total pode passar da meta " +
                              "sem ser igual a ela.");
             }
+            if (end.IsByScore && lettucePoints.HasValue && lettucePoints != points)
+            {
+                warnings.Add(label + ": termina por pontuação e a alface vale outra quantidade de pontos; o total pode " +
+                             "passar da meta sem ser igual a ela.");
+            }
             if (!end.IsByScore && expiration.Enabled && expiration.Seconds >= end.Seconds)
             {
                 warnings.Add(label + ": nenhum pedido chega a expirar, porque o prazo do pedido (" + expiration.Seconds +
@@ -234,7 +242,7 @@ namespace Undercooked.Protocol
             }
 
             return new PhaseConfig(end, chefSpeed, assistantSpeed, interval, maxConcurrent, expiration, points, speedBonus,
-                phase.Source);
+                lettucePoints, phase.Source);
         }
 
         private static PhaseEnd ReadEnd(Section phase, int pointsPerPlate)

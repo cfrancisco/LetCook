@@ -58,7 +58,7 @@ namespace Undercooked.Tests
         public void NumbersFollowTheDeliveries()
         {
             Deliver(IngredientType.Onion, 1); // in a phase before this one
-            var panel = DeliveriesPanelUI.Show(_phaseName, 3);
+            var panel = DeliveriesPanelUI.Show(_phaseName, 3, false);
             Call(panel, "OnEnable"); // Unity only calls it in Play Mode
             AssertNumbers(panel, tomato: 0, onion: 1);
 
@@ -102,13 +102,34 @@ namespace Undercooked.Tests
         [Test]
         public void HasOnlyTheTitleTheIconsAndTheNumbers()
         {
-            var panel = DeliveriesPanelUI.Show(_phaseName, 30);
+            var panel = DeliveriesPanelUI.Show(_phaseName, 30, false);
 
             CollectionAssert.AreEquivalent(new[] { "Últimas 30 entregas", "0", "0" },
                 panel.GetComponentsInChildren<TextMeshProUGUI>().Select(t => t.text).ToArray());
             CollectionAssert.AreEqual(new[] { "IconTomato", "IconOnion" },
                 panel.GetComponentsInChildren<Image>().Where(i => i.sprite != null).Select(i => i.sprite.name).ToArray());
             Assert.AreEqual(1, panel.transform.GetSiblingIndex(), "Over the phase name, under the menus");
+        }
+
+        [Test]
+        public void LettuceHasItsOwnNumber()
+        {
+            var panel = DeliveriesPanelUI.Show(_phaseName, 30, true);
+
+            Assert.AreEqual("0", panel.TextOf(IngredientType.Lettuce));
+            CollectionAssert.AreEqual(new[] { "IconTomato", "IconOnion", "IconLettuce" },
+                panel.GetComponentsInChildren<Image>().Where(i => i.sprite != null).Select(i => i.sprite.name).ToArray());
+        }
+
+        [Test]
+        public void LettuceStaysInAPhaseWithoutItWhileItIsAmongTheLastDeliveries()
+        {
+            Deliver(IngredientType.Lettuce, 1);
+            Assert.AreEqual("1", DeliveriesPanelUI.Show(_phaseName, 2, false).TextOf(IngredientType.Lettuce));
+
+            Deliver(IngredientType.Tomato, 2);
+            Assert.AreEqual(2, DeliveriesPanelUI.Show(_phaseName, 2, false).GetComponentsInChildren<Image>()
+                .Count(i => i.sprite != null), "Only tomato and onion");
         }
 
         [Test]

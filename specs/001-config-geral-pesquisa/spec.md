@@ -148,8 +148,9 @@ entregas: 10 de tomate e 20 de cebola".
 
 ### User Story 6 - Alface, ingrediente sem panela (Priority: P3)
 
-Os pedidos podem incluir um prato novo de alface. A alface já sai cortada da caixa: o
-participante a coloca no prato e entrega. Fica desligada por padrão.
+Os pedidos podem incluir um prato novo, com 2 alfaces. A alface já sai cortada da caixa, que fica à
+direita da panela vermelha: o participante a coloca no prato, sem panela. Os pontos desse prato são
+próprios, configuráveis (15 por enquanto). Fica desligada por padrão.
 
 **Independent Test**: ligar a alface, receber um pedido, preparar e entregar sem usar a panela.
 
@@ -241,11 +242,14 @@ Confirmadas em 2026-12-27:
 - O painel conta as entregas da sessão inteira, feitas pelo participante ou pelo ajudante a
   pedido dele.
 - O ajudante perfeito anda na velocidade 4 por padrão e só age quando recebe pedido.
-- O ajudante não prepara nem entrega alface nesta versão.
+- O ajudante não prepara alface.
 - A fase por pontuação não tem limite de tempo.
 
 A confirmar:
 
+- O ajudante entrega o prato de alface quando recebe o pedido, como as sopas. A ideia inicial era que
+  não entregasse, mas o balcão de entrega fica do lado dele e o chef só chega lá com a passagem
+  aberta, que ainda não existe. Sem o ajudante, nenhum prato de alface seria entregue.
 - "Quantidade de pedidos que chegam" abrange intervalo e máximo simultâneo.
 - Quando a expiração é ligada, o padrão é 120 s fixos.
 - Os arquivos de resultados atuais mantêm nomes e colunas.

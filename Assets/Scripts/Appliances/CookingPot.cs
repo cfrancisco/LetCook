@@ -155,6 +155,7 @@ namespace Undercooked.Appliances
                     {
                         if (IsBurned) return false;
                         if (plate.IsClean == false) return false;
+                        if (plate.HasLettuce) return false; // the soup would be lost
                         
                         bool isSoup = Plate.CheckSoupIngredients(this.Ingredients);
 

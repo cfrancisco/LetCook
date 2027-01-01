@@ -17,6 +17,7 @@ namespace Undercooked.UI
         [SerializeField] private Image orderImage;
         [SerializeField] private Slider slider;
         [SerializeField] private List<Image> ingredientImages = new List<Image>(); 
+        [SerializeField] private Image panImage;
         
         [Header("Audio")]
         [SerializeField] private AudioClip popAudio;
@@ -92,6 +93,7 @@ namespace Undercooked.UI
             basePanel.localPosition = new Vector3(basePanel.localPosition.x, 0f, 0f);
 
             orderImage.sprite = Order.OrderData.sprite;
+            panImage.enabled = Order.OrderData.needsPot;
             _initialRemainingTime = Order.InitialRemainingTime;
             // The bar starts full, and stays full when orders don't expire.
             HandleUpdatedCountdown(Order.RemainingTime);

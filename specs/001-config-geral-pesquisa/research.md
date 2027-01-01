@@ -42,7 +42,8 @@
 
 ## Outros achados no código
 - Expiração: o tempo inicial acumula a cada reaproveitamento (`Order.Setup`).
-- Prato não aceita ingrediente solto (`Plate`: "Not implemented"); a alface exige isso.
+- Prato não aceita ingrediente solto (`Plate`); só a alface passou a ser aceita.
 - `LevelManager` tem lista fixa de 12 posições; precisa virar lista vinda da configuração.
 - Parâmetros de assistente são assets: não alterar em execução; calcular o valor efetivo.
-- A enumeração de ingredientes já tem `Lettuce`; faltam modelo, caixa, ícone e pedido.
+- O Undercooked original tem o ícone e a figura da caixa de alface, mas nunca teve o modelo 3D. O do
+  jogo foi feito por `scripts/alface/gerar_modelo.py`, que diz como trocar por outro.
