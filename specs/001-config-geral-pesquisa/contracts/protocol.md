@@ -35,6 +35,12 @@
 ```
 
 - `end.type`: `time` (com `seconds`) ou `score` (com `targetScore`). Só um.
+- `hasAssistant`: com `false`, a fase não tem ajudante: a tela de escolha não aparece, ninguém gasta
+  jogo, o chef corta na tábua e entrega. Exige `openPassage: true` e `assistantSpeed: null`. Vale
+  também para o treino.
+- `openPassage`: com `true`, saem os 2 balcões roxos mais à esquerda e o chef passa para o outro
+  lado. Opcional nas fases com ajudante. O ajudante continua no lado dele.
+- `gamesPerAssistant`: quantas fases cada ajudante joga. A soma é o número de fases com ajudante.
 - `assistants`: valores de cada ajudante, iguais na sessão toda (partes 3 e 4 da lista).
   - `speed`: velocidade de caminhada.
   - `sleepChance`: chance de dormir a cada pedido, de 0 a 1, com até duas casas.
@@ -83,7 +89,9 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 - campo faltando, desconhecido ou repetido;
 - tempo, velocidades, `chopSeconds`, intervalo ou pontos que não sejam maiores que zero;
 - `sleepChance` fora de 0 a 1; `maxConcurrent` fora de 1 a 5;
-- soma de `gamesPerAssistant` diferente do número de fases;
+- soma de `gamesPerAssistant` diferente do número de fases com ajudante;
+- fase sem ajudante com `openPassage: false` ou com `assistantSpeed`;
+- treino com ajudante quando nenhuma fase tem (ninguém poderia ser escolhido);
 - `index` fora de ordem (1, 2, 3...);
 - `speedBonus` ligado com `expiration` desligada;
 - `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`;
@@ -98,9 +106,7 @@ Estes campos existem no contrato, mas só aceitam o valor abaixo. Outro valor é
 
 | Campo | Único valor aceito | Entrega |
 |---|---|---|
-| `hasAssistant` | `true` | 5 |
 | `perfectAssistant` | `false` | 5 |
-| `openPassage` | `false` | 5 |
 
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
@@ -110,7 +116,10 @@ sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
 - `assistant`: o ajudante escolhido e os valores efetivos dele naquela fase (`name`, `speed`,
-  `sleepChance`, `chopSeconds`, `helpFace`).
+  `sleepChance`, `chopSeconds`, `helpFace`), ou `null` na fase sem ajudante.
+
+No CSV, a fase sem ajudante fica com as colunas do ajudante vazias e sem linhas de pedido a ele. A
+pergunta "trocar de ajudante" não aparece e a coluna `Vontade_TrocarAjudante` recebe `NA`.
 
 Os dois arquivos de uma fase de teste começam com `teste_`. Os de uma sessão interrompida pelo botão
 "Sair" são baixados com `incompleta_` no começo do nome.

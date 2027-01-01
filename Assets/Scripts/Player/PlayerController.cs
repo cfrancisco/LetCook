@@ -67,6 +67,7 @@ namespace Undercooked.Player
         [SerializeField] private Transform knife;
 
         private DialogueSystem dialogueSystem;
+        private bool _hasAssistant = true;
 
         [Header("Audio")]
         [SerializeField] private AudioClip dashAudio;
@@ -95,6 +96,7 @@ namespace Undercooked.Player
         private void Start()
         {
             movementSpeed = ProtocolSession.Config.PhaseAt(LevelManager.currentLevelIndex).ChefSpeed;
+            _hasAssistant = ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex);
             this.ActivatePlayer();
         }
 
@@ -257,6 +259,17 @@ namespace Undercooked.Player
             // takes it back from the middle counter as from any other.
             if (interactable.CurrentPickable is Ingredient { Type: IngredientType.Lettuce })
                 isMiddle = false;
+
+            // Without a helper there is nobody to ask, so the middle counter is like any other.
+            if (!_hasAssistant)
+                isMiddle = false;
+
+            // The same key cuts, when the chef reaches the board (phases with the open passage).
+            if (_currentPickable == null && interactable is ChoppingBoard { HasRawIngredient: true } board)
+            {
+                board.Interact(this);
+                return;
+            }
 
             if (isMiddle)
             {

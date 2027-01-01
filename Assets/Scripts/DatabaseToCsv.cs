@@ -189,7 +189,7 @@ public class DatabaseToCsv : ScriptableObject
 
     public string getAssistantModel()
     {
-        // Before the first helper is chosen the columns stay empty.
+        // Before the first helper is chosen, and in the phases without one, the columns stay empty.
         if (this._assistant != null && !string.IsNullOrEmpty(this._assistant.Nickname))
         {
 
@@ -337,6 +337,12 @@ public class DatabaseToCsv : ScriptableObject
         this._assistant = assistant;
         this.getAssistantModel();
         Debug.Log("[setAssistant] @getAssistantModel " + this._assistant.getMyData());
+    }
+
+    /// <summary>The next phase has no helper: nobody's name or values go to the files.</summary>
+    public void setNoAssistant()
+    {
+        this._assistant = CreateInstance<AssistentModel>();
     }
 
     public void setRequestMade(RequestMade lastOperation)

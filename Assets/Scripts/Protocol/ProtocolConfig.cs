@@ -50,6 +50,13 @@ namespace Undercooked.Protocol
             return levelIndex >= 1 && levelIndex <= Phases.Count ? Phases[levelIndex - 1] : null;
         }
 
+        /// <summary>False before the training and after the last phase, when no phase is played.</summary>
+        public bool HasAssistantAt(int levelIndex)
+        {
+            var phase = PhaseAt(levelIndex);
+            return phase != null && phase.HasAssistant;
+        }
+
         /// <summary>
         /// The assistant with the values used in that level: its own, except the speed when the
         /// phase sets one. Null if the configuration doesn't know the name.
@@ -93,6 +100,14 @@ namespace Undercooked.Protocol
 
     public sealed class PhaseConfig
     {
+        /// <summary>
+        /// False: the chef works alone. Nobody is chosen, no game is used and the passage is open.
+        /// </summary>
+        public bool HasAssistant { get; }
+
+        /// <summary>Without the two purple counters on the left, the chef reaches the other side of the kitchen.</summary>
+        public bool OpenPassage { get; }
+
         public PhaseEnd End { get; }
         public float ChefSpeed { get; }
 
@@ -113,10 +128,12 @@ namespace Undercooked.Protocol
         /// <summary>The phase as it was read, to be stored with the results.</summary>
         public JObject Source { get; }
 
-        public PhaseConfig(PhaseEnd end, float chefSpeed, float? assistantSpeed, float orderIntervalSeconds,
+        public PhaseConfig(bool hasAssistant, bool openPassage, PhaseEnd end, float chefSpeed, float? assistantSpeed, float orderIntervalSeconds,
             int maxConcurrentOrders, OrderExpiration expiration, int pointsPerPlate, bool speedBonus,
             int? lettucePoints, JObject source)
         {
+            HasAssistant = hasAssistant;
+            OpenPassage = openPassage;
             End = end;
             ChefSpeed = chefSpeed;
             AssistantSpeed = assistantSpeed;

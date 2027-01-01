@@ -55,11 +55,12 @@ namespace Undercooked.Questionnaire
         /// <summary>
         /// Opens the questionnaire. onFinished receives the answers after the last page.
         /// includeRoundQuestions = false shows only the EAPB (used before the tutorial).
+        /// hadAssistant = false leaves out the questions about the helper (phase without one).
         /// buttonModel is a button of the game whose look is copied; without it the button is plain.
         /// Does nothing if a questionnaire is already open.
         /// </summary>
         public static void Open(bool includeRoundQuestions, Action<RoundAnswers> onFinished,
-            Button buttonModel = null)
+            Button buttonModel = null, bool hadAssistant = true)
         {
             if (_open != null)
             {
@@ -69,7 +70,7 @@ namespace Undercooked.Questionnaire
             var go = new GameObject("RoundQuestionnaire");
             _open = go.AddComponent<RoundQuestionnaireUI>();
             _open._buttonModel = buttonModel;
-            _open.Build(includeRoundQuestions, onFinished);
+            _open.Build(includeRoundQuestions, hadAssistant, onFinished);
         }
 
         private void OnDestroy()
@@ -84,7 +85,7 @@ namespace Undercooked.Questionnaire
         // Building
         // ------------------------------------------------------------------
 
-        private void Build(bool includeRoundQuestions, Action<RoundAnswers> onFinished)
+        private void Build(bool includeRoundQuestions, bool hadAssistant, Action<RoundAnswers> onFinished)
         {
             _onFinished = onFinished;
 
@@ -107,7 +108,7 @@ namespace Undercooked.Questionnaire
             _pages.Add(BuildEapbPage(background.transform));
             if (includeRoundQuestions)
             {
-                _pages.Add(BuildRoundPage(background.transform));
+                _pages.Add(BuildRoundPage(background.transform, hadAssistant));
             }
 
             for (int i = 0; i < _pages.Count; i++)
@@ -198,7 +199,7 @@ namespace Undercooked.Questionnaire
             return page;
         }
 
-        private Page BuildRoundPage(Transform parent)
+        private Page BuildRoundPage(Transform parent, bool hadAssistant)
         {
             var page = new Page { Root = CreateRect("RoundPage", parent).gameObject };
             Stretch((RectTransform)page.Root.transform);
@@ -210,7 +211,7 @@ namespace Undercooked.Questionnaire
             // so adding or removing a question in the config keeps the page readable.
             const float firstRowY = 290f;
             const float lastRowMinY = -310f;
-            var questions = RoundQuestionsConfig.RoundQuestions;
+            var questions = RoundQuestionsConfig.RoundQuestions.Where(q => hadAssistant || !q.AboutAssistant).ToArray();
             float rowHeight = questions.Length > 1
                 ? Mathf.Min(170f, (firstRowY - lastRowMinY) / (questions.Length - 1))
                 : 0f;

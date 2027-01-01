@@ -94,8 +94,22 @@ namespace Undercooked.Managers
         }
 
 
+        /// <summary>
+        /// Before each phase, the participant chooses the helper. In a phase without one, a message
+        /// takes the place of that screen: nobody is chosen and no game is used.
+        /// </summary>
         public void LoadAssistantScene()
         {
+            if (!ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex))
+            {
+                DatabaseToCsv.GetInstance().setNoAssistant();
+                UI.DialogUI.Open(this.getCurrentLevel().levelName + ": sem ajudante",
+                    "Nesta fase não há ajudante, você faz tudo.\n\nPasse pela abertura à esquerda para cortar os alimentos " +
+                    "na tábua e para levar os pratos prontos ao balcão de entrega.\n\n" +
+                    "A tecla ESPAÇO também serve para cortar.",
+                    "Começar", this.LoadGameScene);
+                return;
+            }
             Debug.Log("[Level Manager] Loading Assistant Selection Scene. ");
             SceneManager.LoadScene(LevelManager.AssistantSceneName, LoadSceneMode.Single);
         }
@@ -193,7 +207,7 @@ namespace Undercooked.Managers
 
         /// <summary>
         /// Button "Iniciar fase aleatória": plays one phase of the session's configuration, chosen
-        /// at random with a random helper, without the questionnaire, the written tutorial and the
+        /// at random with a random helper (if it has one), without the questionnaire, the written tutorial and the
         /// training that come before the phases.
         /// </summary>
         public void StartTestPhase()
@@ -202,10 +216,17 @@ namespace Undercooked.Managers
             LevelManager.IsTestPhase = true;
             this.goToLevelN(Random.Range(1, LastLevelIndex + 1));
 
-            var helpers = Resources.LoadAll<AssistentModel>("Assistant").Where(h => h.getGameAvailable() > 0).ToArray();
-            var helper = helpers[Random.Range(0, helpers.Length)];
-            PlayerPrefs.SetInt("selectedCharacter", helper.AssistentIndex); // read by LoadCharacter
-            DatabaseToCsv.GetInstance().setAssistant(helper);
+            if (ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex))
+            {
+                var helpers = Resources.LoadAll<AssistentModel>("Assistant").Where(h => h.getGameAvailable() > 0).ToArray();
+                var helper = helpers[Random.Range(0, helpers.Length)];
+                PlayerPrefs.SetInt("selectedCharacter", helper.AssistentIndex); // read by LoadCharacter
+                DatabaseToCsv.GetInstance().setAssistant(helper);
+            }
+            else
+            {
+                DatabaseToCsv.GetInstance().setNoAssistant();
+            }
 
             this.LoadGameScene();
         }

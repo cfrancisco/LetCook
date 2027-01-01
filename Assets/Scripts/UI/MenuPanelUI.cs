@@ -405,11 +405,14 @@ namespace Undercooked.UI
             bool beforeTutorial = SceneManager.GetActiveScene().name == LevelManager.MenuSceneName;
             bool includeRoundQuestions = !beforeTutorial || RoundQuestionsConfig.AskRoundQuestionsBeforeTutorial;
 
+            // The phase just played: the current level is already the next one.
+            bool hadAssistant = ProtocolSession.Config.HasAssistantAt(DatabaseToCsv.GetInstance()._level);
+
             RoundQuestionnaireUI.Open(includeRoundQuestions, answers =>
             {
                 DatabaseToCsv.GetInstance().setRoundAnswers(answers);
                 MenuPanelUI.SendEmojigridToDatabase();
-            }, FindSendEmojiGridButton());
+            }, FindSendEmojiGridButton(), hadAssistant);
         }
 
         // The questionnaire's button copies the look of the one the participant has just pressed.

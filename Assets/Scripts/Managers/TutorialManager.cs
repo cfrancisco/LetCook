@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using Undercooked.Managers;
 using UnityEngine.Assertions;
+using TMPro;
+using Undercooked.Protocol;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -30,6 +32,8 @@ public class TutorialManager : MonoBehaviour
     [Header("Input")]
     [SerializeField] private PlayerInput playerInput;
     private InputAction _moveAction; 
+
+    private bool _hasAssistant = true;
 
     private void Awake()
     {
@@ -58,6 +62,7 @@ public class TutorialManager : MonoBehaviour
 
         LevelData currentLevel = LevelManager.GetInstance().getCurrentLevel();   
         _moveAction.performed += checkArrows;
+        if (!ProtocolSession.Config.HasAssistantAt(LevelManager.currentLevelIndex)) this.UseTipsWithoutAssistant();
 
         if (currentLevel.levelIndex == 0)
         {
@@ -72,6 +77,20 @@ public class TutorialManager : MonoBehaviour
 
     }
 
+
+    /// <summary>In a training without a helper, the chef does what the tips told the helper to do.</summary>
+    public void UseTipsWithoutAssistant()
+    {
+        this._hasAssistant = false;
+        this.SetTip(2, "Pegue o tomate da caixa, passe pela abertura à esquerda e coloque na tábua de corte (tecla ESPAÇO)");
+        this.SetTip(3, "Corte o tomate (tecla ESPAÇO)");
+        this.SetTip(7, "Pronto! Use o prato para retirar a comida e leve ao balcão de entrega, do outro lado.");
+    }
+
+    private void SetTip(int index, string text)
+    {
+        popUps[index].GetComponent<TextMeshProUGUI>().text = text;
+    }
 
     public void Init()
     {   
@@ -193,6 +212,16 @@ public class TutorialManager : MonoBehaviour
 
     public void takeOffMealFromOven()
     {
+        if (!this._hasAssistant)
+        {
+            // There is nobody to ask for the delivery: the next two tips are skipped.
+            if (!TutorialManager.wasDeliver) return;
+            popUps[this.popUpIndex].SetActive(false);
+            this.popUpIndex += 2;
+            this.NextPopup();
+            return;
+        }
+
         if (TutorialManager.isPlateOnTable && TutorialManager.isReady)
         {
             this.NextPopup();

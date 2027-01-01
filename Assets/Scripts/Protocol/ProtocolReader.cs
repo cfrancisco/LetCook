@@ -121,10 +121,16 @@ namespace Undercooked.Protocol
             root.Finish();
 
             long games = assistants.Sum(a => (long)a.Games);
-            if (problems.Count == 0 && games != phases.Count)
+            int phasesWithAssistant = phases.Count(p => p.HasAssistant);
+            if (problems.Count == 0 && games != phasesWithAssistant)
             {
-                problems.Add("gamesPerAssistant: a soma dos jogos (" + games + ") precisa ser igual ao número de fases (" +
-                             phases.Count + ")");
+                problems.Add("gamesPerAssistant: a soma dos jogos (" + games + ") precisa ser igual ao número de fases " +
+                             "com ajudante (" + phasesWithAssistant + ")");
+            }
+            if (problems.Count == 0 && training.HasAssistant && phasesWithAssistant == 0)
+            {
+                problems.Add("training.hasAssistant: nenhuma fase tem ajudante, então o treino também precisa ser sem " +
+                             "ajudante (false)");
             }
 
             return problems.Count == 0
@@ -190,12 +196,24 @@ namespace Undercooked.Protocol
 
         private static PhaseConfig ReadPhase(Section phase, string label, List<string> warnings)
         {
-            phase.OnlyAvailable("hasAssistant", true, NotAvailable);
             phase.OnlyAvailable("perfectAssistant", false, NotAvailable);
-            phase.OnlyAvailable("openPassage", false, NotAvailable);
 
+            bool hasAssistant = phase.Boolean("hasAssistant", whenInvalid: true);
+            bool openPassage = phase.Boolean("openPassage", whenInvalid: true);
             float chefSpeed = phase.Positive("chefSpeed");
             float? assistantSpeed = phase.PositiveOrNull("assistantSpeed");
+            if (!hasAssistant)
+            {
+                if (!openPassage)
+                {
+                    phase.Problem("openPassage", "na fase sem ajudante, use true: o chef precisa chegar à tábua de corte e " +
+                                                 "ao balcão de entrega");
+                }
+                if (assistantSpeed.HasValue)
+                {
+                    phase.Problem("assistantSpeed", "a fase não tem ajudante; use null");
+                }
+            }
             int points = phase.Integer("pointsPerPlate", 1);
             bool speedBonus = phase.Boolean("speedBonus");
 
@@ -241,8 +259,8 @@ namespace Undercooked.Protocol
                              " s) não é menor que a fase (" + end.Seconds + " s).");
             }
 
-            return new PhaseConfig(end, chefSpeed, assistantSpeed, interval, maxConcurrent, expiration, points, speedBonus,
-                lettucePoints, phase.Source);
+            return new PhaseConfig(hasAssistant, openPassage, end, chefSpeed, assistantSpeed, interval, maxConcurrent,
+                expiration, points, speedBonus, lettucePoints, phase.Source);
         }
 
         private static PhaseEnd ReadEnd(Section phase, int pointsPerPlate)
@@ -368,13 +386,14 @@ namespace Undercooked.Protocol
                 return null;
             }
 
-            public bool Boolean(string field)
+            /// <summary>whenInvalid: what the checks that depend on this field see when it can't be read.</summary>
+            public bool Boolean(string field, bool whenInvalid = false)
             {
                 var token = Take(field);
-                if (token == null) return false;
+                if (token == null) return whenInvalid;
                 if (token.Type == JTokenType.Boolean) return (bool)token;
                 Problem(field, "precisa ser true ou false; veio " + Show(token));
-                return false;
+                return whenInvalid;
             }
 
             public int Integer(string field, int minimum)
