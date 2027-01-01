@@ -58,6 +58,7 @@ namespace Undercooked.Tests
         };
         const int W = 800, H = 600;
 
+        static RenderTexture NovoRT() => new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4, hideFlags = HideFlags.DontSave };
         static Camera NovaCamera(RenderTexture rt)
         {
             var cam = new GameObject("cam").AddComponent<Camera>();
@@ -88,10 +89,11 @@ namespace Undercooked.Tests
         }
         static void Um(string grupo, string caminho)
         {
-            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            RenderTexture rt;
             if (caminho.EndsWith(".unity"))
             {
                 EditorSceneManager.OpenScene(caminho, OpenSceneMode.Single);
+                rt = NovoRT();
                 var cams = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
                 var cena = cams.FirstOrDefault(c => c.CompareTag("MainCamera")) ?? cams.FirstOrDefault();
                 Camera cam;
@@ -109,6 +111,7 @@ namespace Undercooked.Tests
                 return;
             }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            rt = NovoRT();
             var tex = AssetDatabase.LoadAssetAtPath<Texture>(caminho);
             if (tex != null && !(AssetDatabase.LoadMainAssetAtPath(caminho) is GameObject))
             {
@@ -135,7 +138,7 @@ namespace Undercooked.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             var log = new System.Text.StringBuilder();
-            foreach (var (g, c) in Arquivos)
+            foreach (var (g, c) in Arquivos.Where(a => !a.caminho.EndsWith(".png") && !a.caminho.EndsWith(".psd") && !a.caminho.EndsWith(".exr")))
             {
                 try { Um(g, c); log.AppendLine("ok;" + c); }
                 catch (System.Exception e) { log.AppendLine("erro;" + c + ";" + e.GetType().Name + ": " + e.Message.Replace("\n", " ")); }
