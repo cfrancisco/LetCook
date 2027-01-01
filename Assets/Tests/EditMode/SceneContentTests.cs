@@ -52,6 +52,57 @@ namespace Undercooked.Tests
             StringAssert.Contains("tomates cortados na panela", tips[4]);
         }
 
+        /// <summary>
+        /// An object without its material shows up pink. Some materials are linked only in the
+        /// .meta file of the 3D model, which a search in scenes and prefabs does not see.
+        /// </summary>
+        [TestCase(Kitchen)]
+        [TestCase("Assets/Scenes/SelectAssistant.unity")]
+        [TestCase("Assets/Scenes/Menu.unity")]
+        [TestCase("Assets/Scenes/TutorialPhase.unity")]
+        public void EveryObjectInTheSceneHasItsMaterials(string scene)
+        {
+            Assert.IsEmpty(WithoutMaterial(InScene<Renderer>(scene)));
+        }
+
+        [Test]
+        public void EveryPrefabInTheBuildHasItsMaterials()
+        {
+            // The link of this model broke long ago. DeliverCountertop.prefab, which the game uses,
+            // gives it its material and is checked here too.
+            const string fixedByDeliverCountertop = "/DeliverCountertop_Model.prefab";
+
+            var prefabs = BuildDependencies()
+                .Where(path => path.EndsWith(".prefab") && !path.EndsWith(fixedByDeliverCountertop))
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>);
+
+            Assert.IsEmpty(WithoutMaterial(prefabs.SelectMany(prefab => prefab.GetComponentsInChildren<Renderer>(true))));
+        }
+
+        private static string WithoutMaterial(IEnumerable<Renderer> renderers)
+        {
+            return string.Join(", ", renderers
+                .Where(r => (r is MeshRenderer || r is SkinnedMeshRenderer) && r.sharedMaterials.Any(m => m == null))
+                .Select(r => $"{r.transform.root.name}/{r.name}").Distinct());
+        }
+
+        /// <summary>
+        /// Every scene uses the lighting baked for the TestScene, in a binary file.
+        /// </summary>
+        [TestCase("_comp_light.exr")]
+        [TestCase("_comp_dir.png")]
+        [TestCase("ReflectionProbe-0.exr")]
+        public void BakedLightingIsInTheBuild(string file)
+        {
+            Assert.IsTrue(BuildDependencies().Any(path => path.EndsWith(file)), file);
+        }
+
+        private static string[] BuildDependencies()
+        {
+            string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+            return AssetDatabase.GetDependencies(scenes, true);
+        }
+
         [TestCase("Assets/Art/Fonts/Boogaloo/Boogaloo-Regular SDF.asset")]
         [TestCase("Assets/Fonts/MontSerrat-Black SDF.asset")]
         [TestCase("Assets/Fonts/Roboto/Roboto-Regular SDF.asset")]
