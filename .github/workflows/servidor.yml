@@ -1,0 +1,93 @@
+# Testa o servidor de resultados (pasta server/) e, na master, publica na Cloudflare.
+#
+# A publicação só acontece com a chave de acesso salva no segredo CLOUDFLARE_API_TOKEN. Sem ela, o
+# workflow só testa. Passo a passo: server/README.md
+name: Servidor de resultados
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/servidor.yml"
+  push:
+    branches: [master]
+    paths:
+      - "server/**"
+      - ".github/workflows/servidor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: server
+
+jobs:
+  testes:
+    name: Testes do servidor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Montar o que seria publicado
+        run: npx wrangler deploy --dry-run
+
+  publicar:
+    name: Publicar na Cloudflare
+    needs: testes
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: servidor
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: server
+      - name: Conferir se já dá para publicar
+        id: pronto
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Nada foi publicado: falta a chave de acesso no segredo CLOUDFLARE_API_TOKEN. Veja server/README.md."
+          else
+            echo "sim=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.pronto.outputs.sim
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - if: steps.pronto.outputs.sim
+        run: npm ci
+      - if: steps.pronto.outputs.sim
+        run: npx wrangler deploy
+      - name: Conferir se está no ar
+        if: steps.pronto.outputs.sim
+        env:
+          SERVIDOR: https://letscook.francisco-a-cabelo.workers.dev
+        run: |
+          # A lista de configurações passa pelo banco, então confere os dois de uma vez.
+          for tentativa in 1 2 3 4 5 6; do
+            if curl -fsS "$SERVIDOR/" | grep -q "Resultados da pesquisa" &&
+               curl -fsS "$SERVIDOR/api/configuracoes" | grep -q '"configs"'; then
+              echo "::notice::No ar: $SERVIDOR"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::O servidor foi publicado, mas não respondeu como devia em $SERVIDOR"
+          exit 1

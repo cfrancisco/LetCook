@@ -1,10 +1,11 @@
 # Contrato: servidor de resultados (entrega 3)
 
-Especificação de 01/01/2027. Nada foi criado ainda: nem código, nem conta. Substitui o antigo
-`api.md`.
+Especificação de 01/01/2027. O servidor e a página estão em `server/`; o jogo ainda não envia nada.
+Substitui o antigo `api.md`.
 
 O jogo envia os resultados ao servidor no fim de cada fase. Cada pesquisador entra em uma página
-com a senha dele e baixa tudo. O download no navegador do participante continua igual.
+com a senha dele e baixa tudo. Com a mesma senha, publica a configuração que montou, sem passar pelo
+GitHub. O download no navegador do participante continua igual.
 
 | Decidido pelo responsável | Proposto aqui |
 |---|---|
@@ -12,6 +13,7 @@ com a senha dele e baixa tudo. O download no navegador do participante continua 
 | Custo zero, na conta Cloudflare pessoal | Senha sorteada pela página, não inventada |
 | Senha enviada por e-mail | Uma por pesquisador, mandada da caixa do responsável |
 | Duas identificações: código, e dia com hora | Só liga sozinho quando as duas batem |
+| Publicar a configuração por um botão, sem GitHub | Uma configuração publicada nunca muda |
 | Dados fora do Brasil, porque não identificam ninguém | Servidor no leste da América do Norte |
 
 ## O que o jogo envia
@@ -22,9 +24,12 @@ do primeiro questionário, do treino e de cada fase, e no fim. São 13 envios em
 PUT /api/sessoes/{sessionId}
 {
   "levels": "level;nickname;...",
-  "config": { "sessionId": "...", "participantCode": "K7M4QX", "startedAt": "...", "endedAt": null, ... }
+  "config": "{\n  \"sessionId\": \"...\", \"participantCode\": \"K7M4QX\", \"startedAt\": \"...\", ..."
 }
 ```
+
+- Os dois arquivos vão como **texto**, e o servidor guarda e devolve o texto como chegou. Assim, o que
+  o pesquisador baixa é igual, letra por letra, ao arquivo baixado no navegador do participante.
 
 - `sessionId` já existe no `_config.json` e identifica a sessão.
 - O `_config.json` ganha três campos: `participantCode`, `startedAt` e `endedAt`. **O CSV não muda.**
@@ -36,7 +41,7 @@ PUT /api/sessoes/{sessionId}
 |---|---|---|
 | 200 | Gravou, ou já tinha um envio igual ou mais novo | Marca como enviado |
 | 400 | Arquivo que não é do jogo, ou `sessionId` diferente do endereço | Não repete; vale o download |
-| 409 | O CSV não continua o que já está guardado | Não repete; vale o download |
+| 409 | O CSV não continua o que já está guardado, a sessão já terminou, ou o código, a hora de início ou o `test` são de outra sessão | Não repete; vale o download |
 | 413 | Mais de 1 MB | Não repete; vale o download |
 | Sem resposta, 429 ou 5xx | Internet ou servidor fora | Tenta de novo |
 
@@ -121,14 +126,38 @@ código, configuração, início, fim, última fase e se terminou.
   `teste_` ou `incompleta_` na frente, como hoje.
 - Uma sessão incompleta aparece com a fase em que parou. Ela pode estar em andamento.
 
-### Senhas
+## Publicar uma configuração
+Decidido pelo responsável em 01/01/2027: pedir aos pesquisadores que subam um arquivo no GitHub é
+difícil demais. A página de configurações (`letscook-configuracoes`) ganha o botão **Publicar**:
+
+1. O pesquisador monta a configuração, como hoje. A página confere todas as regras.
+2. Clica em **Publicar** e digita a mesma senha que usa para baixar os resultados.
+3. A página mostra o link do participante e o de teste, prontos para copiar.
+
+- **Publicada, não muda e não é apagada.** Para corrigir, copia-se com um número novo. Assim ninguém
+  troca sem querer o jogo de uma coleta em andamento. Publicar de novo o mesmo conteúdo não dá erro.
+- O nome continua `configuracao-<studyCode>-<configVersion>`, e o link do jogo continua igual.
+- O servidor guarda o texto como chegou. Ele confere a senha, o nome e o tamanho. As regras dos
+  valores ficam na página, antes de publicar, e no jogo, que confere tudo de novo ao abrir.
+- A lista e o conteúdo são públicos, como hoje no GitHub: o jogo lê sem senha. Quem publicou fica
+  anotado só no banco.
+
+**Um lugar só.** O jogo e a página passam a ler as configurações do servidor. As que já estão no
+GitHub são copiadas para ele antes da troca, com o mesmo nome, e os links já enviados continuam valendo.
+
+**O porém:** se o servidor estiver fora, uma sessão nova não começa, e a tela do jogo avisa, como já
+faz quando não consegue baixar. Hoje essa dependência é do GitHub. Uma sessão em andamento não para,
+porque a configuração é baixada uma vez, no início.
+
+## Senhas
 - O responsável cria o pesquisador pelo nome. A página sorteia uma senha de 20 letras e números e a
   mostra **uma única vez**, para ele enviar do próprio e-mail junto com o endereço.
 - O servidor guarda só o hash (SHA-256). Perdeu a senha: o responsável gera outra, e a antiga para
-  de valer na hora. Saiu do projeto: desliga.
+  de valer na hora. Saiu do projeto: desliga. Gerar outra senha para alguém desligado religa a pessoa.
 - A senha fica só na memória da página. Recarregar pede de novo.
-- O responsável entra com uma senha própria, guardada como segredo na Cloudflare. Só ele vê a parte
-  de pesquisadores e o botão de apagar uma sessão.
+- O responsável entra com uma senha própria, de pelo menos 16 caracteres, guardada como segredo na
+  Cloudflare (`SENHA_RESPONSAVEL`). Sem ela, ou com uma mais curta, ninguém entra como responsável.
+  Só ele vê a parte de pesquisadores e o botão de apagar uma sessão.
 
 Por que sorteada: uma senha inventada exige um hash lento de propósito, que não cabe nos 10 ms de
 processamento do plano grátis. Com 20 caracteres sorteados, o hash rápido é seguro.
@@ -141,17 +170,20 @@ verificados na própria conta.
 | `PUT /api/sessoes/{sessionId}` | jogo |
 | `GET /api/sessoes` (lista) e `GET /api/sessoes/{sessionId}` (os dois arquivos) | pesquisador |
 | `DELETE /api/sessoes/{sessionId}` | responsável |
+| `GET /api/configuracoes` (nomes) e `GET /api/configuracoes/{nome}` (o arquivo) | todos |
+| `POST /api/configuracoes` | pesquisador |
 | `GET` e `POST /api/pesquisadores`, `POST /api/pesquisadores/{nome}/senha`, `DELETE /api/pesquisadores/{nome}` | responsável |
 
 A senha vai no cabeçalho `Authorization`, nunca no endereço. Sem senha válida: 401.
 
 ## O que fica guardado
-Duas tabelas no D1:
+Três tabelas no D1:
 
 - `sessoes`: `session_id` (chave), `participant_code`, `link_config`, `game_version`, `test`,
   `complete`, `last_level`, `started_at`, `ended_at`, `levels_csv`, `config_json`, `criada_em`,
   `atualizada_em`. As duas últimas são a hora do servidor.
 - `pesquisadores`: `nome` (chave), `senha_hash`, `criada_em`, `desligada_em`.
+- `configuracoes`: `nome` (chave), `conteudo`, `publicada_por`, `publicada_em`.
 
 O código fica em `server/`, neste repositório, para o contrato e o jogo mudarem juntos. O
 repositório é público: senhas, chaves e resultados nunca entram nele.
@@ -165,6 +197,9 @@ Limites lidos nas páginas da Cloudflare em 01/01/2027:
 | 100 mil linhas gravadas por dia | menos de 20 | mais de 5 mil sessões por dia |
 | 500 MB por banco | cerca de 30 KB | mais de 10 mil sessões |
 
+- Os limites por dia são da **conta inteira**, divididos com os outros projetos que estiverem nela. Os
+  500 MB são deste banco, dentro de 5 GB por conta. A folga acima supõe que os outros usam pouco.
+- Abrir a página não conta como requisição. **Baixar tudo** conta uma por sessão.
 - Ao passar de um limite diário, o servidor devolve erro até as 21h de Brasília. Os envios ficam
   pendentes no jogo, como em uma queda de internet.
 - A página do produto diz que não precisa de cartão para começar. Se o cadastro pedir, paramos ali.
@@ -186,15 +221,14 @@ Fontes: [Workers](https://developers.cloudflare.com/workers/platform/limits/),
   limite do dia ou o espaço do banco, sem gerar cobrança.
 
 ## Só o responsável pode fazer
-1. Abrir a conta na Cloudflare, no plano grátis, e escolher o nome que entra no endereço
-   (`letscook.<nome>.workers.dev`).
-2. Criar uma chave de acesso limitada a Workers e D1 e salvá-la nos segredos do GitHub, para a
-   publicação ser automática como a do jogo.
+1. Dizer sim à criação do banco e do servidor na conta da Cloudflare.
+2. Criar uma chave de acesso que só alcança o servidor `letscook` e salvá-la nos segredos do GitHub,
+   para a publicação ser automática como a do jogo.
 3. Definir a própria senha de responsável na Cloudflare.
 4. Mandar a senha de cada pesquisador.
 5. Criar o questionário no Google Forms, com as perguntas do código e da hora de início.
 
-Os itens 1 a 3 ganham um passo a passo no PR do servidor.
+O passo a passo dos itens 2 e 3 está em `server/README.md`.
 
 ## Pronto quando
 1. Uma sessão jogada no link de participante aparece completa em **Coleta**, com o mesmo conteúdo
@@ -212,7 +246,11 @@ Os itens 1 a 3 ganham um passo a passo no PR do servidor.
 8. Um formulário com o código apagado e outro com o código trocado caem em **Conferir**, e nenhum é
    ligado sozinho.
 
+9. Uma configuração publicada pelo botão abre no jogo pelos dois links, sem ninguém mexer no GitHub.
+10. Tentar publicar outro conteúdo com um nome já usado é recusado, e o link continua abrindo o mesmo jogo.
+11. O link da `configuracao-exemplo-1`, publicada pelo GitHub, continua funcionando.
+
 ## Fora desta entrega
-- Configurações no servidor: continuam no `letscook-configuracoes`.
+- Esconder da lista as configurações antigas.
 - Continuar uma sessão depois de recarregar a página.
 - Gráficos, uma planilha única com todas as sessões e o registro de quem baixou o quê.

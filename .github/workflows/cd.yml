@@ -20,6 +20,8 @@ on:
       - '.vscode/**'
       - '.github/dependabot.yml'
       - '.github/workflows/revisao-ia.yml'
+      - 'server/**'
+      - '.github/workflows/servidor.yml'
   workflow_dispatch:
 
 permissions:
