@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -50,6 +52,41 @@ namespace Undercooked.Tests
             var tips = tutorial.popUps.Select(tip => tip.GetComponent<TextMeshProUGUI>().text).ToArray();
             StringAssert.Contains("cortar o tomate", tips[3]);
             StringAssert.Contains("tomates cortados na panela", tips[4]);
+        }
+
+        /// <summary>
+        /// A 3D model keeps the link to its material in the .meta file, which a search in scenes
+        /// and prefabs does not see. Without the material the model shows up pink.
+        /// </summary>
+        [Test]
+        public void EveryModelInTheBuildHasItsMaterials()
+        {
+            foreach (string model in BuildDependencies().Where(path => AssetImporter.GetAtPath(path) is ModelImporter))
+            {
+                string meta = File.ReadAllText(model + ".meta");
+                foreach (Match link in Regex.Matches(meta, @"second: \{fileID: \d+, guid: (\w{32})"))
+                {
+                    string material = AssetDatabase.GUIDToAssetPath(link.Groups[1].Value);
+                    Assert.IsTrue(File.Exists(material), $"{model} lost a material ({link.Groups[1].Value})");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Every scene uses the lighting baked for the TestScene, in a binary file.
+        /// </summary>
+        [TestCase("_comp_light.exr")]
+        [TestCase("_comp_dir.png")]
+        [TestCase("ReflectionProbe-0.exr")]
+        public void BakedLightingIsInTheBuild(string file)
+        {
+            Assert.IsTrue(BuildDependencies().Any(path => path.EndsWith(file)), file);
+        }
+
+        private static string[] BuildDependencies()
+        {
+            string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+            return AssetDatabase.GetDependencies(scenes, true);
         }
 
         [TestCase("Assets/Art/Fonts/Boogaloo/Boogaloo-Regular SDF.asset")]
