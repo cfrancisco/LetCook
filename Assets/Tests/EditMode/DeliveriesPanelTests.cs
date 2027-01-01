@@ -58,7 +58,7 @@ namespace Undercooked.Tests
         public void NumbersFollowTheDeliveries()
         {
             Deliver(IngredientType.Onion, 1); // in a phase before this one
-            var panel = DeliveriesPanelUI.Show(_phaseName, 3);
+            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 3);
             Call(panel, "OnEnable"); // Unity only calls it in Play Mode
             AssertNumbers(panel, tomato: 0, onion: 1);
 
@@ -102,7 +102,7 @@ namespace Undercooked.Tests
         [Test]
         public void HasOnlyTheTitleTheIconsAndTheNumbers()
         {
-            var panel = DeliveriesPanelUI.Show(_phaseName, 30);
+            var panel = DeliveriesPanelUI.Show(_phaseName, _phaseName.font, 30);
 
             CollectionAssert.AreEquivalent(new[] { "Últimas 30 entregas", "0", "0" },
                 panel.GetComponentsInChildren<TextMeshProUGUI>().Select(t => t.text).ToArray());
