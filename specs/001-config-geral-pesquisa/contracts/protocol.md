@@ -80,7 +80,7 @@
   - o pedido de alface tem a mesma chance dos outros (1 em 3);
   - o ajudante não prepara alface. Ele entrega o prato quando recebe o pedido, como as sopas.
 - O padrão tem 10 fases como a do exemplo.
-- `lastDeliveriesPanel`: com `enabled`, a tela mostra, embaixo do nome da fase, quantas das últimas
+- `lastDeliveriesPanel`: com `enabled`, a tela mostra, no canto superior direito, quantas das últimas
   `size` entregas foram de cada prato, só com o símbolo e o número. Vale para a sessão toda: conta
   desde o treino, não zera entre as fases, e zera quando começa outro participante. Com menos de
   `size` entregas, conta as que existem.
@@ -135,8 +135,15 @@ sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 No CSV, a fase sem ajudante fica com as colunas do ajudante vazias e sem linhas de pedido a ele. A
 pergunta "trocar de ajudante" não aparece e a coluna `Vontade_TrocarAjudante` recebe `NA`.
 
-A coluna `personality` de um ajudante novo segue a regra dos cinco do jogo: `Happy` é `Good`,
-`Confused` é `Neutral` e `Angry` é `Bad`.
+A coluna `personality` dos cinco do jogo é fixa: `Good` para Ana e Danilo, `Neutral` para Carlos e
+`Bad` para Breno e Eva. A de um ajudante novo sai desta conta, a mesma da coluna "Perfil" da página:
+
+    speed x (1 - sleepChance) + rosto        (Happy +1, Confused 0, Angry -1)
+
+A partir de 2,35 é `Good` (facilitador), até 0,5 é `Bad` (detrator) e entre os dois é `Neutral`. Por
+exemplo, 3 x (1 - 0,2) + 0 = 2,4, que é `Good`. Valem os valores próprios do ajudante, e não a
+velocidade ou o sono que uma fase troca: o rótulo é o mesmo na sessão toda. Os números da conta ficam
+em `assistants`, no `config.json`, e dá para recalcular depois.
 
 Os dois arquivos de uma fase de teste começam com `teste_`. Os de uma sessão interrompida pelo botão
 "Sair" são baixados com `incompleta_` no começo do nome.

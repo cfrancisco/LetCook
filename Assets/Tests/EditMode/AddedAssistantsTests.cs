@@ -169,16 +169,55 @@ namespace Undercooked.Tests
             Assert.AreEqual(ResponseType.Confused, fabio.getFaceBasedPersona());
         }
 
-        // The same relation the assets of the five helpers have.
-        [TestCase("Happy", PersonalityType.Good)]
-        [TestCase("Confused", PersonalityType.Neutral)]
-        [TestCase("Angry", PersonalityType.Bad)]
-        public void PersonalityInTheResultsFollowsTheFace(string face, PersonalityType expected)
+        // The same examples of tests/profile.test.mjs, in the repository of the page.
+        [TestCase(3f, 0.2f, "Confused", PersonalityType.Good)]
+        [TestCase(2.35f, 0f, "Confused", PersonalityType.Good)]
+        [TestCase(2.34f, 0f, "Confused", PersonalityType.Neutral)]
+        [TestCase(0.51f, 0f, "Confused", PersonalityType.Neutral)]
+        [TestCase(0.5f, 0f, "Confused", PersonalityType.Bad)]
+        [TestCase(6f, 0f, "Happy", PersonalityType.Good)]
+        [TestCase(1f, 1f, "Angry", PersonalityType.Bad)]
+        [TestCase(4f, 0.1f, "Happy", PersonalityType.Good)]
+        [TestCase(3f, 0.3f, "Happy", PersonalityType.Good)]
+        [TestCase(2f, 0.2f, "Confused", PersonalityType.Neutral)]
+        [TestCase(1f, 0.6f, "Angry", PersonalityType.Bad)]
+        public void PersonalityInTheResultsIsTheOneOfThePage(float speed, float sleepChance, string face, PersonalityType expected)
         {
-            _json["assistants"]["Fábio"]["helpFace"] = face;
-            UseConfig();
+            SetFabio(speed, sleepChance, face);
 
             Assert.AreEqual(expected, AddedAssistants.AllModels().Last().personality);
+        }
+
+        [Test]
+        public void PersonalityDoesNotChangeWithThePhase()
+        {
+            _json["phases"][0]["assistantSpeed"] = 0.5;
+            _json["phases"][1]["perfectAssistant"] = true;
+            SetFabio(2f, 0.2f, "Confused");
+            var fabio = AddedAssistants.AllModels().Last();
+
+            foreach (int level in new[] { 1, 2, 3 }) StringAssert.EndsWith(";Neutral;", ResultsOf(fabio, level));
+            StringAssert.StartsWith("Fábio;0.5;20;", ResultsOf(fabio, 1));
+            StringAssert.StartsWith("Fábio;4;0;", ResultsOf(fabio, 2));
+        }
+
+        private void SetFabio(float speed, float sleepChance, string face)
+        {
+            var fabio = _json["assistants"]["Fábio"];
+            fabio["speed"] = speed;
+            fabio["sleepChance"] = sleepChance;
+            fabio["helpFace"] = face;
+            UseConfig();
+        }
+
+        private static string ResultsOf(AssistentModel helper, int level)
+        {
+            using (var results = new TemporaryResults())
+            {
+                results.Database.setAssistant(helper);
+                results.Database.setCurrentLevel(level);
+                return results.Database.getAssistantModel();
+            }
         }
 
         // ------------------------------------------------------------------

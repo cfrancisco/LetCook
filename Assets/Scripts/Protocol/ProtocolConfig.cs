@@ -103,6 +103,26 @@ namespace Undercooked.Protocol
         /// <summary>Whole percentage, as it is drawn and written to the CSV.</summary>
         public int SleepPercent => (int)Math.Round(SleepChance * 100.0);
 
+        private const double GoodFrom = 2.35;
+        private const double BadUpTo = 0.5;
+
+        /// <summary>
+        /// How much the helper helps, for the personality column of the CSV: speed x chance of staying
+        /// awake, plus the face. The page of configurations shows the same (site/profile.js).
+        /// </summary>
+        public PersonalityType Personality
+        {
+            get
+            {
+                int face = HelpFace == ResponseType.Happy ? 1 : HelpFace == ResponseType.Angry ? -1 : 0;
+                // Rounded, or 2.35 read from the file as a float would fall just below the limit.
+                double score = Math.Round(Speed * (1.0 - SleepChance) + face, 4);
+                return score >= GoodFrom ? PersonalityType.Good
+                    : score <= BadUpTo ? PersonalityType.Bad
+                    : PersonalityType.Neutral;
+            }
+        }
+
         public AssistantConfig(string name, int games, float speed, float sleepChance, float chopSeconds,
             ResponseType helpFace, AssistantOutfit outfit = null)
         {

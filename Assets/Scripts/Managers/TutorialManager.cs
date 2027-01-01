@@ -82,7 +82,7 @@ public class TutorialManager : MonoBehaviour
     public void UseTipsWithoutAssistant()
     {
         this._hasAssistant = false;
-        this.SetTip(2, "Pegue o tomate da caixa, passe pela abertura à esquerda e coloque na tábua de corte (tecla ESPAÇO)");
+        this.SetTip(2, "Pegue um tomate, passe pela abertura à esquerda e coloque na tábua (tecla ESPAÇO)");
         this.SetTip(3, "Corte o tomate (tecla ESPAÇO)");
         this.SetTip(7, "Pronto! Use o prato para retirar a comida e leve ao balcão de entrega, do outro lado.");
     }
