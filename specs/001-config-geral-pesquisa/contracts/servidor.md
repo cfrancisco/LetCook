@@ -1,6 +1,7 @@
 # Contrato: servidor de resultados (entrega 3)
 
-Especificação de 01/01/2027. O servidor e a página estão em `server/`; o jogo ainda não envia nada.
+Especificação de 01/01/2027. O servidor e a página estão em `server/`. No jogo, quem envia é
+`TemplateData/results-upload.js`, na página, chamado por `Assets/Scripts/ResultsUpload.cs`.
 Substitui o antigo `api.md`.
 
 O jogo envia os resultados ao servidor no fim de cada fase. Cada pesquisador entra em uma página
@@ -69,7 +70,7 @@ O questionário fica fora do jogo, no Google Forms, e é respondido depois da se
 
 | Identificação | Exemplo | Onde fica |
 |---|---|---|
-| **Código**, sorteado pelo jogo: 6 letras e números, sem os que se confundem (0 e O, 1 e I) | `K7M4QX` | `participantCode` |
+| **Código**, sorteado pelo jogo: 6 letras e números, sem os que se confundem (0 e O, 1 e I). Começa com letra e não tem vogal, para a planilha não ler `2E5678` como número nem `3MAR26` como data | `K7M4QX` | `participantCode` |
 | **Dia e hora** do início e do fim, com segundos e fuso | `2027-02-03T14:05:09-03:00` | `startedAt` e `endedAt` |
 
 As duas vão no `_config.json`, aparecem na lista da página, e o código e o início entram no nome dos
@@ -84,8 +85,9 @@ perguntas já respondidas: o código e a hora de início. O Forms permite isso c
 - O pesquisador cria o link no Forms, em **Preencher formulário**, escrevendo `CODIGO` e `INICIO`
   nas duas respostas, e o cola na configuração. O jogo troca as duas palavras pelos valores da sessão.
 - O código também aparece antes do primeiro questionário do jogo, para copiar à mão se o botão falhar.
-- **Mudança futura:** a configuração ganha um campo novo, `questionnaireUrl`. Hoje o jogo recusa campos
-  desconhecidos, então ele entra junto no jogo, na página de configurações e no `protocol.md`.
+- O link fica no campo opcional `questionnaireUrl` da configuração ([`protocol.md`](protocol.md)). Sem
+  ele, o fim mostra só o código.
+- No "Sair" aparecem o aviso do envio e o código, sem o botão do questionário.
 
 ### Como ligar
 | Ordem | O que bate | Resultado |

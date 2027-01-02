@@ -89,6 +89,9 @@
   `size` entregas foram de cada prato, só com o símbolo e o número. Vale para a sessão toda: conta
   desde o treino, não zera entre as fases, e zera quando começa outro participante. Com menos de
   `size` entregas, conta as que existem.
+- `questionnaireUrl`, opcional: o link pré-preenchido do Google Forms, com `CODIGO` e `INICIO` nas duas
+  respostas. No fim, o jogo mostra o botão "Abrir o questionário" e troca as duas palavras pelo código e
+  pela hora de início da sessão ([`servidor.md`](servidor.md)). Sem o campo, não há botão.
 - `schemaVersion` desconhecida: o jogo avisa e não começa.
 
 ## Onde fica e quando é lido
@@ -131,6 +134,8 @@ O jogo não corrige nem completa nada. Com qualquer problema, mostra a lista e n
 - `index` fora de ordem (1, 2, 3...);
 - `speedBonus` ligado com `expiration` desligada;
 - `targetScore` que não é múltiplo de `pointsPerPlate`, ou junto com `seconds`;
+- `questionnaireUrl` que não começa com `https://docs.google.com/forms/`, ou sem `CODIGO` e `INICIO` como
+  respostas;
 - `lettuce` ligada sem `lettucePoints` maior que zero, ou `lettucePoints` com ela desligada.
 
 Permitido, com aviso no console: fase por pontuação com bônus ou expiração ligados, ou com
@@ -139,7 +144,8 @@ não cabe no tempo da fase.
 
 ## Registro da sessão (config.json)
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
-configuração acima, mais `sessionId`, `gameVersion`, `linkConfig` (o nome que veio no link, ou
+configuração acima, mais `sessionId`, `participantCode` (o código que o participante vê), `startedAt` e
+`endedAt` (dia e hora com segundos e fuso; `endedAt` é `null` se a sessão parou antes), `gameVersion`, `linkConfig` (o nome que veio no link, ou
 `null` se foi a embutida), `test` (`true` na fase aleatória de teste e na sessão de um rascunho), `complete` (`false` se a
 sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);

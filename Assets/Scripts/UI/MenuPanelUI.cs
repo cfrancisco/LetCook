@@ -198,7 +198,11 @@ namespace Undercooked.UI
         {
             if (DatabaseToCsv.IsSessionOpen)
             {
-                AskToLeaveSession(() => LevelManager.GetInstance().GoBackToMenu());
+                AskToLeaveSession(() =>
+                {
+                    if (DatabaseToCsv.HasRecords) DatabaseToCsv.GetInstance().ShowEndPanel(finished: false);
+                    LevelManager.GetInstance().GoBackToMenu();
+                });
                 return;
             }
 
@@ -256,6 +260,7 @@ namespace Undercooked.UI
         public static void HandleStartTrainButton()
         {
             MenuPanelUI.OpenColectMoodBox();
+            DatabaseToCsv.GetInstance().ShowParticipantCode();
         }
 
 
