@@ -29,12 +29,23 @@
           <p>O jogo não vai começar. Se tentar de novo não resolver, avise o pesquisador responsável.</p>
           <button id="config-problem-retry" type="button">Tentar de novo</button>
         </div>
+        <div id="results-panel">
+          <div role="dialog" aria-labelledby="results-title">
+            <h1 id="results-title"></h1>
+            <p id="results-status" role="status"></p>
+            <p id="results-code"></p>
+            <p id="results-help"></p>
+            <a id="results-questionnaire" target="_blank" rel="noopener">Abrir o questionário</a>
+            <button id="results-continue" type="button"></button>
+          </div>
+        </div>
       </div>
       <div id="unity-footer">
         <button id="unity-fullscreen-button" type="button" title="Fullscreen">&#x26F6;</button>
       </div>
     </div>
     <script src="TemplateData/config-link.js"></script>
+    <script src="TemplateData/results-upload.js"></script>
     <script>
       var ASPECT_RATIO = 16 / 9;
 
@@ -147,6 +158,8 @@
       };
 
       document.querySelector("#config-loading").textContent = letsCookConfigLink.loadingMessage(location.search);
+
+      letsCookResults.start(window); // used by ResultsUpload.jslib
 
       // The configuration comes first: without it the game is not even downloaded.
       letsCookConfigLink.load(location.search, window.fetch.bind(window)).then((chosen) => {

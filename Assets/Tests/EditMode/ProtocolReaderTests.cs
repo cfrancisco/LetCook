@@ -163,6 +163,28 @@ namespace Undercooked.Tests
         }
 
         [Test]
+        public void QuestionnaireLinkIsOptionalAndStaysInTheRecord()
+        {
+            const string link = "https://docs.google.com/forms/d/e/abc/viewform?usp=pp_url&entry.1=CODIGO&entry.2=INICIO";
+            _json["questionnaireUrl"] = link;
+
+            Assert.AreEqual(link, (string)ReadValid().Source["questionnaireUrl"]);
+        }
+
+        [TestCase("https://docs.google.com/forms/d/e/abc/viewform?entry.1=CODIGO")]
+        [TestCase("https://docs.google.com/forms/d/e/abc/viewform?entry.1=CODIGO&entry.2=INICIOS")]
+        [TestCase("https://forms.gle/abc?entry.1=CODIGO&entry.2=INICIO")]
+        [TestCase("http://docs.google.com/forms/d/e/abc/viewform?entry.1=CODIGO&entry.2=INICIO")]
+        [TestCase("")]
+        [TestCase(null)]
+        public void AnyOtherQuestionnaireLinkIsRefused(string link)
+        {
+            _json["questionnaireUrl"] = new JValue(link);
+
+            AssertRefused("questionnaireUrl: ");
+        }
+
+        [Test]
         public void LettuceComesWithItsPoints()
         {
             Set("phases[4].lettuce", true);

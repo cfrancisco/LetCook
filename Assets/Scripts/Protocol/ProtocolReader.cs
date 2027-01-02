@@ -43,6 +43,8 @@ namespace Undercooked.Protocol
         private const string Letter = "[A-Za-záàâãçéêíóôõúüÁÀÂÃÇÉÊÍÓÔÕÚÜ]";
         private static readonly Regex NewName = new Regex("^(?=.{1,12}$)" + Letter + "+([ -]" + Letter + "+)*$");
 
+        private static readonly Regex QuestionnaireUrl = new Regex(@"^https://docs\.google\.com/forms/[^\s#]+\z");
+
         private static readonly ResponseType[] HelpFaces =
             { ResponseType.Happy, ResponseType.Confused, ResponseType.Angry };
 
@@ -118,6 +120,7 @@ namespace Undercooked.Protocol
 
             var assistants = ReadAssistants(root);
             int? lastDeliveriesPanel = ReadLastDeliveriesPanel(root);
+            CheckQuestionnaireUrl(root);
 
             var trainingSection = root.Object("training");
             var training = ReadPhase(trainingSection, "Treino", warnings);
@@ -196,6 +199,23 @@ namespace Undercooked.Protocol
             else if (others.Any(o => string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
                 values.Problem(name, "já existe um ajudante com este nome");
+            }
+        }
+
+        // Optional. The page reads it from the record of the session (results-upload.js), so here it
+        // is only checked: without the two words the answers could not be tied to the session.
+        private static void CheckQuestionnaireUrl(Section root)
+        {
+            if (!root.FieldNames.Contains("questionnaireUrl"))
+            {
+                return;
+            }
+            string url = root.Text("questionnaireUrl");
+            if (url == null) return;
+            if (!QuestionnaireUrl.IsMatch(url) || !Regex.IsMatch(url, @"=CODIGO(&|\z)") || !Regex.IsMatch(url, @"=INICIO(&|\z)"))
+            {
+                root.Problem("questionnaireUrl", "precisa ser o link preenchido do Google Forms, que começa com " +
+                                                 "https://docs.google.com/forms/, com CODIGO e INICIO nas duas respostas");
             }
         }
 
