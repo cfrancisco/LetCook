@@ -129,8 +129,8 @@ namespace Undercooked.Tests
         [Test]
         public void NextSessionIsNotATest()
         {
-            // The game without a configuration: it has the button, and its whole session is research data.
-            ProtocolSession.Use(ProtocolReader.Read(ProtocolReaderTests.EmbeddedText()));
+            // Without a link the button is there too, and a whole session is research data.
+            ProtocolSession.Use(ProtocolSession.Result);
             OpensAnotherScene(_manager.StartTestPhase);
             OpensAnotherScene(_manager.GoBackToMenu);
 
