@@ -12,6 +12,12 @@ namespace Undercooked.Protocol
         private const string Parameter = "config";
         private const string TestParameter = "teste";
 
+        /// <summary>
+        /// The name, in the link, of what a researcher is editing in the configuration page and has
+        /// not published. Published names start with "configuracao-", so none can be this one.
+        /// </summary>
+        public const string Draft = "rascunho";
+
         /// <summary>Null when the link has no configuration, which means the embedded one.</summary>
         public static string NameIn(string url) => ValueIn(url, Parameter);
 
@@ -52,9 +58,16 @@ namespace Undercooked.Protocol
         [System.Runtime.InteropServices.DllImport("__Internal")]
         private static extern string LetsCook_ConfigFromPage();
 
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern string LetsCook_DraftTimeFromPage();
+
         public static string TextFromPage() => LetsCook_ConfigFromPage();
+
+        /// <summary>When the draft was left by the page, as in "01/01 às 21:32".</summary>
+        public static string DraftTimeFromPage() => LetsCook_DraftTimeFromPage();
 #else
         public static string TextFromPage() => null;
+        public static string DraftTimeFromPage() => null;
 #endif
     }
 }

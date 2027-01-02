@@ -120,8 +120,9 @@ A ligação é feita fora do servidor, com a planilha do Forms e o `sessoes.csv`
 Fica no endereço do próprio servidor. Um campo de senha e, depois dele, a lista das sessões:
 código, configuração, início, fim, última fase e se terminou.
 
-- **Coleta** é a aba que abre. **Testes** é outra aba, com as sessões de `test: true`. Nenhum
-  download junta as duas.
+- **Coleta** é a aba que abre. **Testes** é outra aba, com as sessões de `test: true`: as fases
+  aleatórias, as sessões abertas pelo link de teste e as de um rascunho, que aparecem com a configuração
+  `rascunho`. Nenhum download junta as duas.
 - Filtro por configuração.
 - **Baixar tudo** gera um `.zip` com os dois arquivos de cada sessão da aba e do filtro, mais o
   `sessoes.csv`. Cada arquivo se chama `<código>_<início>_levels.csv` ou `..._config.json`, com
@@ -138,6 +139,8 @@ difícil demais. A página de configurações (`letscook-configuracoes`) ganha o
 
 - **Publicada, não muda e não é apagada.** Para corrigir, copia-se com um número novo. Assim ninguém
   troca sem querer o jogo de uma coleta em andamento. Publicar de novo o mesmo conteúdo não dá erro.
+- Antes de publicar, **Testar antes de publicar** abre o jogo com o que está na tela, sem senha e sem
+  passar pelo servidor ([`protocol.md`](protocol.md)).
 - O nome continua `configuracao-<studyCode>-<configVersion>`, e o link do jogo continua igual.
 - O servidor guarda o texto como chegou. Ele confere a senha, o nome e o tamanho. As regras dos
   valores ficam na página, antes de publicar, e no jogo, que confere tudo de novo ao abrir.
@@ -252,7 +255,7 @@ O passo a passo dos itens 2 e 3 está em `server/README.md`.
 ## Pronto quando
 1. Uma sessão jogada no link de participante aparece completa em **Coleta**, com o mesmo conteúdo
    dos arquivos baixados no navegador.
-2. Uma fase aleatória do link de teste aparece só em **Testes**.
+2. Uma sessão do link de teste ou de um rascunho, e qualquer fase aleatória, aparecem só em **Testes**.
 3. Internet desligada na fase 3 e religada na 5: o servidor termina com todas as fases, sem linha
    repetida.
 4. Internet desligada até o fim: o aviso aparece, os arquivos são baixados, e reabrir o jogo com

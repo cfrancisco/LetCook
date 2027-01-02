@@ -25,7 +25,7 @@ namespace Undercooked.Protocol
         /// <summary>Ties the questionnaire answered after the game to this session, without a name.</summary>
         public string ParticipantCode { get; }
 
-        /// <summary>test: a phase started by "Iniciar fase aleatória", which is not research data.</summary>
+        /// <summary>test: a phase started by "Iniciar fase aleatória" or a session of a test link or a draft, which are not research data.</summary>
         public ProtocolRecord(ProtocolConfig config, bool test = false)
         {
             _record = (JObject)config.Source.DeepClone();

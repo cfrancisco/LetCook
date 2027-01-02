@@ -102,9 +102,35 @@ namespace Undercooked.Tests
             Assert.IsFalse(CreditsUI.IsOpen, "The credits are for the participants");
         }
 
+        [TestCase("rascunho", false)]
+        [TestCase("configuracao-adriana-1", true)]
+        [TestCase(null, true)]
+        public void WholeSessionOfADraftOrATestLinkIsMarkedAsTest(string linkName, bool testLink)
+        {
+            ProtocolSession.Use(ProtocolReader.Read(ProtocolReaderTests.EmbeddedText()), linkName, testLink);
+            DatabaseToCsv.EndSession();
+
+            // Not only the first participant in the same tab.
+            for (int i = 0; i < 2; i++)
+            {
+                var database = DatabaseToCsv.GetInstance();
+                string csv = database.fileRecord.FilePath;
+                database.writeCSV();
+
+                Assert.IsFalse(LevelManager.IsTestPhase, "All the phases are played");
+                StringAssert.StartsWith("teste_", Path.GetFileName(csv));
+                var record = JObject.Parse(File.ReadAllText(csv.Replace("_levels.csv", "_config.json")));
+                Assert.IsTrue((bool)record["test"]);
+                Assert.AreEqual(linkName, (string)record["linkConfig"]);
+                OpensAnotherScene(_manager.GoBackToMenu);
+            }
+        }
+
         [Test]
         public void NextSessionIsNotATest()
         {
+            // Without a link the button is there too, and a whole session is research data.
+            ProtocolSession.Use(ProtocolSession.Result);
             OpensAnotherScene(_manager.StartTestPhase);
             OpensAnotherScene(_manager.GoBackToMenu);
 

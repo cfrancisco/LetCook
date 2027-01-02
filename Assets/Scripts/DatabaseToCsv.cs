@@ -56,7 +56,7 @@ public class DatabaseToCsv : ScriptableObject
     private void Awake()
     {
         this._timestamp = this.GetTimestamp(DateTime.Now);
-        bool isTest = LevelManager.IsTestPhase;
+        bool isTest = LevelManager.IsTestPhase || ProtocolSession.IsTest;
         this._basepath = UnusedPath(DataExport.ResultsFolder() + (isTest ? TestPrefix : "") + this._timestamp);
         this.fileRecord = new FileManager(this._basepath + "_levels.csv");
 

@@ -221,6 +221,7 @@ namespace Undercooked.Tests
         [TestCase(null, false, true, null)]
         [TestCase("configuracao-adriana-1", false, false, "Configuração: adriana-1")]
         [TestCase("configuracao-adriana-1", true, true, "Configuração: adriana-1 (link de teste)")]
+        [TestCase("rascunho", false, true, "Rascunho não publicado: padrao-0")]
         public void StartScreenShowsTheConfigurationOfTheLink(string linkName, bool testLink, bool testButton, string label)
         {
             ProtocolSession.Use(ProtocolReader.Read(ProtocolReaderTests.EmbeddedText()), linkName, testLink);

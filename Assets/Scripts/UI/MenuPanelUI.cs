@@ -126,15 +126,26 @@ namespace Undercooked.UI
 
             if (ProtocolSession.LinkName != null)
             {
-                string label = "Configuração: " + ProtocolSession.ShortName;
-                if (ProtocolSession.AllowsTestPhase) label += " (link de teste)";
-                var text = OverlayUI.CreateText("ConfigName", initialMenu.transform, label, 38f, FontStyles.Bold,
+                var text = OverlayUI.CreateText("ConfigName", initialMenu.transform, ConfigurationLabel(), 38f, FontStyles.Bold,
                     TextAlignmentOptions.Center, new Vector2(0f, 125f), new Vector2(1400f, 60f));
                 text.color = OverlayUI.HintColor;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 18f;
                 text.fontSizeMax = 38f;
             }
+        }
+
+        private static string ConfigurationLabel()
+        {
+            if (ProtocolSession.IsDraft)
+            {
+                // Null when the draft is invalid: ProtocolStartup covers this screen with the problems.
+                var config = ProtocolSession.Result.Config;
+                string time = ProtocolLink.DraftTimeFromPage();
+                return "Rascunho não publicado: " + config?.StudyCode + "-" + config?.ConfigVersion +
+                       (string.IsNullOrEmpty(time) ? "" : ", de " + time);
+            }
+            return "Configuração: " + ProtocolSession.ShortName + (ProtocolSession.AllowsTestPhase ? " (link de teste)" : "");
         }
 
         public void AnimationUp()
