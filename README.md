@@ -137,8 +137,9 @@ values of each assistant (speed, chance of sleeping, chopping time, face) are in
   can't be loaded, it says what is wrong and does not start.
 * Each session also writes `*_config.json` next to `*_levels.csv`, with the configuration and the
   values used in each phase played.
-* Files that start with `teste_` come from **Iniciar fase aleatória** or from a draft. Files that start
-  with `incompleta_` come from a session the person left with **Sair** before the end.
+* Files that start with `teste_` come from **Iniciar fase aleatória**, from a link with `teste=1` or
+  from a draft. Files that start with `incompleta_` come from a session the person left with **Sair**
+  before the end.
 
 ## Display and Self-Report Data
 

@@ -101,7 +101,7 @@ O jogo lê a configuração uma vez, ao abrir, e usa até o fim da sessão. O li
 |---|---|
 | `.../LetCook/` | O arquivo embutido, `Assets/Resources/protocol-default.json`. Mudou o arquivo, precisa gerar um build novo. |
 | `.../LetCook/?config=configuracao-adriana-1` | O arquivo com esse nome no servidor, publicado pela [página de configurações](https://cfrancisco.github.io/letscook-configuracoes/) ([`servidor.md`](servidor.md)). Não precisa de build novo. |
-| `.../LetCook/?config=configuracao-adriana-1&teste=1` | A mesma. Este é o link de teste: a tela inicial mostra o botão "Iniciar fase aleatória", que o link do participante não tem. |
+| `.../LetCook/?config=configuracao-adriana-1&teste=1` | A mesma. Este é o link de teste: a tela inicial mostra o botão "Iniciar fase aleatória", que o link do participante não tem, e a sessão inteira é gravada como teste. Sem `config`, `?teste=1` faz o mesmo com o padrão do jogo. |
 | `.../LetCook/?config=rascunho` | O que o pesquisador está editando na página de configurações, antes de publicar. |
 
 - **Rascunho.** O botão **Testar antes de publicar** guarda o que está na tela no `localStorage`, na chave
@@ -146,7 +146,7 @@ não cabe no tempo da fase.
 Gravado como `<data e hora>_config.json`, ao lado de `_levels.csv`, e reescrito a cada fase. É a
 configuração acima, mais `sessionId`, `participantCode` (o código que o participante vê), `startedAt` e
 `endedAt` (dia e hora com segundos e fuso; `endedAt` é `null` se a sessão parou antes), `gameVersion`, `linkConfig` (o nome que veio no link, ou
-`null` se foi a embutida), `test` (`true` na fase aleatória de teste e na sessão de um rascunho), `complete` (`false` se a
+`null` se foi a embutida), `test` (`true` na fase aleatória e em toda sessão aberta pelo link de teste ou por um rascunho), `complete` (`false` se a
 sessão parou antes do fim) e, em `played[]`, uma entrada por fase jogada:
 - `level`: o mesmo número do CSV (0 é o treino);
 - os campos da fase, como na configuração;
@@ -171,5 +171,5 @@ exemplo, 3 x (1 - 0,2) + 0 = 2,4, que é `Good`. Valem os valores próprios do a
 velocidade ou o sono que uma fase troca: o rótulo é o mesmo na sessão toda. Os números da conta ficam
 em `assistants`, no `config.json`, e dá para recalcular depois.
 
-Os dois arquivos de uma fase de teste ou da sessão de um rascunho começam com `teste_`. Os de uma sessão interrompida pelo botão
+Os dois arquivos começam com `teste_` quando `test` é `true`. Os de uma sessão interrompida pelo botão
 "Sair" são baixados com `incompleta_` no começo do nome.

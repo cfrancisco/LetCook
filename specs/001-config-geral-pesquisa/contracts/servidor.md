@@ -121,8 +121,8 @@ Fica no endereço do próprio servidor. Um campo de senha e, depois dele, a list
 código, configuração, início, fim, última fase e se terminou.
 
 - **Coleta** é a aba que abre. **Testes** é outra aba, com as sessões de `test: true`: as fases
-  aleatórias e as sessões de um rascunho, que aparecem com a configuração `rascunho`. Nenhum download
-  junta as duas.
+  aleatórias, as sessões abertas pelo link de teste e as de um rascunho, que aparecem com a configuração
+  `rascunho`. Nenhum download junta as duas.
 - Filtro por configuração.
 - **Baixar tudo** gera um `.zip` com os dois arquivos de cada sessão da aba e do filtro, mais o
   `sessoes.csv`. Cada arquivo se chama `<código>_<início>_levels.csv` ou `..._config.json`, com
@@ -255,7 +255,7 @@ O passo a passo dos itens 2 e 3 está em `server/README.md`.
 ## Pronto quando
 1. Uma sessão jogada no link de participante aparece completa em **Coleta**, com o mesmo conteúdo
    dos arquivos baixados no navegador.
-2. Uma fase aleatória do link de teste aparece só em **Testes**.
+2. Uma sessão do link de teste ou de um rascunho, e qualquer fase aleatória, aparecem só em **Testes**.
 3. Internet desligada na fase 3 e religada na 5: o servidor termina com todas as fases, sem linha
    repetida.
 4. Internet desligada até o fim: o aviso aparece, os arquivos são baixados, e reabrir o jogo com
