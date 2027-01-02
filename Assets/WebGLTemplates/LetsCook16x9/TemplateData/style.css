@@ -13,4 +13,15 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 #config-problem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(640px, 92%); padding: 32px; display: none; color: #fff7e6; background: #29211a; border-radius: 8px; font: 20px/1.5 sans-serif; text-align: center }
 #config-problem h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.25 }
 #config-problem p { margin: 0 0 16px }
-#config-problem button { min-height: 48px; padding: 8px 24px; font: inherit; font-weight: bold; color: #fff; background: #4a3d2e; border: 1px solid #a08a6c; border-radius: 6px; cursor: pointer }
+#config-problem button, #results-panel button, #results-panel a { min-height: 48px; padding: 8px 24px; font: inherit; font-weight: bold; color: #fff; background: #4a3d2e; border: 1px solid #a08a6c; border-radius: 6px; cursor: pointer }
+#results-panel { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; overflow: auto; background: rgba(0, 0, 0, .7); color: #fff7e6; font: 20px/1.5 sans-serif; text-align: center }
+#results-panel > div { box-sizing: border-box; width: min(640px, 92%); margin: auto; padding: 32px; background: #29211a; border-radius: 8px }
+#results-panel h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.25 }
+#results-panel p { margin: 0 0 16px }
+#results-panel p:empty, #results-panel [hidden] { display: none }
+#results-status.sent { color: #a8dba0 }
+#results-status.failed { color: #ffcc8c }
+#results-panel #results-code { font: bold 48px/1.2 monospace; letter-spacing: .12em; user-select: all }
+#results-panel a, #results-panel button { display: inline-block; box-sizing: border-box; margin: 4px; text-decoration: none }
+#results-panel a { background: #a34a12; border-color: #d98a55 }
+#results-panel button:disabled { opacity: .5; cursor: default }
