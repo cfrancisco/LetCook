@@ -51,6 +51,8 @@ namespace Undercooked.Tests
             var tips = tutorial.popUps.Select(tip => tip.GetComponent<TextMeshProUGUI>().text).ToArray();
             StringAssert.Contains("cortar o tomate", tips[3]);
             StringAssert.Contains("tomates cortados na panela", tips[4]);
+            // A training can also end by score, which has no time to run out.
+            StringAssert.Contains("até a fase acabar", tips[10]);
         }
 
         /// <summary>
